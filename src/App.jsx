@@ -28,6 +28,7 @@ import { buildRounds, maxPoints } from './lib/pairs.js';
 import { conjFacts, conjText } from './lib/conj.js';
 import { parseVerbs, formText } from './lib/verbs.js';
 import * as track from './lib/track.js';
+const DEVICE = { get: track.deviceCode, set: track.setDeviceCode }; // device code in the course menu
 import Awards from './components/Awards.jsx';
 import { achContext, visibleAch, grants, retro, onAnswer, onEvent, onRound, BY_ID } from './lib/ach.js';
 import { isLearned, isWeak } from './lib/progress.js';
@@ -393,7 +394,8 @@ export default function App() {
       {withTop && (
         <div className="topbar">
           <LangMenu L={L} isMath={isMath} courses={offered} counts={counts} onPick={chooseLang} onRefresh={refreshNow} toast={toast}
-            stats={trackAllowed ? s.track !== false : null} onStats={v => update(n => { n.settings = { ...n.settings, track: v }; })} />
+            stats={trackAllowed ? s.track !== false : null} onStats={v => update(n => { n.settings = { ...n.settings, track: v }; })}
+            device={trackOn ? DEVICE : null} />
         </div>
       )}
       {shown === 'lang' && <LangPick courses={offered} counts={counts} onPick={chooseLang} onCheck={checkLangs} toast={toast} />}
