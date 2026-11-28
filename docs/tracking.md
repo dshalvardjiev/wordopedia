@@ -154,7 +154,8 @@ Taken as defaults on 2026-11-21 (the owner did not choose otherwise); each can b
 - Deploys: `.github/workflows/worker.yml` on changes under `worker/` (or run it by hand).
 
 ## 9. Dashboard
-A local page with the reports, filtered by period, course and exercise: `dashboard/` (no dependencies; Node 18+).
+A local page with the reports, filtered by period, course and exercise: `dashboard/` (no dependencies; Node 22.5+,
+for the built-in `node:sqlite`).
 
 1. Create a read-only API token: Cloudflare > My Profile > API Tokens > Create Token > Custom token, permission
    **Account > D1 > Read**, limited to this account. Read-only tokens cannot change data (D1 writes over the API need
@@ -166,10 +167,22 @@ A local page with the reports, filtered by period, course and exercise: `dashboa
    ```
 3. `npm run dashboard`, then open http://127.0.0.1:8788/.
 
+Local copy (2026-11-28): the report queries scan the whole events table several times per page, and run against D1
+they used up its free daily allowance of rows read (5 million) in one afternoon. So they run only against a local
+SQLite copy, `dashboard/data/events.db` (git-ignored; it holds raw events and must never be committed), with the
+same tables and views, built from `worker/migrations/` (`dashboard/localdb.mjs`). The copy is updated from D1 when
+the server starts, by the page's Refresh button, and by `npm run dashboard:sync`. An update reads only events
+received since the last one (`rx >= last rx`, through the `rx` index: the last batch again plus the new rows), the
+oldest `rx` (one row), `blocked_devices`, and `word_summary` only after the monthly job ran; it then deletes local
+events the job deleted. A migration applied to D1 runs on the copy too when the server or script starts;
+`npm run dashboard:sync -- --full` downloads everything again (about one row read per event). The header shows when
+the copy was last updated; when an update fails, the page says so and shows the copy as it is.
+
 The token stays in the local Node process; the page talks only to 127.0.0.1, which runs a fixed set of SELECT queries
-(`dashboard/queries.mjs`, the views' logic plus filters) and answers only requests addressed to 127.0.0.1 or
-localhost. `npm run dashboard:local` reads the database of `wrangler dev` in `worker/` instead (slower: one
-`wrangler d1 execute` per query); `CLOUDFLARE_API_BASE` points the server at a stand-in API for tests.
+(`dashboard/queries.mjs`, the views' logic plus filters) on the copy and answers only requests addressed to 127.0.0.1
+or localhost. `npm run dashboard:local` reads the database of `wrangler dev` in `worker/` instead (slower: one
+`wrangler d1 execute` per query); `CLOUDFLARE_API_BASE` points the server at a stand-in API and `DASHBOARD_DB` at
+another copy, for tests.
 
 Overview tab: learners, sessions, active time, finished share, right-first-time share; sessions per day; exercises
 (how sessions ended, dropped within 3 answers, active time, help used, idle minutes); hardest words (adjusted

@@ -40,6 +40,9 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
 - `worker/`: Cloudflare Worker + D1 (EU) for usage events; deployed by `.github/workflows/worker.yml`.
 - `dashboard/`: local reports page (`npm run dashboard`, http://127.0.0.1:8788); `queries.mjs` mirrors the views in
   `worker/migrations/` with filters, so a view change needs the same change there. Token in `dashboard/.env` (D1 Read).
+  Queries run on a local SQLite copy (`dashboard/data/events.db`, git-ignored, never commit it; `localdb.mjs`,
+  `node:sqlite`), updated incrementally by `rx`; never run report queries against D1 (they used up the free daily
+  rows-read allowance).
   Tabs: Overview (aggregates) and Devices (per device: Activity, the reports narrowed by `dev`; Sessions, replay). Ids from the browser are validated before
   they are inlined into SQL (`validId`); device names live only in the browser's localStorage.
 

@@ -9,8 +9,9 @@
     "build:all": "node scripts/build-all.mjs",
     "check": "node scripts/check-content.mjs",
     "preview": "vite preview",
-    "dashboard": "node dashboard/server.mjs",
-    "dashboard:local": "node dashboard/server.mjs --local"
+    "dashboard": "node --disable-warning=ExperimentalWarning dashboard/server.mjs",
+    "dashboard:sync": "node --disable-warning=ExperimentalWarning dashboard/sync.mjs",
+    "dashboard:local": "node --disable-warning=ExperimentalWarning dashboard/server.mjs --local"
   },
   "dependencies": {
     "react": "^18.3.1",
