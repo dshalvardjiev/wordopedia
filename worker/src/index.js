@@ -15,6 +15,7 @@ const ITEM = /^[a-z0-9-]{1,40}$/;                    // achievement id
 const STATUSES = new Set(['done', 'quit', 'abandoned']);
 const ENVS = new Set(['production', 'staging', 'development']);
 const ID = /^[0-9a-z-]{8,40}$/i;
+const DEV = /^[0-9a-z]{8}$/;
 const COURSE = /^[a-z0-9-]{1,32}$/;
 const MAX_BODY = 64 * 1024;
 const MAX_EVENTS = 200;
@@ -44,7 +45,8 @@ const oneOf = (v, set) => (set.has(v) ? v : null);
 export function toRow(e, now, offset = 0) {
   if (!e || typeof e !== 'object') return null;
   const id = typeof e.id === 'string' && ID.test(e.id) ? e.id : null;
-  const dev = typeof e.dev === 'string' && ID.test(e.dev) ? e.dev : null;
+  // Device code: its first 8 characters (earlier app versions sent a UUID whose first 8 characters are the code).
+  const dev = typeof e.dev === 'string' && ID.test(e.dev) && DEV.test(e.dev.slice(0, 8).toLowerCase()) ? e.dev.slice(0, 8).toLowerCase() : null;
   const kind = oneOf(e.kind, KINDS);
   const env = oneOf(e.env, ENVS);
   const t = Number.isInteger(e.ts) ? e.ts + offset : null;

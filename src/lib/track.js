@@ -5,7 +5,10 @@
 import { INSTANCE, ENV } from './content.js';
 
 const QKEY = `wordopedia.${INSTANCE}.q`;      // queue of unsent events
-const DKEY = `wordopedia.${INSTANCE}.dev`;    // random device id
+const DKEY = `wordopedia.${INSTANCE}.dev`;    // device code: 8 random characters, shown in the menu
+// Backup copy of the device code in Cache Storage, which some browsers keep when they clear localStorage.
+const ID_CACHE = 'wordopedia-id', ID_URL = `/wordopedia-id/${INSTANCE}`;
+const CODE_RE = /^[0-9a-z]{8}$/;
 const AKEY = `wordopedia.${INSTANCE}.sess`;   // running sessions by id, to report them as abandoned after a restart
 const MAX_QUEUE = 2000, BATCH = 100, TICK_MS = 60e3, STALE_MS = 3 * TICK_MS;
 const VER = typeof __APP_BUILD__ !== 'undefined' ? __APP_BUILD__ : 'dev';
@@ -22,12 +25,55 @@ let active = null;        // { sess, course, ex, fmt, size, n, secs, visibleSinc
 let section = null;       // { section, course, secs, visibleSince }: the Думи or Награди tab on screen
 let timer = 0, inflight = false, again = false, started = false, opened = false;
 
-function device() { let d = read(DKEY, null); if (!d) { d = uid(); write(DKEY, d); } return d; }
+// ----- device code -----
+// Earlier versions stored a UUID: its first 8 characters are the code (the Worker and the database shorten the same way),
+// so a device keeps its identity. A code is given to an event only when it is sent, after the backup copy was read.
+const newCode = () => {
+  try { return Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { return Array.from({ length: 8 }, () => Math.floor(Math.random() * 36).toString(36)).join(''); }
+};
+const storedCode = () => { const d = read(DKEY, null); return typeof d === 'string' && CODE_RE.test(d.slice(0, 8).toLowerCase()) ? d.slice(0, 8).toLowerCase() : null; };
+const hasCaches = () => typeof caches !== 'undefined';
+function backup(code) {
+  if (!hasCaches()) return;
+  caches.open(ID_CACHE).then(c => (code ? c.put(ID_URL, new Response(code)) : c.delete(ID_URL))).catch(() => {});
+}
+let restoring = Promise.resolve(), backedUp = '';
+// Brings back the code from the backup copy when localStorage lost it.
+function restore() {
+  if (storedCode() || !hasCaches()) return Promise.resolve();
+  return caches.open(ID_CACHE).then(c => c.match(ID_URL)).then(r => (r ? r.text() : ''))
+    .then(v => { v = (v || '').trim(); if (CODE_RE.test(v) && !storedCode()) write(DKEY, v); }).catch(() => {});
+}
+function device() {
+  let d = storedCode();
+  if (!d) d = newCode();
+  if (read(DKEY, null) !== d) write(DKEY, d);
+  if (backedUp !== d) { backedUp = d; backup(d); }
+  return d;
+}
+// The device code for the menu (null while statistics are off).
+export function deviceCode() { return cfg.on ? device() : null; }
+// Takes over the code of an earlier installation or of another app on the same device (Safari and the home-screen app
+// keep separate storage). Events not yet sent go out with the new code too. Returns false for an invalid code.
+export function setDeviceCode(v) {
+  const code = String(v || '').replace(/[\s-]/g, '').toLowerCase();
+  if (!cfg.on || !CODE_RE.test(code)) return false;
+  write(DKEY, code); backedUp = code; backup(code);
+  return true;
+}
+// Asks the browser to keep this site's storage, for the installed app only (a browser tab may show a prompt).
+function keepStorage() {
+  try {
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (app && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
+  } catch (e) { /* not supported */ }
+}
 
 function push(kind, fields) {
   if (!cfg.on) return;
   const q = read(QKEY, []);
-  q.push({ id: uid(), ts: Date.now(), dev: device(), ver: VER, env: ENV, kind, ...fields });
+  q.push({ id: uid(), ts: Date.now(), ver: VER, env: ENV, kind, ...fields });
   write(QKEY, q.length > MAX_QUEUE ? q.slice(q.length - MAX_QUEUE) : q);
 }
 
@@ -39,11 +85,13 @@ async function flush() {
   if (!cfg.on || !cfg.url) return;
   if (inflight) { again = true; return; }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  const batch = read(QKEY, []).slice(0, BATCH);
-  if (!batch.length) return;
+  if (!read(QKEY, []).length) return;
   inflight = true; again = false;
   let sentOk = false;
   try {
+    await restoring;
+    const dev = device(); // queued events of earlier versions already carry one
+    const batch = read(QKEY, []).slice(0, BATCH).map(e => (e.dev ? e : { ...e, dev }));
     // A string body is sent as text/plain: no CORS preflight. keepalive lets it finish while the page is hidden.
     // "sent" lets the Worker correct event times from a device whose clock is wrong.
     const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ sent: Date.now(), events: batch }), keepalive: true, credentials: 'omit' });
@@ -109,9 +157,11 @@ export function configure({ on, url }) {
   const was = cfg.on;
   cfg = { on: !!(on && url), url: url || '' };
   // Switched off: forget everything, including the device id, so switching on again starts as a new device.
-  if (was && !cfg.on) { write(QKEY, null); write(AKEY, null); write(DKEY, null); active = null; section = null; stopTimer(); }
+  if (was && !cfg.on) { write(QKEY, null); write(AKEY, null); write(DKEY, null); backup(null); backedUp = ''; active = null; section = null; stopTimer(); }
+  if (cfg.on && !was) restoring = restore();
   if (cfg.on && !started) {
     started = true;
+    keepStorage();
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', () => { if (active) { active.secs = secsNow(); active.visibleSince = 0; save(); } sectionClose(); flush(); });
     window.addEventListener('online', () => flush());

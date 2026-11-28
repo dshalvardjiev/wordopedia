@@ -486,10 +486,13 @@ const RESULTS = {
 };
 const STATUS = { done: 'Finished', quit: 'Quit', abandoned: 'App closed' };
 const statusName = s => STATUS[s] || 'Not ended';
-// Device names exist only in this browser; the database knows only random ids.
+// Device names exist only in this browser; the database knows only random device codes (8 characters, shown in the
+// app's menu as "2864 5b1c"). Names given before the codes were keyed by the full id: its first 8 characters.
 let names = {};
 try { names = JSON.parse(localStorage.getItem('wordopedia.dashboard.names') || '{}'); } catch (e) {}
-const devName = d => names[d] || `Device ${d.slice(0, 6)}`;
+names = Object.fromEntries(Object.entries(names).map(([k, v]) => [k.slice(0, 8).toLowerCase(), v]));
+const showCode = d => `${d.slice(0, 4)} ${d.slice(4, 8)}`;
+const devName = d => names[d] || `Device ${showCode(d)}`;
 function setName(d, v) {
   v = v.trim().slice(0, 40);
   if (v) names[d] = v; else delete names[d];
@@ -511,7 +514,7 @@ function renderDevHead() {
   $('#dev-detail').hidden = !d;
   if (!d) return;
   $('#dev-name').textContent = devName(d.dev);
-  $('#dev-sub').textContent = `First seen ${new Date(d.first_seen || d.first_ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · last session ${when(d.last_ts)}`;
+  $('#dev-sub').textContent = `Code ${showCode(d.dev)} · first seen ${new Date(d.first_seen || d.first_ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · last session ${when(d.last_ts)}`;
   const h = $('#c-sessions h2'); if (h) h.textContent = `Sessions on ${devName(state.dev)}`;
 }
 function renderDevices(list) {
@@ -535,7 +538,7 @@ function renderDevices(list) {
     };
     nm.append(ren);
     b.append(nm,
-      el('div', { class: 'meta' }, `Last: ${when(d.last_ts)}`),
+      el('div', { class: 'meta' }, `Code ${showCode(d.dev)} · last: ${when(d.last_ts)}`),
       el('div', { class: 'meta' }, `${nf.format(d.sessions)} sessions · ${dur(d.active_secs)} · ${pct(d.first_right, d.first_answers)} right first time`),
       el('div', { class: 'meta' }, (d.courses || '').split(',').map(courseName).join(', ')));
     const pick = () => { if (state.dev === d.dev) return; state.dev = d.dev; state.sess = ''; save(); renderDevices(list); renderDevHead(); loadDetail(); };
@@ -830,6 +833,7 @@ async function loadDevicesTab(my) {
 // ----- tabs, filters and loading -----
 const state = { days: '30', course: '', ex: '', min: '3', tab: 'overview', view: 'activity', dev: '', sess: '' };
 try { Object.assign(state, JSON.parse(localStorage.getItem('wordopedia.dashboard') || '{}')); } catch (e) {}
+state.dev = String(state.dev || '').slice(0, 8).toLowerCase(); // saved before device codes
 if (state.tab === 'sessions') { state.tab = 'devices'; state.view = 'sessions'; } // saved before the Devices tab
 if (!['overview', 'devices'].includes(state.tab)) state.tab = 'overview';
 if (!['activity', 'sessions'].includes(state.view)) state.view = 'activity';

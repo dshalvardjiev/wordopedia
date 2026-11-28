@@ -7,7 +7,8 @@ export const CourseIcon = ({ c, size }) => (c.kind === 'math' ? <MathBadge size=
 // Course dropdown: the instance's courses with flag + title; inactive ones are listed but cannot be picked.
 // An instance with a single course lists no courses; the menu then only offers the update.
 // stats: the parent's switch for anonymous usage statistics (null when this instance does not collect them).
-export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats }) {
+// device: { get, set } for the device code shown under the switch (null while statistics are off).
+export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats, device }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
@@ -50,7 +51,45 @@ export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast,
             <label className="menu-tog"><span><b>Анонимна статистика</b><span className="small">Кои думи и упражнения затрудняват, без лични данни</span></span>
               <input type="checkbox" checked={stats} onChange={e => onStats(e.target.checked)} /></label>
           )}
+          {stats && device && <DeviceCode device={device} toast={toast} />}
         </div>
+      )}
+    </div>
+  );
+}
+
+// The device code of the statistics, shown as "2864 5b1c". The code of an earlier installation on the same device
+// (or of the browser, when the app is also on the home screen) can be entered, so the statistics stay together.
+const showCode = c => (c ? `${c.slice(0, 4)} ${c.slice(4)}` : '');
+function DeviceCode({ device, toast }) {
+  const [code, setCode] = useState(() => device.get());
+  const [draft, setDraft] = useState(null); // null: not editing
+  const [bad, setBad] = useState(false);
+  function saveCode() {
+    if (!device.set(draft)) { setBad(true); return; }
+    setCode(device.get()); setDraft(null); setBad(false); toast('Кодът на устройството е сменен.');
+  }
+  if (!code) return null;
+  return (
+    <div className="menu-code">
+      {draft === null ? (
+        <div className="menu-code-row">
+          <span><span className="small">Код на устройството</span><b className="code">{showCode(code)}</b></span>
+          <button className="menu-code-btn" onClick={() => { setDraft(''); setBad(false); }}>Смяна</button>
+        </div>
+      ) : (
+        <form onSubmit={e => { e.preventDefault(); saveCode(); }}>
+          <label className="small" htmlFor="dev-code">Код от предишна инсталация на това устройство</label>
+          <div className="menu-code-row">
+            <input id="dev-code" className={'code' + (bad ? ' bad' : '')} value={draft} maxLength={10} placeholder="8 знака" autoFocus
+              autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={bad}
+              onChange={e => { setDraft(e.target.value); setBad(false); }}
+              onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); } }} />
+            <button type="submit" className="menu-code-btn">Запазване</button>
+            <button type="button" className="menu-code-btn ghost" onClick={() => setDraft(null)}>Отказ</button>
+          </div>
+          {bad && <span className="small err" role="alert">Кодът се състои от 8 букви и цифри.</span>}
+        </form>
       )}
     </div>
   );

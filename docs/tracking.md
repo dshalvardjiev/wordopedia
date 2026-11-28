@@ -58,9 +58,20 @@ per database.
   - global, in `dictionary/languages.json`: `"tracking": {"url": "…/e", "enabled": true}`; `false` (or no URL) stops it
     everywhere, fetched at runtime, no release needed;
   - the parent's switch in the app's course menu.
-- Device id: `crypto.randomUUID()` stored in localStorage. Used only to count learners per word and to exclude a device
-  that sends junk, and in the local dashboard's Devices tab to show one device's activity and sessions; never a grouping key in the
-  aggregate reports. Deleted when the parent's switch is turned off.
+- Device code: 8 random characters (hex), stored in localStorage per instance (`wordopedia.<instance>.dev`), with a
+  backup copy in Cache Storage (`wordopedia-id`) that brings it back when localStorage was cleared on its own. Earlier
+  versions stored a UUID; its first 8 characters are the code (the app, the Worker and migration 0005 shorten the
+  same way, so devices kept their history). The installed app asks the browser to keep its storage
+  (`navigator.storage.persist()`; not in a browser tab, where it could show a prompt). Events get the code when they
+  are sent, after the backup was read, so a restored code is never split from the first events.
+  Used only to count learners per word and to exclude a device that sends junk, and in the local dashboard's Devices
+  tab to show one device's activity and sessions; never a grouping key in the aggregate reports. Deleted (both copies)
+  when the parent's switch is turned off.
+- Code in the course menu (owner's request, 2026-11-28): under "Анонимна статистика" the menu shows "Код на
+  устройството" (`2864 5b1c`, the same form as the dashboard) and "Смяна", which takes over the code of an earlier
+  installation on the same device, or of Safari when the app is also on the home screen (they share no storage).
+  Unsent events go out with the new code. A new code appears after a reinstall, cleared site data, private browsing,
+  another browser, or the switch turned off and on; each instance has its own code.
 
 ## 2. Events
 | Type | When | Fields beyond the common ones |
@@ -83,7 +94,8 @@ Never sent: instance id, names, typed free text, IP.
 - Accepts `POST /e` only, and only from origins listed in `ORIGINS` (`https://dshalvardjiev.github.io`; local
   development passes its own with `wrangler dev --var ORIGINS:…`).
 - Rate limiting binding, keyed by IP in memory only (for example 30 requests a minute). The IP is never stored.
-- Validation: fixed lists for event type, exercise, format, result and status; length and range checks. Invalid events
+- Validation: fixed lists for event type, exercise, format, result and status; length and range checks. The device
+  id is shortened to its first 8 characters, lower case (older app versions send a UUID). Invalid events
   are dropped and counted. An implausible event time (after clock correction) is replaced by the receive time.
 - One statement per batch: `INSERT OR IGNORE INTO events (...) SELECT ... FROM json_each(?)` (one bound parameter).
 - Observability: invocation logs off (`[observability.logs] invocation_logs = false`), so request metadata is not

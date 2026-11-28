@@ -66,6 +66,15 @@ p { margin: 0; }
 .menu-tog > span { display: flex; flex-direction: column; gap: 2px; }
 .menu-tog .small { font-size: 13px; color: var(--ink-2); }
 .menu-tog input { width: 22px; height: 22px; accent-color: var(--pen); flex: none; }
+.menu-code { padding: 2px 10px 10px; }
+.menu-code .small { display: block; font-size: 13px; color: var(--ink-2); }
+.menu-code .err { color: var(--bad); margin-top: 4px; }
+.menu-code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.menu-code .code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: .04em; }
+.menu-code input.code { width: 9.5em; min-width: 0; flex: 1; padding: 6px 8px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--card); margin-top: 4px; }
+.menu-code input.code.bad { border-color: var(--bad); }
+.menu-code-btn { background: none; border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 6px 10px; color: var(--pen); font-weight: 700; flex: none; margin-top: 4px; }
+.menu-code-btn.ghost { border-color: transparent; color: var(--ink-2); }
 
 /* ---------- bottom tabs ---------- */
 .tabs {
