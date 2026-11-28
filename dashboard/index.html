@@ -113,6 +113,11 @@
   .legend .sym b { color: var(--c); margin-right: 5px; }
   svg .idle { fill: var(--wash); }
   svg .cursor { stroke: var(--ink); stroke-width: 1.5; }
+  .dev-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 2px 0 14px; }
+  .dev-head h2 { font-size: 18px; font-weight: 650; margin: 0; }
+  .dev-head .sub { color: var(--ink-2); font-size: 12.5px; margin: 2px 0 0; }
+  svg .cell { fill: var(--s1); }
+  svg .cell.zero { fill: var(--wash); }
   @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .sess-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -125,7 +130,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="t-overview" data-tab="overview" aria-controls="tab-overview">Overview</button>
-    <button role="tab" id="t-sessions" data-tab="sessions" aria-controls="tab-sessions">Sessions</button>
+    <button role="tab" id="t-devices" data-tab="devices" aria-controls="tab-devices">Devices</button>
   </nav>
 
   <div class="filters" role="group" aria-label="Filters">
@@ -158,12 +163,36 @@
     </div>
   </div>
 
-  <div id="tab-sessions" role="tabpanel" aria-labelledby="t-sessions" hidden>
+  <div id="tab-devices" role="tabpanel" aria-labelledby="t-devices" hidden>
     <div class="sess-grid">
       <section class="card" id="c-devices"></section>
-      <div>
-        <section class="card" id="c-sessions"></section>
-        <section class="card" id="c-replay"></section>
+      <div id="dev-detail">
+        <div class="dev-head">
+          <div><h2 id="dev-name"></h2><p class="sub" id="dev-sub"></p></div>
+          <span class="seg" id="view" role="group" aria-label="Device view"><button data-v="activity">Activity</button><button data-v="sessions">Sessions</button></span>
+        </div>
+        <div id="dev-activity">
+          <section class="tiles" id="d-tiles" aria-label="Device summary"></section>
+          <section class="card" id="d-daily"></section>
+          <div class="grid2">
+            <section class="card" id="d-when"></section>
+            <section class="card" id="d-trend"></section>
+          </div>
+          <section class="card" id="d-ex"></section>
+          <div class="grid2">
+            <section class="card" id="d-words"></section>
+            <section class="card" id="d-conf"></section>
+          </div>
+          <section class="card" id="d-match"></section>
+          <div class="grid2">
+            <section class="card" id="d-earned"></section>
+            <section class="card" id="d-sections"></section>
+          </div>
+        </div>
+        <div id="dev-sessions">
+          <section class="card" id="c-sessions"></section>
+          <section class="card" id="c-replay"></section>
+        </div>
       </div>
     </div>
   </div>
@@ -296,6 +325,36 @@ function renderTiles(t) {
 
 // Local calendar day (this browser's time zone, summer time included).
 const localDay = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Every local day from the period start (or the first day with data) to today, so days without use show as gaps.
+function periodDays(f, present) {
+  const days = [], today = localDay(Date.now());
+  const first = f.since ? localDay(f.since) : [...present].sort()[0];
+  if (first) for (let d = new Date(first + 'T12:00:00'); localDay(+d) <= today; d.setDate(d.getDate() + 1)) days.push(localDay(+d));
+  return days;
+}
+// Column chart, one column per item (day or week). o: value(d) (null = no column), label(d), tip(d) -> rows,
+// say(d) -> screen-reader text, aria, and optionally scale {max, step}, axis(v), width, height and maxWidth (column).
+function colChart(data, o) {
+  const W = o.width || 1120, H = o.height || 220, L = 40, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
+  const { max, step } = o.scale || niceScale(Math.max(1e-9, ...data.map(d => o.value(d) || 0)));
+  const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': o.aria });
+  for (let i = 0; i <= Math.round(max / step); i++) {
+    const v = step * i, y = T + ph - (v / max) * ph;
+    s.append(sv('line', { class: i ? 'grid' : 'base', x1: L, x2: W - R, y1: y, y2: y }));
+    s.append(sv('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }, o.axis ? o.axis(v) : nf.format(v)));
+  }
+  const band = pw / data.length, bw = Math.max(2, Math.min(o.maxWidth || 24, band - 2));
+  const every = Math.ceil(data.length / 12);
+  data.forEach((d, i) => {
+    const v = o.value(d), x = L + i * band + (band - bw) / 2, h = v ? (v / max) * ph : 0;
+    const hit = sv('rect', { class: 'hit', x: L + i * band, y: T, width: band, height: ph });
+    hover(hit, o.label(d), o.tip(d), o.say(d));
+    s.append(hit);
+    s.append(h > 0 ? sv('path', { class: 'mark', d: colPath(x, T + ph - h, bw, h), fill: 'var(--s1)' }) : sv('g', { class: 'mark' }));
+    if (i % every === 0) s.append(sv('text', { x: L + i * band + band / 2, y: H - 8, 'text-anchor': 'middle' }, o.label(d)));
+  });
+  return s;
+}
 function renderDaily(rows, f) {
   // Hours per device -> local days: sessions, distinct learners, active time.
   const byDay = new Map();
@@ -305,39 +364,18 @@ function renderDaily(rows, f) {
     d.sessions += r.sessions; d.active_secs += r.active_secs; if (r.sessions > 0) d.devs.add(r.dev);
     byDay.set(day, d);
   }
-  // Every day of the period, from the day the period starts, so a day without sessions shows as a gap.
-  const days = [], today = localDay(Date.now());
-  const first = f.since ? localDay(f.since) : [...byDay.keys()].sort()[0];
-  if (first) for (let d = new Date(first + 'T12:00:00'); localDay(+d) <= today; d.setDate(d.getDate() + 1)) days.push(localDay(+d));
-  const data = days.map(d => { const x = byDay.get(d); return x ? { day: d, sessions: x.sessions, learners: x.devs.size, active_secs: x.active_secs } : { day: d, sessions: 0, learners: 0, active_secs: 0 }; });
+  const data = periodDays(f, byDay.keys()).map(d => { const x = byDay.get(d); return x ? { day: d, sessions: x.sessions, learners: x.devs.size, active_secs: x.active_secs } : { day: d, sessions: 0, learners: 0, active_secs: 0 }; });
   const has = data.some(r => r.sessions > 0);
-  card('#c-daily', 'Sessions per day', 'Exercises started each day; hover for learners and active time.', has && (() => {
-    const W = 1120, H = 220, L = 34, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
-    const { max, step } = niceScale(Math.max(...data.map(d => d.sessions)));
-    const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Sessions per day' });
-    for (let i = 0; i <= max / step; i++) {
-      const v = step * i, y = T + ph - (v / max) * ph;
-      s.append(sv('line', { class: i ? 'grid' : 'base', x1: L, x2: W - R, y1: y, y2: y }));
-      s.append(sv('text', { x: L - 6, y: y + 4, 'text-anchor': 'end' }, nf.format(v)));
-    }
-    const band = pw / data.length, bw = Math.max(2, Math.min(24, band - 2));
-    const every = Math.ceil(data.length / 12);
-    data.forEach((d, i) => {
-      const x = L + i * band + (band - bw) / 2, h = (d.sessions / max) * ph;
-      const hit = sv('rect', { class: 'hit', x: L + i * band, y: T, width: band, height: ph });
-      hover(hit, dayLabel(d.day), [['Sessions', nf.format(d.sessions)], ['Learners', nf.format(d.learners)], ['Active time', dur(d.active_secs)]],
-        `${dayLabel(d.day)}: ${d.sessions} sessions`);
-      s.append(hit);
-      s.append(h > 0 ? sv('path', { class: 'mark', d: colPath(x, T + ph - h, bw, h), fill: 'var(--s1)' }) : sv('g', { class: 'mark' }));
-      if (i % every === 0) s.append(sv('text', { x: L + i * band + band / 2, y: H - 8, 'text-anchor': 'middle' }, dayLabel(d.day)));
-    });
-    return s;
-  }), () => tableOf(['Day', 'Sessions', 'Learners', 'Active time'], data.filter(d => d.sessions || d.active_secs).map(d => [dayLabel(d.day), nf.format(d.sessions), nf.format(d.learners), dur(d.active_secs)]), [1, 2, 3]),
+  card('#c-daily', 'Sessions per day', 'Exercises started each day; hover for learners and active time.', has && (() => colChart(data, {
+    value: d => d.sessions, label: d => dayLabel(d.day), aria: 'Sessions per day',
+    tip: d => [['Sessions', nf.format(d.sessions)], ['Learners', nf.format(d.learners)], ['Active time', dur(d.active_secs)]],
+    say: d => `${dayLabel(d.day)}: ${d.sessions} sessions`,
+  })), () => tableOf(['Day', 'Sessions', 'Learners', 'Active time'], data.filter(d => d.sessions || d.active_secs).map(d => [dayLabel(d.day), nf.format(d.sessions), nf.format(d.learners), dur(d.active_secs)]), [1, 2, 3]),
   'No sessions in this period.');
 }
 
 const OUTCOMES = [['finished', 'Finished', 'var(--s1)'], ['quit', 'Quit', 'var(--s2)'], ['abandoned', 'App closed', 'var(--s3)']];
-function renderExercises(rows) {
+function renderExercises(rows, id = '#c-ex') {
   const name = r => [exName(r.ex), FORMATS[r.fmt] || r.fmt];
   const head = ['Exercise', 'Sessions', 'How sessions ended', 'Dropped in first 3 answers', 'Avg. active time', 'Help used', 'Idle minutes'];
   const cells = r => {
@@ -352,7 +390,7 @@ function renderExercises(rows) {
       pct(r.helped, r.answers), pct(r.idle, r.minutes),
     ];
   };
-  card('#c-ex', 'Exercises', 'Help used: answers given after a hint or with the answer shown. Idle: minutes in an exercise without an answer.',
+  card(id, 'Exercises', 'Help used: answers given after a hint or with the answer shown. Idle: minutes in an exercise without an answer.',
     rows.length && (() => el('div', {},
       el('div', { class: 'legend' }, OUTCOMES.map(([, n, c]) => el('span', { style: `--c:${c}` }, n))),
       tableOf(head, rows.map(cells), [1, 3, 4, 5, 6]))),
@@ -362,8 +400,8 @@ function renderExercises(rows) {
     'No exercises in this period.');
 }
 
-function renderWords(rows, f) {
-  card('#c-words', 'Hardest words', `Error rate on the first answer in a session (wrong, hint, answer shown or time ran out), adjusted for few attempts. At least ${f.min} first answers.`,
+function renderWords(rows, f, id = '#c-words') {
+  card(id, 'Hardest words', `Error rate on the first answer in a session (wrong, hint, answer shown or time ran out), adjusted for few attempts. At least ${f.min} first answers.`,
     rows.length && (() => {
       const W = 640, row = 30, L = 180, R = 150, T = 4, H = T + rows.length * row + 22, pw = W - L - R;
       const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Hardest words by error rate' });
@@ -393,15 +431,15 @@ function renderWords(rows, f) {
     `No word has ${f.min} or more first answers in this period. Lower "Words: min. first answers" or pick a longer period.`);
 }
 
-function renderConfusions(rows) {
-  card('#c-conf', 'Most frequent wrong picks', 'Choice exercises: the (first) wrong option chosen instead of the right one.',
+function renderConfusions(rows, id = '#c-conf') {
+  card(id, 'Most frequent wrong picks', 'Choice exercises: the (first) wrong option chosen instead of the right one.',
     rows.length && (() => tableOf(['Word', 'Picked instead', 'Times'], rows.map(r => [el('div', {}, wordParts(r.word).main, el('div', { class: 'small' }, exName(r.ex))), r.pick, nf.format(r.times)]), [2])),
     null, 'No wrong picks in this period.');
 }
 
 // ----- Matching exercise, achievements, sections (Думи and Награди tabs) -----
 const MATCH_PARTS = [['clean', 'No mistake', 'var(--good)'], ['pair_only', 'Wrong pair', 'var(--s2)'], ['art_only', 'Wrong article', 'var(--warning)'], ['both', 'Both', 'var(--critical)']];
-function renderMatch(rows) {
+function renderMatch(rows, id = '#c-match') {
   const cells = r => {
     const bar = r.words ? el('div', { class: 'segbar', role: 'img', 'aria-label': MATCH_PARTS.map(([k, n]) => `${n} ${r[k]}`).join(', ') },
       MATCH_PARTS.filter(([k]) => r[k] > 0).map(([k, , c]) => el('i', { style: `--c:${c};flex:${r[k]} 1 0` })))
@@ -410,7 +448,7 @@ function renderMatch(rows) {
     return [courseName(r.course), nf.format(r.started), r.avg_rounds === null ? '–' : String(r.avg_rounds), pct(r.finished, r.started),
       r.max_score ? `${pct(r.score, r.max_score)} (${nf.format(r.score)} of ${nf.format(r.max_score)})` : '–', bar];
   };
-  card('#c-match', 'Matching', 'Boards chosen per session, points won (+1 per right pair or article, −1 per mistake), and which step of a word went wrong.',
+  card(id, 'Matching', 'Boards chosen per session, points won (+1 per right pair or article, −1 per mistake), and which step of a word went wrong.',
     rows.length && (() => el('div', {},
       el('div', { class: 'legend' }, MATCH_PARTS.map(([, n, c]) => el('span', { style: `--c:${c}` }, n))),
       tableOf(['Course', 'Sessions', 'Avg. boards', 'Finished', 'Points', 'Words'], rows.map(cells), [1, 2, 3, 4]))),
@@ -426,8 +464,8 @@ function renderAwards(rows) {
     null, 'No achievements earned or opened in this period.');
 }
 const SECTION_NAMES = { words: 'Думи (vocabulary)', awards: 'Награди (achievements)' };
-function renderSections(rows) {
-  card('#c-sections', 'Sections', 'Visits to the Думи and Награди tabs and the time they were on screen.',
+function renderSections(rows, id = '#c-sections') {
+  card(id, 'Sections', 'Visits to the Думи and Награди tabs and the time they were on screen.',
     rows.length && (() => tableOf(['Section', 'Visits', 'Learners', 'Avg. time', 'Total time'],
       rows.map(r => [el('div', {}, SECTION_NAMES[r.section] || r.section, el('div', { class: 'small' }, courseName(r.course))), nf.format(r.visits), nf.format(r.learners),
         r.avg_secs === null ? '–' : dur(r.avg_secs), dur(r.total_secs)]), [1, 2, 3, 4])),
@@ -467,7 +505,17 @@ function when(ms) {
 const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const chip = r => { const x = RESULTS[r] || { label: r, icon: '·', c: 'var(--muted)' }; return el('span', { class: 'chip', style: `--c:${x.c}` }, el('b', { 'aria-hidden': 'true' }, x.icon), x.label); };
 
+let devList = [];
+function renderDevHead() {
+  const d = devList.find(x => x.dev === state.dev);
+  $('#dev-detail').hidden = !d;
+  if (!d) return;
+  $('#dev-name').textContent = devName(d.dev);
+  $('#dev-sub').textContent = `First seen ${new Date(d.first_seen || d.first_ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · last session ${when(d.last_ts)}`;
+  const h = $('#c-sessions h2'); if (h) h.textContent = `Sessions on ${devName(state.dev)}`;
+}
 function renderDevices(list) {
+  devList = list;
   const c = $('#c-devices');
   const head = el('div', { class: 'card-head' }, el('div', {}, el('h2', {}, 'Devices'), el('p', { class: 'sub' }, 'Random ids from the app. Names given here stay in this browser.')));
   if (!list.length) { c.replaceChildren(head, el('div', { class: 'empty' }, 'No sessions in this period.')); return; }
@@ -480,7 +528,7 @@ function renderDevices(list) {
       const inp = el('input', { value: names[d.dev] || '', placeholder: devName(d.dev), 'aria-label': 'Device name' });
       nm.replaceChildren(inp); inp.focus();
       let finished = false; // re-rendering removes the input and fires blur: only the first outcome counts
-      const done = keep => { if (finished) return; finished = true; if (keep) setName(d.dev, inp.value); renderDevices(list); if (d.dev === state.dev) renderSessionsHead(); };
+      const done = keep => { if (finished) return; finished = true; if (keep) setName(d.dev, inp.value); renderDevices(list); if (d.dev === state.dev) renderDevHead(); };
       inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); };
       inp.onblur = () => done(true);
       inp.onclick = ev => ev.stopPropagation();
@@ -490,7 +538,7 @@ function renderDevices(list) {
       el('div', { class: 'meta' }, `Last: ${when(d.last_ts)}`),
       el('div', { class: 'meta' }, `${nf.format(d.sessions)} sessions · ${dur(d.active_secs)} · ${pct(d.first_right, d.first_answers)} right first time`),
       el('div', { class: 'meta' }, (d.courses || '').split(',').map(courseName).join(', ')));
-    const pick = () => { if (state.dev === d.dev) return; state.dev = d.dev; state.sess = ''; save(); renderDevices(list); loadSessions(); };
+    const pick = () => { if (state.dev === d.dev) return; state.dev = d.dev; state.sess = ''; save(); renderDevices(list); renderDevHead(); loadDetail(); };
     // Only keys on the card itself: Enter on the Rename button must reach the button.
     b.onclick = pick; b.onkeydown = e => { if (e.target !== b) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
     return b;
@@ -499,7 +547,6 @@ function renderDevices(list) {
 }
 
 let sessList = [];
-function renderSessionsHead() { const h = $('#c-sessions h2'); if (h) h.textContent = `Sessions on ${devName(state.dev)}`; }
 function renderSessions(list) {
   sessList = list;
   const c = $('#c-sessions');
@@ -621,6 +668,108 @@ function renderReplay(data) {
   c.replaceChildren(head, el('div', { class: 'controls' }, play, speeds, clock), legend, s, list);
 }
 
+// ----- Devices tab, Activity view: one device's use in the period -----
+const tiles = (sel, items) => $(sel).replaceChildren(...items.map(([k, v, sub]) =>
+  el('div', { class: 'tile' }, el('div', { class: 'k' }, k), el('div', { class: 'v' }, v), el('div', { class: 's' }, sub))));
+// Local days on which the device started a session.
+const activeDays = hourly => new Set(hourly.filter(r => r.sessions > 0).map(r => localDay(r.hour * 3600e3)));
+
+function renderDevTiles(t, hourly, f) {
+  const days = activeDays(hourly).size, span = f.days || 0;
+  tiles('#d-tiles', [
+    ['Days with practice', nf.format(days), span ? `of the last ${span} days` : 'all time'],
+    ['Sessions', nf.format(t.sessions || 0), `${pct(t.finished, t.ended)} finished`],
+    ['Active time', dur(t.active_secs), days ? `${dur((t.active_secs || 0) / days)} per day with practice` : 'screen on, in exercises'],
+    ['Right first time', pct(t.first_right, t.first_answers), `${nf.format(t.first_answers || 0)} first answers`],
+    ['Words practised', nf.format(t.words || 0), `${nf.format(t.answers || 0)} answers in all`],
+  ]);
+}
+
+// Active minutes per day, with sessions and right first time in the tooltip.
+function renderDevDaily(hourly, firsts, f) {
+  const byDay = new Map(), get = day => byDay.get(day) || (byDay.set(day, { day, sessions: 0, active_secs: 0, fa: 0, fr: 0 }), byDay.get(day));
+  for (const r of hourly) { const d = get(localDay(r.hour * 3600e3)); d.sessions += r.sessions; d.active_secs += r.active_secs; }
+  for (const r of firsts) { const d = get(localDay(r.hour * 3600e3)); d.fa += r.first_answers; d.fr += r.first_right; }
+  const data = periodDays(f, byDay.keys()).map(day => byDay.get(day) || { day, sessions: 0, active_secs: 0, fa: 0, fr: 0 });
+  const tip = d => [['Active time', dur(d.active_secs)], ['Sessions', nf.format(d.sessions)], ['Right first time', d.fa ? `${pct(d.fr, d.fa)} of ${d.fa}` : '–']];
+  card('#d-daily', 'Practice per day', 'Active minutes in exercises (screen on); hover for sessions and right first time.',
+    data.some(d => d.sessions || d.active_secs) && (() => colChart(data, {
+      value: d => d.active_secs / 60, label: d => dayLabel(d.day), aria: 'Active minutes per day', axis: v => `${nf.format(v)} min`,
+      tip, say: d => `${dayLabel(d.day)}: ${dur(d.active_secs)}, ${d.sessions} sessions`,
+    })),
+    () => tableOf(['Day', 'Active time', 'Sessions', 'First answers', 'Right first time'],
+      data.filter(d => d.sessions || d.active_secs || d.fa).map(d => [dayLabel(d.day), dur(d.active_secs), nf.format(d.sessions), nf.format(d.fa), pct(d.fr, d.fa)]), [1, 2, 3, 4]),
+    'No practice on this device in this period.');
+}
+
+// Sessions started per weekday and hour (this browser's time zone).
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function renderWhen(hourly) {
+  const grid = WEEKDAYS.map(() => Array(24).fill(0));
+  for (const r of hourly) if (r.sessions > 0) { const d = new Date(r.hour * 3600e3); grid[(d.getDay() + 6) % 7][d.getHours()] += r.sessions; }
+  const max = Math.max(0, ...grid.flat());
+  card('#d-when', 'When', 'Sessions started per weekday and hour (this computer\'s time zone).', max > 0 && (() => {
+    const W = 640, L = 36, R = 4, T = 4, ch = 22, gap = 2, cw = (W - L - R) / 24, H = T + 7 * ch + 20;
+    const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Sessions by weekday and hour' });
+    grid.forEach((row, w) => {
+      s.append(sv('text', { x: L - 6, y: T + w * ch + ch / 2 + 4, 'text-anchor': 'end' }, WEEKDAYS[w]));
+      row.forEach((n, h) => {
+        const hit = sv('rect', { class: 'hit', x: L + h * cw, y: T + w * ch, width: cw, height: ch });
+        const hh = String(h).padStart(2, '0');
+        hover(hit, `${WEEKDAYS[w]} ${hh}:00–${hh}:59`, [['Sessions', nf.format(n)]], `${WEEKDAYS[w]} ${hh}:00: ${n} sessions`);
+        s.append(hit, sv('rect', { class: 'mark cell' + (n ? '' : ' zero'), x: L + h * cw + gap / 2, y: T + w * ch + gap / 2, width: cw - gap, height: ch - gap, rx: 3,
+          'fill-opacity': n ? (0.25 + 0.75 * n / max).toFixed(2) : 1 }));
+      });
+    });
+    for (let h = 0; h < 24; h += 3) s.append(sv('text', { x: L + h * cw + cw / 2, y: H - 4, 'text-anchor': 'middle' }, String(h).padStart(2, '0')));
+    return s;
+  }), () => tableOf(['Weekday', 'Sessions', 'Busiest hour'], grid.map((row, w) => {
+    const n = row.reduce((a, b) => a + b, 0), top = row.indexOf(Math.max(...row));
+    return [WEEKDAYS[w], nf.format(n), n ? `${String(top).padStart(2, '0')}:00` : '–'];
+  }), [1]), 'No sessions on this device in this period.');
+}
+
+// Right first time per week (Monday-based, local), to see whether answers get better.
+const weekOf = ms => { const d = new Date(ms); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return localDay(+d); };
+function renderTrend(firsts, f) {
+  const byWeek = new Map();
+  for (const r of firsts) { const k = weekOf(r.hour * 3600e3), w = byWeek.get(k) || { week: k, fa: 0, fr: 0 }; w.fa += r.first_answers; w.fr += r.first_right; byWeek.set(k, w); }
+  const weeks = [], last = weekOf(Date.now());
+  const first = f.since ? weekOf(f.since) : [...byWeek.keys()].sort()[0];
+  if (first) for (let d = new Date(first + 'T12:00:00'); localDay(+d) <= last; d.setDate(d.getDate() + 7)) weeks.push(localDay(+d));
+  const data = weeks.map(k => byWeek.get(k) || { week: k, fa: 0, fr: 0 });
+  const label = d => `w/c ${dayLabel(d.week)}`;
+  card('#d-trend', 'Right first time per week', 'Share of first answers that were right (a spelling slip counts as right).',
+    byWeek.size > 0 && (() => colChart(data, {
+      value: d => (d.fa ? d.fr / d.fa : null), label, aria: 'Right first time per week', width: 480, height: 260, maxWidth: 40,
+      scale: { max: 1, step: 0.25 }, axis: v => Math.round(v * 100) + '%',
+      tip: d => [['Right first time', pct(d.fr, d.fa)], ['First answers', nf.format(d.fa)]],
+      say: d => `${label(d)}: ${d.fa ? pct(d.fr, d.fa) + ' of ' + d.fa : 'no answers'}`,
+    })),
+    () => tableOf(['Week', 'First answers', 'Right first time'], data.filter(d => d.fa).map(d => [label(d), nf.format(d.fa), pct(d.fr, d.fa)]), [1, 2]),
+    'No answers on this device in this period.');
+}
+
+function renderEarned(rows) {
+  card('#d-earned', 'Achievements earned', 'Newest first. From earlier progress: granted on the first start with achievements.',
+    rows.length && (() => el('div', { class: 'scroll' }, tableOf(['Achievement', 'When', 'How'],
+      rows.map(r => [el('div', {}, `${r.emoji} ${r.name}`, el('div', { class: 'small' }, r.item)), when(r.ts), r.result === 'retro' ? 'From earlier progress' : 'While practising']), []))),
+    null, 'No achievements earned on this device in this period.');
+}
+
+function renderActivity(j) {
+  renderDevTiles(j.tiles, j.hourly, j.filter);
+  renderDevDaily(j.hourly, j.firsts, j.filter);
+  renderWhen(j.hourly);
+  renderTrend(j.firsts, j.filter);
+  renderExercises(j.exercises, '#d-ex');
+  renderWords(j.words, j.filter, '#d-words');
+  renderConfusions(j.confusions, '#d-conf');
+  renderMatch(j.match || [], '#d-match');
+  renderEarned(j.earned || []);
+  renderSections(j.sections || [], '#d-sections');
+}
+
 async function api(path, params) {
   const r = await fetch(`${path}?${new URLSearchParams(params)}`, { headers: { 'X-Dashboard': '1' } });
   const j = await r.json();
@@ -631,7 +780,24 @@ function showProblem(e) {
   $('#problem').replaceChildren(el('div', { class: 'problem', role: 'alert' }, el('b', {}, 'The data could not be loaded.'), e.message,
     el('div', { class: 'small', style: 'margin-top:6px;color:var(--ink-2)' }, 'Setup: docs/tracking.md, section "Dashboard".')));
 }
-let sseq = 0, rseq = 0;
+let sseq = 0, rseq = 0, aseq = 0;
+function showView() {
+  document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.view)));
+  $('#dev-activity').hidden = state.view !== 'activity';
+  $('#dev-sessions').hidden = state.view !== 'sessions';
+  $('#min-wrap').hidden = !(state.tab === 'overview' || (state.tab === 'devices' && state.view === 'activity')); // only word rankings use it
+}
+const loadDetail = () => (state.view === 'activity' ? loadActivity() : loadSessions());
+async function loadActivity() {
+  const my = ++aseq;
+  if (!state.dev) return;
+  try {
+    const j = await api('/api/activity', { days: state.days, course: state.course, ex: state.ex, min: state.min, dev: state.dev });
+    if (my !== aseq) return;
+    $('#problem').replaceChildren();
+    renderActivity(j);
+  } catch (e) { if (my === aseq) showProblem(e); }
+}
 async function loadSessions() {
   const my = ++sseq;
   rseq++; $('#c-replay').replaceChildren(); // a replay still loading belongs to the previous selection
@@ -650,20 +816,23 @@ async function loadReplay() {
   try { const j = await api('/api/session', { id: state.sess }); if (my === rseq) { $('#problem').replaceChildren(); renderReplay(j); } }
   catch (e) { if (my === rseq) showProblem(e); }
 }
-async function loadSessionsTab(my) {
+async function loadDevicesTab(my) {
   const j = await api('/api/devices', state);
   if (my !== seq) return;
   $('#problem').replaceChildren();
   syncControls(j.meta);
   $('#fresh').textContent = `${j.source === 'local' ? 'Local database' : 'Cloudflare D1'} · ${nf.format(j.freshness.events || 0)} events · ${ago(j.freshness.last_rx)}`;
   if (!j.devices.some(d => d.dev === state.dev)) { state.dev = j.devices.length ? j.devices[0].dev : ''; state.sess = ''; save(); }
-  renderDevices(j.devices);
-  await loadSessions();
+  renderDevices(j.devices); renderDevHead();
+  await loadDetail();
 }
 
 // ----- tabs, filters and loading -----
-const state = { days: '30', course: '', ex: '', min: '3', tab: 'overview', dev: '', sess: '' };
+const state = { days: '30', course: '', ex: '', min: '3', tab: 'overview', view: 'activity', dev: '', sess: '' };
 try { Object.assign(state, JSON.parse(localStorage.getItem('wordopedia.dashboard') || '{}')); } catch (e) {}
+if (state.tab === 'sessions') { state.tab = 'devices'; state.view = 'sessions'; } // saved before the Devices tab
+if (!['overview', 'devices'].includes(state.tab)) state.tab = 'overview';
+if (!['activity', 'sessions'].includes(state.view)) state.view = 'activity';
 const save = () => { try { localStorage.setItem('wordopedia.dashboard', JSON.stringify(state)); } catch (e) {} };
 
 function fillSelect(sel, values, names, value, allText) {
@@ -684,20 +853,20 @@ function syncControls(meta) {
 
 let seq = 0;
 function showTab() {
-  for (const t of ['overview', 'sessions']) {
+  for (const t of ['overview', 'devices']) {
     $('#t-' + t).setAttribute('aria-selected', String(state.tab === t));
     $('#t-' + t).tabIndex = state.tab === t ? 0 : -1;
     $('#tab-' + t).hidden = state.tab !== t;
   }
-  $('#min-wrap').hidden = state.tab !== 'overview'; // only the word ranking uses it
+  showView();
 }
 async function load() {
   const my = ++seq;
-  sseq++; rseq++; // session lists and replays still loading were asked for with the previous filters
+  sseq++; rseq++; aseq++; // device views still loading were asked for with the previous filters
   $('#main').classList.add('loading');
   showTab();
   try {
-    if (state.tab === 'sessions') { await loadSessionsTab(my); return; }
+    if (state.tab === 'devices') { await loadDevicesTab(my); return; }
     const j = await api('/api/report', { min: state.min, days: state.days, course: state.course, ex: state.ex });
     if (my !== seq) return;
     $('#problem').replaceChildren();
@@ -719,6 +888,9 @@ $('#refresh').onclick = load;
 document.querySelectorAll('.tabs button').forEach(b => {
   b.onclick = () => { if (state.tab !== b.dataset.tab) { state.tab = b.dataset.tab; save(); load(); } };
   b.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = document.querySelector(`.tabs button:not([data-tab="${b.dataset.tab}"])`); o.focus(); o.click(); } };
+});
+document.querySelectorAll('#view button').forEach(b => {
+  b.onclick = () => { if (state.view === b.dataset.v) return; state.view = b.dataset.v; save(); showView(); loadDetail(); };
 });
 document.querySelectorAll('#days button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.days)));
 load();

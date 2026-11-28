@@ -6,14 +6,18 @@
 const COURSE_RE = /^[a-z0-9-]{1,32}$/;
 const EXERCISES = ['x-bg', 'bg-x', 'art', 'conj', 'conj-table', 'match', 'math'];
 const DAY = 864e5;
+// Ids come from the browser: only the Worker's id format is accepted, so they are safe to inline.
+const ID_RE = /^[0-9a-z-]{8,40}$/i;
+const validId = id => typeof id === 'string' && ID_RE.test(id);
 
-// { course, ex, days, min } -> validated filter
+// { course, ex, days, min, dev } -> validated filter; dev narrows every report to one device (Devices tab).
 export function parseFilter(q, now = Date.now()) {
   const course = COURSE_RE.test(q.course || '') ? q.course : '';
   const ex = EXERCISES.includes(q.ex) ? q.ex : '';
   const days = [7, 30, 90, 365].includes(+q.days) ? +q.days : 0;          // 0 = all time
   const min = [1, 3, 5, 10, 20].includes(+q.min) ? +q.min : 3;
-  return { course, ex, days, min, since: days ? now - days * DAY : 0 };
+  const dev = validId(q.dev) ? q.dev : '';
+  return { course, ex, days, min, dev, since: days ? now - days * DAY : 0 };
 }
 
 // Course and exercise are the same for every event of a session; the period is applied per event.
@@ -21,11 +25,13 @@ function scope(f) {
   const c = ['1 = 1'];
   if (f.course) c.push(`course = '${f.course}'`);
   if (f.ex) c.push(`ex = '${f.ex}'`);
+  if (f.dev) c.push(`dev = '${f.dev}'`);
   return c.join(' AND ');
 }
 const where = f => `${scope(f)} AND ts >= ${f.since}`;
-// Sections and achievements happen outside exercises: only the course and the period filter them.
-const outside = f => `${f.course ? `course = '${f.course}'` : '1 = 1'} AND ts >= ${f.since}`;
+// Sections and achievements happen outside exercises: only the course, the device and the period filter them.
+const outside = f => [f.course ? `course = '${f.course}'` : '1 = 1', f.dev ? `dev = '${f.dev}'` : '', `ts >= ${f.since}`]
+  .filter(Boolean).join(' AND ');
 
 export function reportQueries(f) {
   const W = where(f), S = scope(f);
@@ -99,7 +105,7 @@ export function reportQueries(f) {
         FROM (SELECT * FROM raw
               UNION ALL
               SELECT course, ex, fmt, word, attempts, errors, typos, NULL, NULL FROM word_summary
-              WHERE ${f.since === 0 ? S : '0 = 1'})
+              WHERE ${f.since === 0 && !f.dev ? S : '0 = 1'})
         GROUP BY course, ex, fmt, word
       ), b AS (
         SELECT course, ex, fmt, 1.0 * SUM(errors) / SUM(attempts) AS p FROM a GROUP BY course, ex, fmt
@@ -155,12 +161,11 @@ export function reportQueries(f) {
   };
 }
 
-// ----- Sessions tab: devices, their sessions, one session's events -----
-// Ids come from the browser: only the Worker's id format is accepted, so they are safe to inline.
-const ID_RE = /^[0-9a-z-]{8,40}$/i;
-const validId = id => typeof id === 'string' && ID_RE.test(id);
+// ----- Devices tab: devices, one device's activity, its sessions, one session's events -----
 
+// The device list ignores the device filter (it is the list to choose from).
 export function deviceQueries(f) {
+  f = { ...f, dev: '' };
   const W = where(f);
   return {
     meta: reportQueries(f).meta,
@@ -174,10 +179,36 @@ export function deviceQueries(f) {
         SELECT dev, COUNT(*) AS first_answers, SUM(result IN ('ok', 'typo')) AS first_right
         FROM v_events WHERE ${W} AND kind = 'answer' AND first = 1 GROUP BY dev
       )
+      -- first_seen: the device's first event ever, whatever the filters.
       SELECT s.dev, s.sessions, s.first_ts, s.last_ts, s.courses, COALESCE(e.active_secs, 0) AS active_secs,
+             (SELECT MIN(ts) FROM v_events x WHERE x.dev = s.dev) AS first_seen,
              COALESCE(a.first_answers, 0) AS first_answers, COALESCE(a.first_right, 0) AS first_right
       FROM s LEFT JOIN e ON e.dev = s.dev LEFT JOIN a ON a.dev = s.dev
       ORDER BY s.last_ts DESC`,
+  };
+}
+
+// One device's activity in the period: the Overview's reports narrowed to the device, plus what only makes sense
+// for one learner (when they practise, right first time over time, achievements with their dates).
+export function activityQueries(f) {
+  if (!f.dev) return null;
+  const W = where(f), r = reportQueries(f);
+  return {
+    meta: r.meta, freshness: r.freshness, hourly: r.hourly, exercises: r.exercises, words: r.words,
+    confusions: r.confusions, match: r.match, sections: r.sections,
+    tiles: `SELECT
+        (SELECT COUNT(*) FROM v_events WHERE ${W} AND kind = 'session_start') AS sessions,
+        (SELECT COALESCE(SUM(secs), 0) FROM v_session_ends WHERE ${W}) AS active_secs,
+        (SELECT COUNT(*) FROM v_session_ends WHERE ${W}) AS ended,
+        (SELECT COUNT(*) FROM v_session_ends WHERE ${W} AND status = 'done') AS finished,
+        (SELECT COUNT(*) FROM v_events WHERE ${W} AND kind = 'answer') AS answers,
+        (SELECT COUNT(DISTINCT word) FROM v_events WHERE ${W} AND kind = 'answer') AS words,
+        (SELECT COUNT(*) FROM v_events WHERE ${W} AND kind = 'answer' AND first = 1) AS first_answers,
+        (SELECT COUNT(*) FROM v_events WHERE ${W} AND kind = 'answer' AND first = 1 AND result IN ('ok', 'typo')) AS first_right`,
+    // First answers per hour: the page groups them into local weeks.
+    firsts: `SELECT ts / 3600000 AS hour, COUNT(*) AS first_answers, SUM(result IN ('ok', 'typo')) AS first_right
+      FROM v_events WHERE ${W} AND kind = 'answer' AND first = 1 GROUP BY hour ORDER BY hour`,
+    earned: `SELECT item, result, ts FROM v_events WHERE ${outside(f)} AND kind = 'award' ORDER BY ts DESC LIMIT 200`,
   };
 }
 
