@@ -1,4 +1,4 @@
-// Read-only report queries for the local dashboard (docs/tracking.md). They follow the views in
+// Read-only report queries for the local dashboard (docs/tracking.md), run against its local copy of D1 (localdb.mjs). They follow the views in
 // worker/migrations/ (v_events: production events of devices that are not blocked; v_session_ends: one end per
 // session), with filters for course, exercise and period. Filter values are validated and inlined, because the local
 // source (wrangler d1 execute) cannot bind parameters.
@@ -178,12 +178,12 @@ export function deviceQueries(f) {
       ), a AS (
         SELECT dev, COUNT(*) AS first_answers, SUM(result IN ('ok', 'typo')) AS first_right
         FROM v_events WHERE ${W} AND kind = 'answer' AND first = 1 GROUP BY dev
+      ), fs AS (
+        SELECT dev, MIN(ts) AS first_seen FROM v_events GROUP BY dev  -- the device's first event ever, whatever the filters
       )
-      -- first_seen: the device's first event ever, whatever the filters.
-      SELECT s.dev, s.sessions, s.first_ts, s.last_ts, s.courses, COALESCE(e.active_secs, 0) AS active_secs,
-             (SELECT MIN(ts) FROM v_events x WHERE x.dev = s.dev) AS first_seen,
+      SELECT s.dev, s.sessions, s.first_ts, s.last_ts, s.courses, COALESCE(e.active_secs, 0) AS active_secs, fs.first_seen,
              COALESCE(a.first_answers, 0) AS first_answers, COALESCE(a.first_right, 0) AS first_right
-      FROM s LEFT JOIN e ON e.dev = s.dev LEFT JOIN a ON a.dev = s.dev
+      FROM s LEFT JOIN e ON e.dev = s.dev LEFT JOIN a ON a.dev = s.dev LEFT JOIN fs ON fs.dev = s.dev
       ORDER BY s.last_ts DESC`,
   };
 }

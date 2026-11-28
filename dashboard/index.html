@@ -147,6 +147,7 @@
   </div>
 
   <div id="problem"></div>
+  <div id="syncnote"></div>
 
   <div id="tab-overview" role="tabpanel" aria-labelledby="t-overview">
     <section class="tiles" id="tiles" aria-label="Summary"></section>
@@ -781,6 +782,14 @@ async function api(path, params) {
   if (j.error) throw new Error(j.error);
   return j;
 }
+// Header line: where the figures come from and how fresh they are; a note when the last update from D1 failed.
+function showFresh(j) {
+  const s = j.sync || {};
+  const src = j.source === 'local' ? 'Local wrangler database' : `Local copy${s.at ? `, updated ${ago(s.at).replace('last event ', '')}` : ', never updated'}`;
+  $('#fresh').textContent = `${src} · ${nf.format(j.freshness.events || 0)} events · ${ago(j.freshness.last_rx)}`;
+  $('#syncnote').replaceChildren(s.error ? el('div', { class: 'problem', role: 'status' }, el('b', {}, 'The local copy could not be updated from Cloudflare.'), s.error,
+    el('div', { class: 'small', style: 'margin-top:6px;color:var(--ink-2)' }, s.at ? `The figures are from the copy as of ${when(s.at)}.` : 'There is no local copy yet.')) : '');
+}
 function showProblem(e) {
   $('#problem').replaceChildren(el('div', { class: 'problem', role: 'alert' }, el('b', {}, 'The data could not be loaded.'), e.message,
     el('div', { class: 'small', style: 'margin-top:6px;color:var(--ink-2)' }, 'Setup: docs/tracking.md, section "Dashboard".')));
@@ -826,7 +835,7 @@ async function loadDevicesTab(my) {
   if (my !== seq) return;
   $('#problem').replaceChildren();
   syncControls(j.meta);
-  $('#fresh').textContent = `${j.source === 'local' ? 'Local database' : 'Cloudflare D1'} · ${nf.format(j.freshness.events || 0)} events · ${ago(j.freshness.last_rx)}`;
+  showFresh(j);
   if (!j.devices.some(d => d.dev === state.dev)) { state.dev = j.devices.length ? j.devices[0].dev : ''; state.sess = ''; save(); }
   renderDevices(j.devices); renderDevHead();
   await loadDetail();
@@ -877,7 +886,7 @@ async function load() {
     if (my !== seq) return;
     $('#problem').replaceChildren();
     syncControls(j.meta);
-    $('#fresh').textContent = `${j.source === 'local' ? 'Local database' : 'Cloudflare D1'} · ${nf.format(j.freshness.events || 0)} events · ${ago(j.freshness.last_rx)}`;
+    showFresh(j);
     renderTiles(j.tiles); renderDaily(j.hourly, j.filter); renderExercises(j.exercises); renderWords(j.words, j.filter); renderConfusions(j.confusions);
     renderMatch(j.match || []); renderAwards(j.awards || []); renderSections(j.sections || []);
   } catch (e) {
@@ -890,7 +899,14 @@ document.querySelectorAll('#days button').forEach(b => { b.onclick = () => { sta
 $('#course').onchange = e => { state.course = e.target.value; state.ex = ''; save(); load(); };
 $('#ex').onchange = e => { state.ex = e.target.value; save(); load(); };
 $('#min').onchange = e => { state.min = e.target.value; save(); load(); };
-$('#refresh').onclick = load;
+// Refresh: download new events into the local copy (a few rows read in D1), then show everything again.
+$('#refresh').onclick = async () => {
+  const b = $('#refresh');
+  b.disabled = true; b.textContent = 'Updating…';
+  try { await api('/api/sync', {}); } catch (e) { /* shown by the next load through j.sync */ }
+  b.disabled = false; b.textContent = 'Refresh';
+  load();
+};
 document.querySelectorAll('.tabs button').forEach(b => {
   b.onclick = () => { if (state.tab !== b.dataset.tab) { state.tab = b.dataset.tab; save(); load(); } };
   b.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = document.querySelector(`.tabs button:not([data-tab="${b.dataset.tab}"])`); o.focus(); o.click(); } };
