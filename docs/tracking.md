@@ -59,7 +59,7 @@ per database.
     everywhere, fetched at runtime, no release needed;
   - the parent's switch in the app's course menu.
 - Device id: `crypto.randomUUID()` stored in localStorage. Used only to count learners per word and to exclude a device
-  that sends junk, and in the local dashboard's Sessions tab to list sessions per device; never a grouping key in the
+  that sends junk, and in the local dashboard's Devices tab to show one device's activity and sessions; never a grouping key in the
   aggregate reports. Deleted when the parent's switch is turned off.
 
 ## 2. Events
@@ -166,11 +166,17 @@ which step went wrong); achievements (earned, granted from earlier progress, she
 `src/lib/ach.js`); sections (Думи and Награди: visits, time). Sections and achievements are filtered by period and
 course only. Every chart has a table view. A matching session's replay also shows its boards and points.
 
-Sessions tab (owner's request, 2026-11-21): devices by their random id (names can be given; they are kept only in that
-browser's localStorage), the sessions of the chosen device, and a replay of one session: its answers on a time line
-with idle minutes shaded, the list of answers (result, time to answer, wrong option picked) and Play at 1×, 10× or 60×.
+Devices tab (owner's requests, 2026-11-21 and 2026-11-28): devices by their random id (names can be given; they are
+kept only in that browser's localStorage), the period, course and exercise filters applying to the chosen device, and
+two views of it:
+- Activity: days with practice, sessions, active time, right first time, words practised; active minutes per day;
+  sessions per weekday and hour (the viewer's time zone); right first time per week; and the Overview's exercises,
+  hardest words, wrong picks, matching and sections narrowed to the device, plus its achievements with their dates.
+- Sessions: the device's sessions and a replay of one session: its answers on a time line with idle minutes shaded,
+  the list of answers (result, time to answer, wrong option picked) and Play at 1×, 10× or 60×.
+
 This is the one place where the device id groups data; it shows one device's usage, so it stays in the local
-dashboard.
+dashboard. All-time word figures for a device leave out `word_summary` (it has no device column).
 
 ## 10. Cloudflare prerequisites
 Done by the owner (done 2026-11-21):

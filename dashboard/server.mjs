@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseFilter, reportQueries, deviceQueries, sessionsQueries, sessionQueries } from './queries.mjs';
+import { parseFilter, reportQueries, deviceQueries, activityQueries, sessionsQueries, sessionQueries } from './queries.mjs';
 // Achievement names and symbols from the app's catalogue (pure module, no browser needed).
 import { BY_ID } from '../src/lib/ach.js';
 
@@ -74,8 +74,9 @@ function localQuery(sql) {
 
 // API routes: each builds a set of named SELECT queries from the request (null = invalid request).
 const ROUTES = {
-  '/api/report': q => reportQueries(parseFilter(q)),
+  '/api/report': q => reportQueries(parseFilter({ ...q, dev: '' })),
   '/api/devices': q => deviceQueries(parseFilter(q)),
+  '/api/activity': q => activityQueries(parseFilter(q)),
   '/api/sessions': q => sessionsQueries(parseFilter(q), q.dev),
   '/api/session': q => sessionQueries(q.id),
 };
@@ -92,7 +93,9 @@ async function run(route, query) {
   if (out.tiles) out.tiles = out.tiles[0] || {};
   if (out.freshness) out.freshness = out.freshness[0] || {};
   if (out.end) out.end = out.end[0] || null;
-  if (out.awards) out.awards = out.awards.map(a => ({ ...a, name: (BY_ID[a.item] || {}).name || a.item, emoji: (BY_ID[a.item] || {}).emoji || '' }));
+  const named = a => ({ ...a, name: (BY_ID[a.item] || {}).name || a.item, emoji: (BY_ID[a.item] || {}).emoji || '' });
+  if (out.awards) out.awards = out.awards.map(named);
+  if (out.earned) out.earned = out.earned.map(named);
   return out;
 }
 
