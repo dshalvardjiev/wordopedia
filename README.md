@@ -44,6 +44,12 @@ Each instance installs as a separate app with its own progress.
   the form. **Тест** / **Свободен отговор**: a pronoun and a verb (`nous` + `être`), the form chosen from four or typed
   (`sommes` or `nous sommes`), with specific feedback (another person's form, the infinitive, a missing `j'`); progress
   per verb and pronoun, missed forms come back in the same round.
+- **Dialogues** (Диалози; German so far): short conversations on the ruled page, one line after another, each with
+  its Bulgarian translation. Every gap is a word of the course's list or a form from its verb tables, chosen from
+  four (other forms of the same verb; nouns of the same gender and number; words of the same kind) or typed. The
+  word-list menu chooses the dialogues; 1, 2, 3 or all dialogues per round. Each finished line can be heard.
+- **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
+  exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional
   time per answer (5, 10 or 15 s): when it runs out, the answer is shown and the example comes back later in the round.
 - **Rewards**: confetti with "10 верни отговора" at every 10th correct answer (no mistake, no hint), counted across
@@ -74,6 +80,7 @@ dictionary/
   de/words.csv              German words          de/verbs.csv   German conjugation tables
   de/audio/                 German recordings (all courses of a language share one folder)
   de/images.json, de/img/   German word pictures and where each comes from (shared like the recordings)
+  de/dialogues.json         German dialogues (gaps are words of de/words.csv or forms of de/verbs.csv)
   fr/words.csv              French words (topics)  fr/verbs.csv   French conjugation tables
   en/elementary/words.csv   Elementary English (alphabet book, letters A–Z and sounds)
   en/basic/words.csv        Basic English (inactive until it has words)
@@ -114,6 +121,26 @@ Columns: `verb, bulgarian`, one column per pronoun, and optionally `set` (verb g
 - French `je` becomes `j'` before a vowel or `h` (`j'ai`, `j'habite`), in the table and in the recordings.
 - Progress is stored per verb and pronoun under `<course key>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`):
   renaming a verb resets it, moving it to another group does not.
+
+### dialogues.json (dialogue exercise)
+Optional, per course, next to `words.csv`. The «Диалози» tile appears when the course has at least one dialogue.
+
+```json
+{"dialogues": [{"id": "apfelbaum", "set": "2026-11-27", "title": "Под ябълката", "lines": [
+  {"who": "Anna", "text": "Schau, der [Baum] hat viele [Äpfel]!", "bg": "Виж, [дървото] има много [ябълки]!"},
+  {"who": "Ben", "text": "Die [Ärmel|die Ärmel] sind [bunt].", "bg": "[Ръкавите] са [шарени]."}]}]}
+```
+
+- `set` is a set id of `words.csv` (`2026-11-27`, `Цветове`): the word-list menu chooses dialogues by it.
+- A gap in `[...]` must be a word of the list (the word, its plural or an alternative) or a form in `verbs.csv`
+  (`[zähle]`, `[Kannst]`). A verb without a table can only be asked as its infinitive (`wir [spielen]`, `kann
+  [jodeln]`). When the gap text is not enough, name the word after `|`: `[Ärmel|die Ärmel]` (plural that looks like
+  the singular), `[See|die See]`. Keep the noun's form unchanged (`den [Apfel]`, not `den Affen`).
+- Brackets in `bg` only highlight the translation of a gap. Lines without gaps are fine.
+- Progress is stored per gap under `<course key>:dlg:<id>:<gap number>`: renaming a dialogue resets it, and adding
+  or removing a gap moves the progress of the later gaps of that dialogue.
+- Lines are recorded like words (`scripts/make_audio.py`, gaps filled in). `npm run check` reports a gap that is not
+  a word or a form, an unknown set and a missing translation.
 
 ### images.json and img/ (word pictures)
 Optional, per language: `dictionary/<code>/images.json` lists the pictures in `dictionary/<code>/img/`. A picture

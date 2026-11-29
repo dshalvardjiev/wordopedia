@@ -2,7 +2,7 @@
 
 Usage: python scripts/make_audio.py dictionary [voice_cache_dir]
 Reads dictionary/languages.json; for each language it reads dictionary/<code>/words.csv and, for languages with
-courses, dictionary/<code>/<course>/words.csv, and writes dictionary/<code>/audio/<slug>.mp3 (shared by the courses)
+courses, dictionary/<code>/<course>/words.csv (plus verbs.csv and the lines of dialogues.json next to them), and writes dictionary/<code>/audio/<slug>.mp3 (shared by the courses)
 using that language's Piper voice (downloaded from Hugging Face on first use).
 Inactive languages are recorded too, so their audio is ready when they are switched on.
 File names must match src/lib/audio.js: "der Affe" -> der-affe.mp3, "l'élève" -> l-eleve.mp3.
@@ -51,6 +51,17 @@ def verb_texts(csv_path, code):
             out.append(e + form if e and VOWEL.match(form) else f'{say} {form}')
     return out
 
+GAP = re.compile(r'\[([^\]|]+)(?:\|[^\]]+)?\]')
+
+def line_text(t):
+    # Same as lineText() in src/lib/dialogs.js: a dialogue line with its gaps filled in, "[Äpfel|der Apfel]" -> "Äpfel".
+    return ' '.join(GAP.sub(r'\1', t.translate(APOS)).split())
+
+def dialogue_texts(json_path):
+    data = json.load(open(json_path, encoding='utf-8'))
+    items = data if isinstance(data, list) else data.get('dialogues', [])
+    return [line_text(ln['text']) for d in items for ln in d.get('lines', []) if isinstance(ln, dict) and ln.get('text', '').strip()]
+
 def voice_file(voice, cache):
     os.makedirs(cache, exist_ok=True)
     name = os.path.basename(voice)
@@ -74,6 +85,8 @@ def main(root, cache='voice'):
         for d in [os.path.dirname(p) for p in paths]:
             vp = os.path.join(d, 'verbs.csv')
             if os.path.exists(vp): texts += verb_texts(vp, code)
+            dp = os.path.join(d, 'dialogues.json')
+            if os.path.exists(dp): texts += dialogue_texts(dp)
         texts = list(dict.fromkeys(texts))
         todo = [t for t in texts if not os.path.exists(os.path.join(out_dir, slug(t) + '.mp3'))]
         print(f'{code}: {len(todo)} new recording(s)')

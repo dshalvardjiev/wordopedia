@@ -1,4 +1,4 @@
-// Checks dictionary/languages.json, dictionary/instances/*.json and every course's word list.
+// Checks dictionary/languages.json, dictionary/instances/*.json and every course's word list, verb tables and dialogues.
 // Errors (exit code 1) block the deploy; warnings are printed only.
 // Usage: node scripts/check-content.mjs
 import fs from 'node:fs';
@@ -8,6 +8,7 @@ import { parseCSV } from '../src/lib/csv.js';
 import { coursesFrom, courseL, instanceCourses, ID_RE, PRODUCTION, STAGING } from '../src/lib/courses.js';
 import { parseImages } from '../src/lib/images.js';
 import { full } from '../src/lib/dictionary.js';
+import { parseDialogues } from '../src/lib/dialogs.js';
 
 const D = 'dictionary/';
 const errors = [], warnings = [];
@@ -35,6 +36,24 @@ for (const c of courses) {
     names.forEach((v, i) => { if (!kept.has(v)) err(`${vfile}: row ${i + 2} (${v || 'no verb'}) is incomplete and is not shown`); });
     names.filter((v, i) => v && names.indexOf(v) !== i).forEach(v => err(`${vfile}: ${v} is listed twice`));
   }
+}
+
+// Dialogues (optional): every gap must be a word of the course's list or a form in its verb tables, and every dialogue
+// must belong to a set of the word list (the word-list menu chooses the dialogues).
+for (const c of courses) {
+  const f = `${c.path}/dialogues.json`;
+  if (!fs.existsSync(D + f)) continue;
+  const data = readJson(f);
+  if (!data) continue;
+  const L = courseL(c);
+  let words = [], verbs = [];
+  try { words = parseDictionary(fs.readFileSync(D + c.path + '/words.csv', 'utf8'), L).words; } catch (e) { continue; }
+  try { if (fs.existsSync(D + c.path + '/verbs.csv') && L.pronouns) verbs = parseVerbs(fs.readFileSync(D + c.path + '/verbs.csv', 'utf8'), L); } catch (e) { /* reported above */ }
+  const { list, problems } = parseDialogues(data, L, words, verbs);
+  problems.forEach(x => err(`${f}: ${x}`));
+  const sets = new Set(words.map(w => w.set));
+  list.filter(d => !sets.has(d.set)).forEach(d => err(`${f}: ${d.id}: unknown set "${d.set}" (use a set id of words.csv, e.g. ${[...sets][0]})`));
+  list.filter(d => !d.title).forEach(d => warn(`${f}: ${d.id}: no title`));
 }
 
 // Usage tracking settings (docs/tracking.md): {"url": "https://…/e", "enabled": false to switch it off everywhere}.

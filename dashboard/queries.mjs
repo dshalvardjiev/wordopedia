@@ -4,7 +4,7 @@
 // source (wrangler d1 execute) cannot bind parameters.
 
 const COURSE_RE = /^[a-z0-9-]{1,32}$/;
-const EXERCISES = ['x-bg', 'bg-x', 'art', 'conj', 'conj-table', 'match', 'math'];
+const EXERCISES = ['x-bg', 'bg-x', 'art', 'conj', 'conj-table', 'match', 'dialog', 'math'];
 const DAY = 864e5;
 // Ids come from the browser: only the Worker's id format is accepted, so they are safe to inline.
 const ID_RE = /^[0-9a-z-]{8,40}$/i;

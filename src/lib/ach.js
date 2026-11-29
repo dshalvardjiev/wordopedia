@@ -226,7 +226,7 @@ export function achContext(courses) {
     const bySet = new Map(c.sets.map(s => [s.id, []]));
     c.words.forEach(w => { if (!bySet.has(w.set)) bySet.set(w.set, []); bySet.get(w.set).push(w); });
     const latest = c.sets[0] && DATED.test(c.sets[0].id) ? bySet.get(c.sets[0].id) || [] : null;
-    const tiles = ['x-bg', 'bg-x', ...(c.arts ? ['art'] : []), ...(c.verbs.length ? ['conj'] : []), 'match'];
+    const tiles = ['x-bg', 'bg-x', ...(c.arts ? ['art'] : []), ...(c.verbs.length ? ['conj'] : []), 'match', ...(c.dialogs ? ['dialog'] : [])];
     return { ...c, bySet, latest, tiles, heads: new Set(c.words.map(w => w.de)) };
   });
   const words = vocab.flatMap(c => c.words);
@@ -372,7 +372,7 @@ export function retro(x, stats, okTotal, now = new Date()) {
 // ----- counters -----
 const add = (list, v) => (!v || (list || []).includes(v) ? list || [] : [...(list || []), v]);
 
-// One settled question. a: {clean, result, kind: words | conj | math, ex, fmt, lang, art, word, fixed, now}.
+// One settled question. a: {clean, result, kind: words | conj | dialog | math, ex, fmt, lang, art, word, fixed, now}.
 export function onAnswer(c0, a) {
   const c = { ...c0 };
   const inc = k => { c[k] = (c[k] || 0) + 1; };
@@ -384,7 +384,7 @@ export function onAnswer(c0, a) {
     else if (a.ex === 'bg-x') inc('bgx');
   }
   // Typed answers (words and verb forms). A hint, the shown answer or a wrong try ends the run without a hint.
-  const typed = a.fmt === 'open' && (a.kind === 'conj' || (a.kind === 'words' && a.ex !== 'art'));
+  const typed = a.fmt === 'open' && (a.kind === 'conj' || a.kind === 'dialog' || (a.kind === 'words' && a.ex !== 'art'));
   if (typed) {
     if (a.clean) inc('typed');
     c.tnh = a.clean ? (c.tnh || 0) + 1 : 0;
