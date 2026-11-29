@@ -1,4 +1,4 @@
-// Checks dictionary/languages.json, dictionary/instances/*.json and every course's word list.
+// Checks dictionary/languages.json, dictionary/instances/*.json and every course's word list, verb tables and dialogues.
 // Errors (exit code 1) block the deploy; warnings are printed only.
 // Usage: node scripts/check-content.mjs
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { parseCSV } from '../src/lib/csv.js';
 import { coursesFrom, courseL, instanceCourses, ID_RE, PRODUCTION, STAGING } from '../src/lib/courses.js';
 import { parseImages } from '../src/lib/images.js';
 import { full } from '../src/lib/dictionary.js';
-import { parseDialogues } from '../src/lib/dialogues.js';
+import { parseDialogues } from '../src/lib/dialogs.js';
 
 const D = 'dictionary/';
 const errors = [], warnings = [];
@@ -38,11 +38,11 @@ for (const c of courses) {
   }
 }
 
-// Dialogues (optional): dictionary/<course path>/dialogues.json; their pictures of people and scenes are listed in
-// dictionary/dialogues/images.json (files in dictionary/dialogues/img/), shared by all languages.
+// Dialogues (optional): every gap must be a word of the course's list or a form in its verb tables, and a dialogue's set
+// must be a set of the word list (the word-list menu chooses the dialogues). Pictures of people and scenes are listed
+// in dictionary/dialogues/images.json (files in dictionary/dialogues/img/), shared by all languages.
 const DLG_IMG = 'dialogues/images.json';
-const dlgPics = fs.existsSync(D + DLG_IMG) ? readJson(DLG_IMG) : null;
-const dlgIm = dlgPics ? parseImages(dlgPics) : null;
+const dlgIm = fs.existsSync(D + DLG_IMG) ? (x => x && parseImages(x))(readJson(DLG_IMG)) : null;
 if (dlgIm) {
   dlgIm.problems.forEach(x => err(`${DLG_IMG}: ${x}`));
   for (const [name, file] of dlgIm.byWord) if (!fs.existsSync(`${D}dialogues/img/${file}`)) err(`${DLG_IMG}: ${name}: file img/${file} not found`);
@@ -53,10 +53,17 @@ for (const c of courses) {
   if (!fs.existsSync(D + f)) continue;
   const data = readJson(f);
   if (!data) continue;
-  const p = parseDialogues(data, courseL(c));
-  p.problems.forEach(x => err(`${f}: ${x}`));
+  const L = courseL(c);
+  let words = [], verbs = [];
+  try { words = parseDictionary(fs.readFileSync(D + c.path + '/words.csv', 'utf8'), L).words; } catch (e) { continue; }
+  try { if (fs.existsSync(D + c.path + '/verbs.csv') && L.pronouns) verbs = parseVerbs(fs.readFileSync(D + c.path + '/verbs.csv', 'utf8'), L); } catch (e) { /* reported above */ }
+  const { list, problems } = parseDialogues(data, L, words, verbs);
+  problems.forEach(x => err(`${f}: ${x}`));
+  const sets = new Set(words.map(w => w.set));
+  list.filter(d => d.set && !sets.has(d.set)).forEach(d => err(`${f}: ${d.id}: unknown set "${d.set}" (use a set id of words.csv, e.g. ${[...sets][0]})`));
+  list.filter(d => !d.title).forEach(d => warn(`${f}: ${d.id}: no title`));
   for (const [k, person] of Object.entries(data.people || {})) if (person && person.img) dlgUsed.add(person.img); else warn(`${f}: person "${k}" has no picture`);
-  for (const d of p.list) if (d.img) dlgUsed.add(d.img); else warn(`${f}: dialogue "${d.key}" has no picture`);
+  list.forEach(d => { if (d.img) dlgUsed.add(d.img); });
 }
 for (const name of dlgUsed) if (!dlgIm || !dlgIm.byWord.has(name)) err(`${DLG_IMG}: picture "${name}" is used by a dialogue but not listed`);
 if (dlgIm) for (const name of dlgIm.byWord.keys()) if (!dlgUsed.has(name)) warn(`${DLG_IMG}: picture "${name}" is not used by any dialogue`);

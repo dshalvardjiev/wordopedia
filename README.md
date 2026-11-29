@@ -40,16 +40,19 @@ Each instance installs as a separate app with its own progress.
   both) are put on different boards. English "a"/"an" follows the spelling with the usual exceptions (an hour, a
   unicorn); uncountable and plural-only English nouns (milk, scissors) are listed in `src/lib/langs.js` (`NO_INDEF`)
   and get no article step: a new one must be added there.
-- **Dialogues** (Диалози): short conversations (introductions, how are you, at the bakery, at school, family,
-  weather, a birthday, a pet) with their lines in a random order. The lines are put in order by dragging the handle
-  on their right (or with the arrow keys on it), then checked: lines in the wrong place turn red, and the order can be
-  changed and checked again. A dialogue counts as right when the first check is right; missed dialogues come back in
-  the same round. Once in order, every line shows its Bulgarian translation; a tap on a line plays it. One dialogue
-  or several (1, 3, 5 or all) per round.
 - **Verb conjugation** (German, French): three formats. **Таблица**: every form hidden until tapped; tapping plays
   the form. **Тест** / **Свободен отговор**: a pronoun and a verb (`nous` + `être`), the form chosen from four or typed
   (`sommes` or `nous sommes`), with specific feedback (another person's form, the infinitive, a missing `j'`); progress
   per verb and pronoun, missed forms come back in the same round.
+- **Dialogues** (Диалози): short conversations, in three formats. **Тест** / **Свободен отговор** (German): the lines
+  appear one after another on the ruled page, each with its Bulgarian translation; every gap is a word of the course's
+  list or a form from its verb tables, chosen from four (other forms of the same verb; nouns of the same gender and
+  number; words of the same kind) or typed. **Подреждане** (German, French, English): the lines come shuffled and are
+  put in order by dragging the handle (or with the arrow keys), then checked; the translation shows once they are in
+  order. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3 or all per round.
+  Every line can be heard.
+- **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
+  exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional
   time per answer (5, 10 or 15 s): when it runs out, the answer is shown and the example comes back later in the round.
 - **Rewards**: confetti with "10 верни отговора" at every 10th correct answer (no mistake, no hint), counted across
@@ -80,8 +83,9 @@ dictionary/
   de/words.csv              German words          de/verbs.csv   German conjugation tables
   de/audio/                 German recordings (all courses of a language share one folder)
   de/images.json, de/img/   German word pictures and where each comes from (shared like the recordings)
-  de/dialogues.json         German dialogues (also fr/, en/elementary/: one file per course)
-  dialogues/images.json, dialogues/img/   pictures of the dialogues' people and scenes, shared by all languages
+  de/dialogues.json         German dialogues (gaps are words of de/words.csv or forms of de/verbs.csv)
+  fr/dialogues.json, en/elementary/dialogues.json   dialogues for ordering
+  dialogues/images.json, dialogues/img/   pictures of the dialogues' people and scenes (all languages)
   fr/words.csv              French words (topics)  fr/verbs.csv   French conjugation tables
   en/elementary/words.csv   Elementary English (alphabet book, letters A–Z and sounds)
   en/basic/words.csv        Basic English (inactive until it has words)
@@ -124,23 +128,31 @@ Columns: `verb, bulgarian`, one column per pronoun, and optionally `set` (verb g
   renaming a verb resets it, moving it to another group does not.
 
 ### dialogues.json (dialogue exercise)
-Optional, per course, beside `words.csv`. The people of the course's dialogues, then the dialogues:
+Optional, per course, next to `words.csv`. The «Диалози» tile appears when the course has at least one dialogue.
+
 ```json
-{ "people": { "anna": { "name": "Anna", "img": "girl" }, "ben": { "name": "Ben", "img": "boy" } },
-  "dialogues": [
-    { "id": "hallo", "title": "Запознанство", "img": "waving-hand", "lines": [
-      { "who": "anna", "text": "Hallo! Ich bin Anna. Wie heißt du?", "bg": "Здравей! Аз съм Анна. Как се казваш?" },
-      { "who": "ben", "text": "Hallo, Anna! Ich heiße Ben.", "bg": "Здравей, Анна! Казвам се Бен." } ] } ] }
+{"people": {"anna": {"name": "Anna", "img": "girl"}},
+ "dialogues": [{"id": "apfelbaum", "set": "2026-11-27", "title": "Под ябълката", "img": "waving-hand", "lines": [
+  {"who": "anna", "text": "Schau, der [Baum] hat viele [Äpfel]!", "bg": "Виж, [дървото] има много [ябълки]!"},
+  {"who": "Ben", "text": "Die [Ärmel|die Ärmel] sind [bunt].", "bg": "[Ръкавите] са [шарени]."}]}]}
 ```
-- Lines are written in the right order; the app shuffles them. 3 to 8 lines, no two with the same text, and the order
-  must follow from the content alone (questions before answers, names), since the learner has no other help.
-- `id`: lower case letters, digits and `-`. Progress is stored under `<course key>:dlg:<id>` (e.g. `de:dlg:hallo`):
-  renaming an id resets it.
-- `title` (Bulgarian) names the situation; `bg` is shown under each line once the order is right.
-- `img` (a dialogue's scene, a person's picture): a name from `dictionary/dialogues/images.json`, which lists the
-  files in `dictionary/dialogues/img/` in the same format as the word pictures below. Only openly licensed pictures.
-- The recordings workflow records every line (`scripts/make_audio.py`), under the line's text as file name.
-- `npm run check` reports a dialogue with missing fields, an unknown speaker or picture, or two equal lines.
+
+- `who` is a key of `people` (name and picture, shown in Подреждане) or just a name. `img` of a person or dialogue is
+  a name in `dictionary/dialogues/images.json` (files in `dictionary/dialogues/img/`, shared by all languages).
+- `set` (optional) is a set id of `words.csv` (`2026-11-27`, `Цветове`): the word-list menu chooses dialogues by it.
+  A dialogue without a set is offered with all words only.
+- A dialogue with gaps can be filled in (Тест, Свободен отговор); one with 3 to 8 lines of different text can be put
+  in order (Подреждане). A dialogue must allow at least one of the two.
+- A gap in `[...]` must be a word of the list (the word, its plural or an alternative) or a form in `verbs.csv`
+  (`[zähle]`, `[Kannst]`). A verb without a table can only be asked as its infinitive (`wir [spielen]`, `kann
+  [jodeln]`). When the gap text is not enough, name the word after `|`: `[Ärmel|die Ärmel]` (plural that looks like
+  the singular), `[See|die See]`. Keep the noun's form unchanged (`den [Apfel]`, not `den Affen`).
+- Brackets in `bg` only highlight the translation of a gap. Lines without gaps are fine.
+- Progress: filling in per gap under `<course key>:dlg:<id>:<gap number>` (adding or removing a gap moves the
+  progress of the later gaps of that dialogue), ordering per dialogue under `<course key>:dlg:<id>`. Renaming a
+  dialogue resets both.
+- Lines are recorded like words (`scripts/make_audio.py`, gaps filled in). `npm run check` reports a gap that is not
+  a word or a form, an unknown set and a missing translation.
 
 ### images.json and img/ (word pictures)
 Optional, per language: `dictionary/<code>/images.json` lists the pictures in `dictionary/<code>/img/`. A picture

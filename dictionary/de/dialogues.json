@@ -1,67 +1,1233 @@
 {
  "people": {
-  "anna": { "name": "Anna", "img": "girl" },
-  "ben": { "name": "Ben", "img": "boy" },
-  "oma": { "name": "Oma", "img": "old-woman" },
-  "mama": { "name": "Mama", "img": "woman" },
-  "baecker": { "name": "Verkäuferin", "img": "cook" },
-  "lehrerin": { "name": "Frau Klein", "img": "teacher" }
+  "anna": {
+   "name": "Anna",
+   "img": "girl"
+  },
+  "ben": {
+   "name": "Ben",
+   "img": "boy"
+  },
+  "oma": {
+   "name": "Oma",
+   "img": "old-woman"
+  },
+  "mama": {
+   "name": "Mama",
+   "img": "woman"
+  },
+  "baecker": {
+   "name": "Verkäuferin",
+   "img": "cook"
+  },
+  "lehrerin": {
+   "name": "Frau Klein",
+   "img": "teacher"
+  }
  },
  "dialogues": [
-  { "id": "hallo", "title": "Запознанство", "img": "waving-hand", "lines": [
-   { "who": "anna", "text": "Hallo! Ich bin Anna. Wie heißt du?", "bg": "Здравей! Аз съм Анна. Как се казваш?" },
-   { "who": "ben", "text": "Hallo, Anna! Ich heiße Ben.", "bg": "Здравей, Анна! Казвам се Бен." },
-   { "who": "anna", "text": "Wie alt bist du, Ben?", "bg": "На колко години си, Бен?" },
-   { "who": "ben", "text": "Ich bin acht Jahre alt. Und du?", "bg": "На осем години съм. А ти?" },
-   { "who": "anna", "text": "Ich bin auch acht.", "bg": "И аз съм на осем." }
-  ] },
-  { "id": "wie-gehts", "title": "Как си?", "img": "smile", "lines": [
-   { "who": "ben", "text": "Guten Morgen, Oma!", "bg": "Добро утро, бабо!" },
-   { "who": "oma", "text": "Guten Morgen, Ben! Wie geht es dir?", "bg": "Добро утро, Бен! Как си?" },
-   { "who": "ben", "text": "Danke, gut. Und dir?", "bg": "Благодаря, добре. А ти?" },
-   { "who": "oma", "text": "Mir geht es auch gut, danke.", "bg": "И аз съм добре, благодаря." }
-  ] },
-  { "id": "baeckerei", "title": "В пекарната", "img": "bread", "lines": [
-   { "who": "baecker", "text": "Guten Tag! Was möchtest du?", "bg": "Добър ден! Какво желаеш?" },
-   { "who": "anna", "text": "Ich möchte zwei Brezeln, bitte.", "bg": "Искам два брецела, моля." },
-   { "who": "baecker", "text": "Hier, bitte. Sonst noch etwas?", "bg": "Заповядай. Нещо друго?" },
-   { "who": "anna", "text": "Nein, danke. Was kostet das?", "bg": "Не, благодаря. Колко струва?" },
-   { "who": "baecker", "text": "Das kostet zwei Euro.", "bg": "Струва две евро." },
-   { "who": "anna", "text": "Danke! Auf Wiedersehen!", "bg": "Благодаря! Довиждане!" }
-  ] },
-  { "id": "schule", "title": "В училище", "img": "school", "lines": [
-   { "who": "lehrerin", "text": "Guten Morgen, Ben! Wo ist dein Buch?", "bg": "Добро утро, Бен! Къде ти е книгата?" },
-   { "who": "ben", "text": "Entschuldigung, mein Buch ist zu Hause.", "bg": "Извинете, книгата ми е вкъщи." },
-   { "who": "lehrerin", "text": "Kein Problem. Hier ist ein Buch für dich.", "bg": "Няма проблем. Ето една книга за теб." },
-   { "who": "ben", "text": "Danke schön, Frau Klein!", "bg": "Благодаря, госпожо Клайн!" }
-  ] },
-  { "id": "familie", "title": "Семейство", "img": "family", "lines": [
-   { "who": "anna", "text": "Hast du Geschwister?", "bg": "Имаш ли братя и сестри?" },
-   { "who": "ben", "text": "Ja, ich habe eine Schwester. Sie heißt Lea.", "bg": "Да, имам сестра. Казва се Леа." },
-   { "who": "anna", "text": "Wie alt ist Lea?", "bg": "На колко години е Леа?" },
-   { "who": "ben", "text": "Sie ist fünf. Und du? Hast du Geschwister?", "bg": "На пет е. А ти? Имаш ли братя и сестри?" },
-   { "who": "anna", "text": "Nein, aber ich habe einen Hund!", "bg": "Не, но имам куче!" }
-  ] },
-  { "id": "wetter", "title": "Времето", "img": "rain", "lines": [
-   { "who": "ben", "text": "Mama, wie ist das Wetter heute?", "bg": "Мамо, какво е времето днес?" },
-   { "who": "mama", "text": "Es regnet und es ist kalt.", "bg": "Вали и е студено." },
-   { "who": "ben", "text": "Oh nein! Ich will im Park spielen.", "bg": "О, не! Искам да играя в парка." },
-   { "who": "mama", "text": "Nimm deine Jacke und deinen Regenschirm.", "bg": "Вземи си якето и чадъра." },
-   { "who": "ben", "text": "Okay, Mama. Tschüss!", "bg": "Добре, мамо. Чао!" }
-  ] },
-  { "id": "geburtstag", "title": "Рожден ден", "img": "gift", "lines": [
-   { "who": "ben", "text": "Alles Gute zum Geburtstag, Anna!", "bg": "Честит рожден ден, Анна!" },
-   { "who": "anna", "text": "Danke, Ben! Heute werde ich neun.", "bg": "Благодаря, Бен! Днес ставам на девет." },
-   { "who": "ben", "text": "Hier ist ein Geschenk für dich.", "bg": "Ето един подарък за теб." },
-   { "who": "anna", "text": "Oh, ein Buch! Toll, vielen Dank!", "bg": "О, книга! Супер, много благодаря!" },
-   { "who": "ben", "text": "Gern geschehen!", "bg": "Няма защо!" }
-  ] },
-  { "id": "haustier", "title": "Домашен любимец", "img": "cat", "lines": [
-   { "who": "anna", "text": "Hast du ein Haustier?", "bg": "Имаш ли домашен любимец?" },
-   { "who": "ben", "text": "Ja, ich habe eine Katze.", "bg": "Да, имам котка." },
-   { "who": "anna", "text": "Wie heißt deine Katze?", "bg": "Как се казва котката ти?" },
-   { "who": "ben", "text": "Sie heißt Mimi. Sie ist weiß und klein.", "bg": "Казва се Мими. Бяла е и малка." },
-   { "who": "anna", "text": "Wie süß! Ich mag Katzen.", "bg": "Колко сладко! Харесвам котки." }
-  ] }
+  {
+   "id": "hallo",
+   "title": "Запознанство",
+   "img": "waving-hand",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Hallo! Ich bin Anna. Wie heißt du?",
+     "bg": "Здравей! Аз съм Анна. Как се казваш?"
+    },
+    {
+     "who": "ben",
+     "text": "Hallo, Anna! Ich heiße Ben.",
+     "bg": "Здравей, Анна! Казвам се Бен."
+    },
+    {
+     "who": "anna",
+     "text": "Wie alt bist du, Ben?",
+     "bg": "На колко години си, Бен?"
+    },
+    {
+     "who": "ben",
+     "text": "Ich bin acht Jahre alt. Und du?",
+     "bg": "На осем години съм. А ти?"
+    },
+    {
+     "who": "anna",
+     "text": "Ich bin auch acht.",
+     "bg": "И аз съм на осем."
+    }
+   ]
+  },
+  {
+   "id": "wie-gehts",
+   "title": "Как си?",
+   "img": "smile",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Guten Morgen, Oma!",
+     "bg": "Добро утро, бабо!"
+    },
+    {
+     "who": "oma",
+     "text": "Guten Morgen, Ben! Wie geht es dir?",
+     "bg": "Добро утро, Бен! Как си?"
+    },
+    {
+     "who": "ben",
+     "text": "Danke, gut. Und dir?",
+     "bg": "Благодаря, добре. А ти?"
+    },
+    {
+     "who": "oma",
+     "text": "Mir geht es auch gut, danke.",
+     "bg": "И аз съм добре, благодаря."
+    }
+   ]
+  },
+  {
+   "id": "baeckerei",
+   "title": "В пекарната",
+   "img": "bread",
+   "lines": [
+    {
+     "who": "baecker",
+     "text": "Guten Tag! Was möchtest du?",
+     "bg": "Добър ден! Какво желаеш?"
+    },
+    {
+     "who": "anna",
+     "text": "Ich möchte zwei Brezeln, bitte.",
+     "bg": "Искам два брецела, моля."
+    },
+    {
+     "who": "baecker",
+     "text": "Hier, bitte. Sonst noch etwas?",
+     "bg": "Заповядай. Нещо друго?"
+    },
+    {
+     "who": "anna",
+     "text": "Nein, danke. Was kostet das?",
+     "bg": "Не, благодаря. Колко струва?"
+    },
+    {
+     "who": "baecker",
+     "text": "Das kostet zwei Euro.",
+     "bg": "Струва две евро."
+    },
+    {
+     "who": "anna",
+     "text": "Danke! Auf Wiedersehen!",
+     "bg": "Благодаря! Довиждане!"
+    }
+   ]
+  },
+  {
+   "id": "schule",
+   "title": "В училище",
+   "img": "school",
+   "lines": [
+    {
+     "who": "lehrerin",
+     "text": "Guten Morgen, Ben! Wo ist dein Buch?",
+     "bg": "Добро утро, Бен! Къде ти е книгата?"
+    },
+    {
+     "who": "ben",
+     "text": "Entschuldigung, mein Buch ist zu Hause.",
+     "bg": "Извинете, книгата ми е вкъщи."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Kein Problem. Hier ist ein Buch für dich.",
+     "bg": "Няма проблем. Ето една книга за теб."
+    },
+    {
+     "who": "ben",
+     "text": "Danke schön, Frau Klein!",
+     "bg": "Благодаря, госпожо Клайн!"
+    }
+   ]
+  },
+  {
+   "id": "familie",
+   "title": "Семейство",
+   "img": "family",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Hast du Geschwister?",
+     "bg": "Имаш ли братя и сестри?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ich habe eine Schwester. Sie heißt Lea.",
+     "bg": "Да, имам сестра. Казва се Леа."
+    },
+    {
+     "who": "anna",
+     "text": "Wie alt ist Lea?",
+     "bg": "На колко години е Леа?"
+    },
+    {
+     "who": "ben",
+     "text": "Sie ist fünf. Und du? Hast du Geschwister?",
+     "bg": "На пет е. А ти? Имаш ли братя и сестри?"
+    },
+    {
+     "who": "anna",
+     "text": "Nein, aber ich habe einen Hund!",
+     "bg": "Не, но имам куче!"
+    }
+   ]
+  },
+  {
+   "id": "wetter",
+   "title": "Времето",
+   "img": "rain",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Mama, wie ist das Wetter heute?",
+     "bg": "Мамо, какво е времето днес?"
+    },
+    {
+     "who": "mama",
+     "text": "Es regnet und es ist kalt.",
+     "bg": "Вали и е студено."
+    },
+    {
+     "who": "ben",
+     "text": "Oh nein! Ich will im Park spielen.",
+     "bg": "О, не! Искам да играя в парка."
+    },
+    {
+     "who": "mama",
+     "text": "Nimm deine Jacke und deinen Regenschirm.",
+     "bg": "Вземи си якето и чадъра."
+    },
+    {
+     "who": "ben",
+     "text": "Okay, Mama. Tschüss!",
+     "bg": "Добре, мамо. Чао!"
+    }
+   ]
+  },
+  {
+   "id": "geburtstag",
+   "title": "Рожден ден",
+   "img": "gift",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Alles Gute zum Geburtstag, Anna!",
+     "bg": "Честит рожден ден, Анна!"
+    },
+    {
+     "who": "anna",
+     "text": "Danke, Ben! Heute werde ich neun.",
+     "bg": "Благодаря, Бен! Днес ставам на девет."
+    },
+    {
+     "who": "ben",
+     "text": "Hier ist ein Geschenk für dich.",
+     "bg": "Ето един подарък за теб."
+    },
+    {
+     "who": "anna",
+     "text": "Oh, ein Buch! Toll, vielen Dank!",
+     "bg": "О, книга! Супер, много благодаря!"
+    },
+    {
+     "who": "ben",
+     "text": "Gern geschehen!",
+     "bg": "Няма защо!"
+    }
+   ]
+  },
+  {
+   "id": "haustier",
+   "title": "Домашен любимец",
+   "img": "cat",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Hast du ein Haustier?",
+     "bg": "Имаш ли домашен любимец?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ich habe eine Katze.",
+     "bg": "Да, имам котка."
+    },
+    {
+     "who": "anna",
+     "text": "Wie heißt deine Katze?",
+     "bg": "Как се казва котката ти?"
+    },
+    {
+     "who": "ben",
+     "text": "Sie heißt Mimi. Sie ist weiß und klein.",
+     "bg": "Казва се Мими. Бяла е и малка."
+    },
+    {
+     "who": "anna",
+     "text": "Wie süß! Ich mag Katzen.",
+     "bg": "Колко сладко! Харесвам котки."
+    }
+   ]
+  },
+  {
+   "id": "apfelbaum",
+   "set": "2026-11-27",
+   "title": "Под ябълката",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Schau, der [Baum] hat viele [Äpfel]!",
+     "bg": "Виж, [дървото] има много [ябълки]!"
+    },
+    {
+     "who": "ben",
+     "text": "Ich [zähle] die Äpfel: eins, zwei, drei …",
+     "bg": "[Броя] ябълките: едно, две, три…"
+    },
+    {
+     "who": "anna",
+     "text": "[Kannst] du einen Apfel holen?",
+     "bg": "[Можеш] ли да вземеш една ябълка?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ich [kann] das!",
+     "bg": "Да, [мога]!"
+    },
+    {
+     "who": "anna",
+     "text": "Super! Der Apfel ist [rot] und süß.",
+     "bg": "Супер! Ябълката е [червена] и сладка."
+    }
+   ]
+  },
+  {
+   "id": "zahn",
+   "set": "2026-11-27",
+   "title": "На масата",
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Ben, hier ist dein [Löffel].",
+     "bg": "Бен, ето ти [лъжицата]."
+    },
+    {
+     "who": "ben",
+     "text": "Danke, Mama. Ist [Öl] im Salat?",
+     "bg": "Благодаря, мамо. Има ли [олио] в салатата?"
+    },
+    {
+     "who": "mama",
+     "text": "Ja, Öl und [Salz].",
+     "bg": "Да, олио и [сол]."
+    },
+    {
+     "who": "ben",
+     "text": "Au! Mein [Zahn] tut weh!",
+     "bg": "Ох! Боли ме [зъбът]!"
+    },
+    {
+     "who": "mama",
+     "text": "Zeig mal deine [Zähne]!",
+     "bg": "Покажи [зъбите] си!"
+    },
+    {
+     "who": "ben",
+     "text": "Alles gut. Ich [kann] wieder essen.",
+     "bg": "Всичко е наред. Пак [мога] да ям."
+    }
+   ]
+  },
+  {
+   "id": "traum",
+   "set": "2026-11-27",
+   "title": "Лека нощ",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Papa, ich [träume] oft von einem [Pferd].",
+     "bg": "Тате, често [сънувам] [кон]."
+    },
+    {
+     "who": "Papa",
+     "text": "Ein Pferd? Wie schön! Wie sieht es aus?",
+     "bg": "Кон? Колко хубаво! Как изглежда?"
+    },
+    {
+     "who": "anna",
+     "text": "Es ist [weiß] und sehr [schnell].",
+     "bg": "[Бял] е и е много [бърз]."
+    },
+    {
+     "who": "Papa",
+     "text": "Schön! Aber jetzt [schläfst] du. Gute Nacht!",
+     "bg": "Хубаво! Но сега [спиш]. Лека нощ!"
+    },
+    {
+     "who": "anna",
+     "text": "Gute Nacht, Papa!",
+     "bg": "Лека нощ, тате!"
+    }
+   ]
+  },
+  {
+   "id": "lena",
+   "set": "2026-11-27",
+   "title": "Новата приятелка",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Wer ist das [Mädchen] da?",
+     "bg": "Кое е [момичето] там?"
+    },
+    {
+     "who": "anna",
+     "text": "Das ist Lena. Sie ist meine [Freundin].",
+     "bg": "Това е Лена. Тя е моя [приятелка]."
+    },
+    {
+     "who": "ben",
+     "text": "Ihre Jacke ist schön. Die [Ärmel|die Ärmel] sind [bunt]!",
+     "bg": "Якето ѝ е хубаво. [Ръкавите] са [шарени]!"
+    },
+    {
+     "who": "anna",
+     "text": "Ja, und Lena [malt] gern.",
+     "bg": "Да, и Лена обича да [рисува]."
+    },
+    {
+     "who": "ben",
+     "text": "Im [März] hat sie Geburtstag.",
+     "bg": "През [март] има рожден ден."
+    }
+   ]
+  },
+  {
+   "id": "zoo",
+   "set": "2026-11-20",
+   "title": "В зоопарка",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Heute gehen wir in den [Zoo]!",
+     "bg": "Днес отиваме в [зоопарка]!"
+    },
+    {
+     "who": "ben",
+     "text": "Toll! [Wo] sind die Affen?",
+     "bg": "Супер! [Къде] са маймуните?"
+    },
+    {
+     "who": "anna",
+     "text": "Dort, hinter dem [Zaun].",
+     "bg": "Ето там, зад [оградата]."
+    },
+    {
+     "who": "ben",
+     "text": "Und der Tiger hat eine große [Tatze]!",
+     "bg": "А тигърът има голяма [лапа]!"
+    },
+    {
+     "who": "anna",
+     "text": "Wo sind die Vögel? Ich [schaue] nach oben.",
+     "bg": "Къде са птиците? [Гледам] нагоре."
+    },
+    {
+     "who": "ben",
+     "text": "Ich habe Hunger. Hast du eine [Brezel]?",
+     "bg": "Гладен съм. Имаш ли [брецел]?"
+    }
+   ]
+  },
+  {
+   "id": "schnee",
+   "set": "2026-11-20",
+   "title": "Първият сняг",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Im [Dezember] liegt viel [Schnee].",
+     "bg": "През [декември] има много [сняг]."
+    },
+    {
+     "who": "mama",
+     "text": "Zieh deine [Jacke] an! Es ist kalt.",
+     "bg": "Облечи си [якето]! Студено е."
+    },
+    {
+     "who": "ben",
+     "text": "Wo sind meine [Schuhe]?",
+     "bg": "Къде са ми [обувките]?"
+    },
+    {
+     "who": "mama",
+     "text": "In der [Ecke], neben dem Tisch.",
+     "bg": "В [ъгъла], до масата."
+    },
+    {
+     "who": "ben",
+     "text": "Ich laufe ganz [schnell]!",
+     "bg": "Тичам много [бързо]!"
+    },
+    {
+     "who": "mama",
+     "text": "Nicht so schnell! Geh [langsam]!",
+     "bg": "Не толкова бързо! Върви [бавно]!"
+    }
+   ]
+  },
+  {
+   "id": "unterricht",
+   "set": "2026-11-20",
+   "title": "В час",
+   "lines": [
+    {
+     "who": "Herr Weber",
+     "text": "Guten Morgen! Der [Unterricht] beginnt.",
+     "bg": "Добро утро! [Часът] започва."
+    },
+    {
+     "who": "anna",
+     "text": "Herr Weber, ich habe keine [Schere].",
+     "bg": "Господин Вебер, нямам [ножица]."
+    },
+    {
+     "who": "Herr Weber",
+     "text": "Kein Problem. Heute [schreiben] wir einen [Satz].",
+     "bg": "Няма проблем. Днес [пишем] едно [изречение]."
+    },
+    {
+     "who": "ben",
+     "text": "Ich [schreibe] den Satz auf einen [Zettel].",
+     "bg": "[Пиша] изречението на едно [листче]."
+    },
+    {
+     "who": "Herr Weber",
+     "text": "Sehr gut! Ihr [lernt] schnell.",
+     "bg": "Много добре! [Учите] бързо."
+    },
+    {
+     "who": "anna",
+     "text": "Und jetzt lesen wir ein [Buch]?",
+     "bg": "А сега ще четем ли [книга]?"
+    }
+   ]
+  },
+  {
+   "id": "verstecken",
+   "set": "2026-11-20",
+   "title": "Криеница",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Spielen wir [Verstecken]?",
+     "bg": "Ще играем ли на [криеница]?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja! Ich [zähle] bis [zehn].",
+     "bg": "Да! [Броя] до [десет]."
+    },
+    {
+     "who": "anna",
+     "text": "Ich habe einen guten [Platz]!",
+     "bg": "Имам добро [място]!"
+    },
+    {
+     "who": "ben",
+     "text": "Acht, neun, zehn! Ich [versuche], dich zu finden.",
+     "bg": "Осем, девет, десет! [Опитвам] се да те намеря."
+    },
+    {
+     "who": "ben",
+     "text": "Ist das die [Katze]?",
+     "bg": "Това [котката] ли е?"
+    },
+    {
+     "who": "anna",
+     "text": "Miau! Nein, ich [bin] es, Anna!",
+     "bg": "Мяу! Не, аз [съм], Анна!"
+    },
+    {
+     "who": "ben",
+     "text": "Gefunden! Jetzt bist du dran.",
+     "bg": "Намерих те! Сега ти си наред."
+    }
+   ]
+  },
+  {
+   "id": "suppe",
+   "set": "2026-11-20",
+   "title": "Готвим супа",
+   "lines": [
+    {
+     "who": "Papa",
+     "text": "Ich [koche] heute eine Suppe.",
+     "bg": "Днес [готвя] супа."
+    },
+    {
+     "who": "anna",
+     "text": "Toll! [Kochst] du mit Pilzen?",
+     "bg": "Супер! С гъби ли [готвиш]?"
+    },
+    {
+     "who": "Papa",
+     "text": "Ja, hier sind die [Pilze].",
+     "bg": "Да, ето [гъбите]."
+    },
+    {
+     "who": "anna",
+     "text": "Brauchen wir auch [Salz]?",
+     "bg": "Трябва ли ни и [сол]?"
+    },
+    {
+     "who": "Papa",
+     "text": "Ja, und eine [Zitrone].",
+     "bg": "Да, и един [лимон]."
+    },
+    {
+     "who": "anna",
+     "text": "Ich decke den [Tisch]. Wann essen wir?",
+     "bg": "Аз ще подредя [масата]. Кога ще ядем?"
+    },
+    {
+     "who": "Papa",
+     "text": "In zehn Minuten. Wir haben noch [Zeit].",
+     "bg": "След десет минути. Имаме още [време]."
+    }
+   ]
+  },
+  {
+   "id": "foto",
+   "set": "2026-11-14",
+   "title": "Снимката",
+   "lines": [
+    {
+     "who": "Lena",
+     "text": "[Wer] ist das auf dem Foto?",
+     "bg": "[Кой] е това на снимката?"
+    },
+    {
+     "who": "anna",
+     "text": "Das ist mein [Vater]. Und das ist meine [Mutter].",
+     "bg": "Това е [баща] ми. А това е [майка] ми."
+    },
+    {
+     "who": "Lena",
+     "text": "[Hast] du auch einen [Bruder]?",
+     "bg": "[Имаш] ли и [брат]?"
+    },
+    {
+     "who": "anna",
+     "text": "Ja, Ben. Er ist acht.",
+     "bg": "Да, Бен. Той е на осем."
+    },
+    {
+     "who": "Lena",
+     "text": "Und der [Hund]?",
+     "bg": "А [кучето]?"
+    },
+    {
+     "who": "anna",
+     "text": "Das ist Bello. Er ist sehr [lieb].",
+     "bg": "Това е Бело. Много е [мил]."
+    }
+   ]
+  },
+  {
+   "id": "winter",
+   "set": "2026-11-14",
+   "title": "Ски",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Im [Winter] [fahren] wir in die Berge.",
+     "bg": "През [зимата] [пътуваме] до планината."
+    },
+    {
+     "who": "Lena",
+     "text": "Mit dem [Auto]?",
+     "bg": "С [колата] ли?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja. Bei [Nebel] fährt Papa langsam.",
+     "bg": "Да. При [мъгла] татко кара бавно."
+    },
+    {
+     "who": "Lena",
+     "text": "Kannst du [Ski fahren]?",
+     "bg": "Можеш ли да [караш ски]?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ein bisschen. Ich [bin] noch nicht so schnell.",
+     "bg": "Да, малко. Още не [съм] много бърз."
+    },
+    {
+     "who": "Lena",
+     "text": "Ich will das auch [versuchen]!",
+     "bg": "И аз искам да [опитам]!"
+    }
+   ]
+  },
+  {
+   "id": "basteln",
+   "set": "2026-11-14",
+   "title": "Майсторим птица",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Wir [basteln] einen [Vogel]!",
+     "bg": "[Майсторим] [птица]!"
+    },
+    {
+     "who": "ben",
+     "text": "Jetzt [kleben] wir die Federn.",
+     "bg": "Сега [лепим] перата."
+    },
+    {
+     "who": "anna",
+     "text": "Ich male die Augen mit dem [Kuli].",
+     "bg": "Рисувам очите с [химикалката]."
+    },
+    {
+     "who": "ben",
+     "text": "Und hier ist das [Nest] für den Vogel.",
+     "bg": "А ето и [гнездото] за птицата."
+    },
+    {
+     "who": "anna",
+     "text": "Oh, die [Uhr]! Es ist schon [vier].",
+     "bg": "О, [часовникът]! Вече е [четири]."
+    }
+   ]
+  },
+  {
+   "id": "musik",
+   "set": "2026-11-14",
+   "title": "Дядо пее",
+   "lines": [
+    {
+     "who": "Opa",
+     "text": "Hörst du die [Musik]?",
+     "bg": "Чуваш ли [музиката]?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja! Opa, [kannst] du auch [jodeln]?",
+     "bg": "Да! Дядо, [можеш] ли и ти да [пееш йодел]?"
+    },
+    {
+     "who": "Opa",
+     "text": "Ein bisschen. Hör mal: Jo-del-di!",
+     "bg": "Малко. Слушай: йо-дел-ди!"
+    },
+    {
+     "who": "ben",
+     "text": "Super! Alle [jubeln]!",
+     "bg": "Супер! Всички [ликуват]!"
+    },
+    {
+     "who": "Opa",
+     "text": "Jetzt spielen wir [Domino].",
+     "bg": "Сега ще играем [домино]."
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ich [habe] [viel] Zeit!",
+     "bg": "Да, [имам] [много] време!"
+    }
+   ]
+  },
+  {
+   "id": "park",
+   "set": "2026-11",
+   "title": "В парка",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Anna, kommst du mit in den [Park]?",
+     "bg": "Анна, идваш ли с мен в [парка]?"
+    },
+    {
+     "who": "anna",
+     "text": "Ja! Wir [spielen] Fußball.",
+     "bg": "Да! Ще [играем] футбол."
+    },
+    {
+     "who": "ben",
+     "text": "Gute [Idee]! Ich stehe im [Tor].",
+     "bg": "Добра [идея]! Аз ще пазя [вратата]."
+    },
+    {
+     "who": "anna",
+     "text": "Oh nein, der [Regen] kommt!",
+     "bg": "О, не, идва [дъждът]!"
+    },
+    {
+     "who": "ben",
+     "text": "Kein Problem. Ich habe einen [Hut].",
+     "bg": "Няма проблем. Имам [шапка]."
+    },
+    {
+     "who": "anna",
+     "text": "Und ich habe [nur] eine Jacke.",
+     "bg": "А аз имам [само] яке."
+    }
+   ]
+  },
+  {
+   "id": "unfall",
+   "set": "2026-11",
+   "title": "Малка злополука",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "[Hilfe]! Ein kleiner [Unfall]!",
+     "bg": "[Помощ]! Малка [злополука]!"
+    },
+    {
+     "who": "mama",
+     "text": "Was ist los, Ben? Tut dein [Kopf] weh?",
+     "bg": "Какво става, Бен? Боли ли те [главата]?"
+    },
+    {
+     "who": "ben",
+     "text": "Nein, nur mein [Finger].",
+     "bg": "Не, само [пръстът] ми."
+    },
+    {
+     "who": "mama",
+     "text": "Zeig mal. Alles [gut]!",
+     "bg": "Покажи. Всичко е [добре]!"
+    },
+    {
+     "who": "anna",
+     "text": "Soll ich Papa [rufen]?",
+     "bg": "Да [извикам] ли тате?"
+    },
+    {
+     "who": "ben",
+     "text": "Nein, ich [kann] schon wieder spielen!",
+     "bg": "Не, вече пак [мога] да играя!"
+    }
+   ]
+  },
+  {
+   "id": "puppen",
+   "set": "2026-11",
+   "title": "Куклен театър",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Schau, meine [Puppe] hat eine neue [Hose]!",
+     "bg": "Виж, [куклата] ми има нов [панталон]!"
+    },
+    {
+     "who": "Lena",
+     "text": "Schön! Welche [Farbe] hat sie?",
+     "bg": "Хубаво! Какъв [цвят] е?"
+    },
+    {
+     "who": "anna",
+     "text": "Sie ist [grün].",
+     "bg": "[Зелен] е."
+    },
+    {
+     "who": "Lena",
+     "text": "Mein [Ritter] hat einen roten [Umhang].",
+     "bg": "Моят [рицар] има червено [наметало]."
+    },
+    {
+     "who": "anna",
+     "text": "Und ich spiele dazu [Gitarre].",
+     "bg": "А аз ще свиря на [китара]."
+    }
+   ]
+  },
+  {
+   "id": "delfin",
+   "set": "2026-11",
+   "title": "На брега",
+   "lines": [
+    {
+     "who": "Papa",
+     "text": "Schön hier am [Ufer], oder?",
+     "bg": "Хубаво е тук на [брега], нали?"
+    },
+    {
+     "who": "anna",
+     "text": "Papa, da ist ein [Delfin]!",
+     "bg": "Тате, там има [делфин]!"
+    },
+    {
+     "who": "Papa",
+     "text": "Wirklich? Ich kann das nicht [glauben]!",
+     "bg": "Наистина ли? Не мога да [повярвам]!"
+    },
+    {
+     "who": "anna",
+     "text": "Doch! Er ist ganz [grau] und springt!",
+     "bg": "Да! Целият е [сив] и скача!"
+    },
+    {
+     "who": "Papa",
+     "text": "Oh ja! Und er [kann] [pfeifen]!",
+     "bg": "О, да! И [може] да [свирка]!"
+    },
+    {
+     "who": "anna",
+     "text": "Toll! Ich mache ein [Foto].",
+     "bg": "Супер! Ще направя [снимка]."
+    }
+   ]
+  },
+  {
+   "id": "fruehstueck",
+   "set": "2026-10",
+   "title": "Закуска",
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Guten [Morgen]! Das Frühstück ist fertig.",
+     "bg": "Добро [утро]! Закуската е готова."
+    },
+    {
+     "who": "ben",
+     "text": "Mmm! Ich möchte [Brot] mit Butter.",
+     "bg": "Ммм! Искам [хляб] с масло."
+    },
+    {
+     "who": "anna",
+     "text": "Und ich möchte [Marmelade].",
+     "bg": "А аз искам [сладко]."
+    },
+    {
+     "who": "mama",
+     "text": "Möchtest du auch ein [Ei]?",
+     "bg": "Искаш ли и едно [яйце]?"
+    },
+    {
+     "who": "anna",
+     "text": "[Nein], danke. Aber einen [Tee], bitte.",
+     "bg": "[Не], благодаря. Но един [чай], моля."
+    },
+    {
+     "who": "ben",
+     "text": "Wir [essen] und dann gehen wir in die Schule.",
+     "bg": "[Ядем] и после отиваме на училище."
+    }
+   ]
+  },
+  {
+   "id": "urlaub",
+   "set": "2026-10",
+   "title": "Лятото",
+   "lines": [
+    {
+     "who": "Lena",
+     "text": "Was machst du im [Sommer]?",
+     "bg": "Какво ще правиш през [лятото]?"
+    },
+    {
+     "who": "anna",
+     "text": "Wir machen [Urlaub] am Meer.",
+     "bg": "Отиваме на [почивка] на море."
+    },
+    {
+     "who": "Lena",
+     "text": "Toll! Fahrt ihr mit dem [Bus]?",
+     "bg": "Супер! С [автобуса] ли пътувате?"
+    },
+    {
+     "who": "anna",
+     "text": "Nein, wir [fliegen] auf eine [Insel]!",
+     "bg": "Не, [летим] до един [остров]!"
+    },
+    {
+     "who": "Lena",
+     "text": "Dort scheint immer die [Sonne].",
+     "bg": "Там винаги грее [слънцето]."
+    },
+    {
+     "who": "anna",
+     "text": "Ja, und ich esse jeden Tag ein [Eis]!",
+     "bg": "Да, и всеки ден ям [сладолед]!"
+    }
+   ]
+  },
+  {
+   "id": "krank",
+   "set": "2026-10",
+   "title": "Болен",
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Ben, du bist so blass. Bist du [krank]?",
+     "bg": "Бен, толкова си блед. [Болен] ли си?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, ich habe Fieber. Ich bleibe [hier] im Bett.",
+     "bg": "Да, имам температура. Оставам [тук] в леглото."
+    },
+    {
+     "who": "mama",
+     "text": "Ich sage es deinem [Lehrer].",
+     "bg": "Ще кажа на [учителя] ти."
+    },
+    {
+     "who": "ben",
+     "text": "Danke. Kann ich ein Buch [lesen]?",
+     "bg": "Благодаря. Мога ли да [чета] книга?"
+    },
+    {
+     "who": "mama",
+     "text": "Ja. Oder du [schläfst] ein bisschen.",
+     "bg": "Да. Или да [поспиш] малко."
+    },
+    {
+     "who": "ben",
+     "text": "Und mein [Hamster] bleibt bei mir!",
+     "bg": "А [хамстерът] ми остава при мен!"
+    }
+   ]
+  },
+  {
+   "id": "ferien",
+   "set": "2026-10",
+   "title": "При дядо",
+   "lines": [
+    {
+     "who": "Opa",
+     "text": "Schau, im [Tal] ist ein Bauernhof.",
+     "bg": "Виж, в [долината] има ферма."
+    },
+    {
+     "who": "anna",
+     "text": "Ich sehe einen [Esel] und ein [Lama]!",
+     "bg": "Виждам [магаре] и [лама]!"
+    },
+    {
+     "who": "Opa",
+     "text": "Und dort schwimmt eine [Ente].",
+     "bg": "А там плува [патица]."
+    },
+    {
+     "who": "anna",
+     "text": "Sie ist so [klein]!",
+     "bg": "Толкова е [малка]!"
+    },
+    {
+     "who": "Opa",
+     "text": "Hier sind viele [Rosen].",
+     "bg": "Тук има много [рози]."
+    },
+    {
+     "who": "anna",
+     "text": "Ich [male] ein Bild für dich, Opa!",
+     "bg": "[Рисувам] картина за теб, дядо!"
+    }
+   ]
+  },
+  {
+   "id": "kino",
+   "set": "2026-10",
+   "title": "На кино",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Onkel Peter, gehen wir ins [Kino]?",
+     "bg": "Чичо Петер, ще отидем ли на [кино]?"
+    },
+    {
+     "who": "Onkel Peter",
+     "text": "Ja, gern! Ich kaufe zwei [Karten].",
+     "bg": "Да, с удоволствие! Ще купя два [билета]."
+    },
+    {
+     "who": "ben",
+     "text": "Was kostet eine Karte?",
+     "bg": "Колко струва един билет?"
+    },
+    {
+     "who": "Onkel Peter",
+     "text": "Acht [Euro].",
+     "bg": "Осем [евро]."
+    },
+    {
+     "who": "ben",
+     "text": "Ist der Film [interessant]?",
+     "bg": "[Интересен] ли е филмът?"
+    },
+    {
+     "who": "Onkel Peter",
+     "text": "Ja, es geht um einen [Uhu] und einen [Hamster].",
+     "bg": "Да, разказва за един [бухал] и един [хамстер]."
+    },
+    {
+     "who": "ben",
+     "text": "Super! Du bist so [nett], Onkel Peter!",
+     "bg": "Супер! Толкова си [мил], чичо Петер!"
+    }
+   ]
+  },
+  {
+   "id": "roller",
+   "set": "2026-10",
+   "title": "Новата тротинетка",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Schau, mein [Roller] ist [neu]!",
+     "bg": "Виж, [тротинетката] ми е [нова]!"
+    },
+    {
+     "who": "ben",
+     "text": "Cool! Er ist [blau].",
+     "bg": "Готино! [Синя] е."
+    },
+    {
+     "who": "anna",
+     "text": "Willst du auch fahren? Aber nicht [ohne] Helm!",
+     "bg": "Искаш ли и ти да караш? Но не [без] каска!"
+    },
+    {
+     "who": "ben",
+     "text": "Danke! Wir [streiten] heute nicht, oder?",
+     "bg": "Благодаря! Днес няма да се [караме], нали?"
+    },
+    {
+     "who": "anna",
+     "text": "Nein, wir streiten [nie]!",
+     "bg": "Не, ние [никога] не се караме!"
+    },
+    {
+     "who": "ben",
+     "text": "Und danach spielen wir mit dem [Ball].",
+     "bg": "А после ще играем с [топката]."
+    }
+   ]
+  },
+  {
+   "id": "malen",
+   "set": "Цветове",
+   "title": "Рисуваме",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Wir [malen] heute einen Baum!",
+     "bg": "Днес [рисуваме] дърво!"
+    },
+    {
+     "who": "ben",
+     "text": "Hier ist ein [Pinsel] für dich.",
+     "bg": "Ето ти една [четка]."
+    },
+    {
+     "who": "anna",
+     "text": "Danke! Der Stamm ist [braun].",
+     "bg": "Благодаря! Стволът е [кафяв]."
+    },
+    {
+     "who": "ben",
+     "text": "Und die Sonne ist [gelb].",
+     "bg": "А слънцето е [жълто]."
+    },
+    {
+     "who": "anna",
+     "text": "Hast du auch [Buntstifte]?",
+     "bg": "Имаш ли и [цветни моливи]?"
+    },
+    {
+     "who": "ben",
+     "text": "Ja, hier. Ich [male] die Blätter aus.",
+     "bg": "Да, ето. Аз ще [оцветя] листата."
+    }
+   ]
+  },
+  {
+   "id": "kleider",
+   "set": "Цветове",
+   "title": "Какво сме облекли",
+   "lines": [
+    {
+     "who": "Lena",
+     "text": "Welche [Farbe] hat dein Kleid?",
+     "bg": "Какъв [цвят] е роклята ти?"
+    },
+    {
+     "who": "anna",
+     "text": "Mein Kleid ist [pink].",
+     "bg": "Роклята ми е [розова]."
+    },
+    {
+     "who": "Lena",
+     "text": "Meine Hose ist [schwarz] und mein Hut ist [weiß].",
+     "bg": "Панталонът ми е [черен], а шапката ми е [бяла]."
+    },
+    {
+     "who": "anna",
+     "text": "Und deine Jacke?",
+     "bg": "А якето ти?"
+    },
+    {
+     "who": "Lena",
+     "text": "Sie ist [orange] und ganz [bunt]!",
+     "bg": "[Оранжево] е и много [шарено]!"
+    },
+    {
+     "who": "anna",
+     "text": "Die Farben sind schön. Aber es wird [dunkel]!",
+     "bg": "Цветовете са хубави. Но става [тъмно]!"
+    }
+   ]
+  },
+  {
+   "id": "glas",
+   "set": "Цветове",
+   "title": "Сок и плодове",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Ist das Glas [durchsichtig]?",
+     "bg": "[Прозрачно] ли е стъклото?"
+    },
+    {
+     "who": "anna",
+     "text": "Ja. Und der Saft ist [weinrot].",
+     "bg": "Да. А сокът е [тъмночервен]."
+    },
+    {
+     "who": "ben",
+     "text": "Mmm, Kirschsaft! Und die Trauben sind [grün].",
+     "bg": "Ммм, сок от череши! А гроздето е [зелено]."
+    },
+    {
+     "who": "anna",
+     "text": "Und die Pflaume ist [violett].",
+     "bg": "А сливата е [лилава]."
+    },
+    {
+     "who": "ben",
+     "text": "Du bist so [blass], Anna. Iss etwas!",
+     "bg": "Толкова си [бледа], Анна. Хапни нещо!"
+    },
+    {
+     "who": "anna",
+     "text": "Mir geht es gut. Der Himmel ist nur [grau].",
+     "bg": "Добре съм. Просто небето е [сиво]."
+    }
+   ]
+  }
  ]
 }

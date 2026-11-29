@@ -372,7 +372,7 @@ export function retro(x, stats, okTotal, now = new Date()) {
 // ----- counters -----
 const add = (list, v) => (!v || (list || []).includes(v) ? list || [] : [...(list || []), v]);
 
-// One settled question. a: {clean, result, kind: words | conj | math, ex, fmt, lang, art, word, fixed, now}.
+// One settled question. a: {clean, result, kind: words | conj | dialog | math, ex, fmt, lang, art, word, fixed, now}.
 export function onAnswer(c0, a) {
   const c = { ...c0 };
   const inc = k => { c[k] = (c[k] || 0) + 1; };
@@ -384,7 +384,7 @@ export function onAnswer(c0, a) {
     else if (a.ex === 'bg-x') inc('bgx');
   }
   // Typed answers (words and verb forms). A hint, the shown answer or a wrong try ends the run without a hint.
-  const typed = a.fmt === 'open' && (a.kind === 'conj' || (a.kind === 'words' && a.ex !== 'art'));
+  const typed = a.fmt === 'open' && (a.kind === 'conj' || a.kind === 'dialog' || (a.kind === 'words' && a.ex !== 'art'));
   if (typed) {
     if (a.clean) inc('typed');
     c.tnh = a.clean ? (c.tnh || 0) + 1 : 0;

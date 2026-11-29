@@ -26,18 +26,19 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `audio.js`: recordings (Cache Storage) and device-voice fallback. `sync.js`: downloads. `store.js`: localStorage.
   `math.js`: maths tests. `track.js`: usage events (queue, batches to the Worker; see docs/tracking.md).
   `images.js`: word pictures (`parseImages` is pure, also used by `check-content.mjs`).
+  `dialogs.js`: dialogue exercise (`parseDialogues` checks each gap against the course's words and verb tables; options,
+  answer checking; line order helpers); pure, also used by `check-content.mjs`.
+  Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
   `pairs.js`: matching exercise (boards of 10 without clashing words, article step per language, points); pure.
-  `dialogues.js`: dialogue exercise (`parseDialogues` of `dialogues.json`, shuffled order, check); pure, also used by
-  `check-content.mjs`.
   `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 98, deferred ones listed in a comment;
   visibility, progress, counters `onAnswer`/`onEvent`/`onRound`, `grants`, `retro`); pure, runs in Node.
 - `src/components/`: `Home`, `Quiz`, `Result`, `Words` (vocabulary), `Conj` (conjugation table), `ConjQuiz`
   (conjugation test / typed; not keyed by question, like `MathQuiz`), `MatchQuiz` (matching exercise: whole boards
-  from `S.rounds`; App settles each finished word through `settleWord`, which sets `S.cur`), `DialogQuiz` (dialogue
-  exercise: lines dragged by a handle with pointer events, `touch-action: none`, arrow keys on the handle; keyed by
-  question, no text input), `LangPick`,
+  from `S.rounds`; App settles each finished word through `settleWord`, which sets `S.cur`), `LangPick`,
   `Chrome` (language menu, tab bar: three tabs, two in maths, with the count of new achievements),
   `ui` (flags, icons, segmented control), `math/`, `Pic` (a word's picture),
+  `DialogQuiz` (dialogues, formats test/open: gaps; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`;
+  CSS `dl-*`), `DialogOrder` (dialogues, format order: lines dragged into order; keyed by question; CSS `do-*`),
   `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
   `Awards` (the Награди tab: summary, categories, detail sheet, Retro panel; `NewAwards` for the result screen).
 - `scripts/make_audio.py`: used by the recordings workflow; runs locally with piper-tts and ffmpeg.
@@ -85,10 +86,11 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   folder. `landing/sw.js` must stay: it retires the former root app's service worker on installed phones.
 - Must match between JS and Python: `slug` (audio.js ↔ make_audio.py), article lists (langs.js `articles` ↔
   `ARTICLES`), pronouns (langs.js `pronouns` ↔ `PRONOUNS`), French elision (langs.js `elide` + verbs.js `VOWEL` ↔
-  `ELIDE` + `VOWEL`): recordings of verb forms are found by their text (`j'ai`, `er, sie, es ist`).
-- Dialogue progress id = `<courseKey>:dlg:<id>`; sessions of kind `dlg`; the dialogue choice is
-  `setByLang['<courseKey>:dlg']`, the number per round `settings.dlgCount`. Pictures of people and scenes:
-  `dictionary/dialogues/` (shared by all languages). Dialogue lines are recorded by their text, like words.
+  `ELIDE` + `VOWEL`), dialogue lines (dialogs.js `lineText` ↔ `line_text`): recordings of verb forms are found by their text (`j'ai`, `er, sie, es ist`).
+- Dialogue progress id = `<courseKey>:dlg:<dialogue id>:<gap number>` (gaps) or `<courseKey>:dlg:<dialogue id>`
+  (ordering); kind `dialog`, exercise `dialog`, formats `test` | `open` | `order` (`settings.dlgMode`); gap dialogues are
+  whole in a round (no repeats inside it). Word-list choice `setByLang[key]`: `all` | `latest` | `last4` | set id
+  (`setIds()` in dictionary.js); verb groups also take `last4` (last four groups of verbs.csv).
 - Conjugation progress id = `<courseKey>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`); sessions carry `kind`
   (`words` | `conj`). The verb group is `setByLang['<courseKey>:conj']`; the format is `settings.conjMode`.
 - Learners must not be able to add or change words, answers or verbs in the app (owner's decision).

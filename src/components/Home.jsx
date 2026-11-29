@@ -1,27 +1,32 @@
 import { Flag, Icon, Seg } from './ui.jsx';
 import { isLearned, isWeak } from '../lib/progress.js';
 import { PER_ROUND, ROUNDS } from '../lib/pairs.js';
+import { setIds, LAST_N } from '../lib/dictionary.js';
+import { dlgFormat, dlgFormats } from '../lib/dialogs.js';
 
-export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjCount = 0,
-  dialogues = [], dlgSel = 'all', dlgCount = 0, onStart, onPractise }) {
+export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjSets = null, conjCount = 0, dialogs = [], dlgAll = [], onStart, onPractise }) {
   const conj = dir === 'conj', match = dir === 'match', dlg = dir === 'dialog';
   const s = store.settings;
+  // Dialogues: filling in (Тест / Свободен отговор) counts gaps, ordering (Подреждане) whole dialogues.
+  const dmode = dlgFormat(s.dlgMode, dlgAll), dOrder = dmode === 'order';
+  const gaps = dOrder ? dialogs.map(d => ({ id: d.order })) : dialogs.flatMap(d => d.gaps);
   // Conjugation as a table (forms revealed by tapping) or as an exercise with questions (cq).
   const cmode = s.conjMode || 'table', cq = conj && cmode !== 'table';
   const set = (k, v) => update(n => { n.settings = { ...n.settings, [k]: v }; });
   const setSet = v => update(n => { n.setByLang = { ...n.setByLang, [L.key]: v }; });
   const setConjSet = v => update(n => { n.setByLang = { ...n.setByLang, [L.key + ':conj']: v }; });
-  const setDlgSet = v => update(n => { n.setByLang = { ...n.setByLang, [L.key + ':dlg']: v }; });
   const X = L.code.toUpperCase();
   const latest = sets[0];
-  const current = setSel === 'all' || setSel === 'latest' || sets.some(x => x.id === setSel) ? setSel : 'all';
-  const inSet = id => w => w.on && (!id || w.set === id);
-  const scopeId = current === 'latest' ? (latest && latest.id) : current === 'all' ? null : current;
-  const scope = cq ? conjAll.filter(f => conjSel === 'all' || f.set === conjSel) : dlg ? dialogues.filter(x => dlgSel === 'all' || x.key === dlgSel) : words.filter(inSet(scopeId));
+  const last = sets.slice(0, LAST_N);
+  const current = setSel === 'all' || setSel === 'latest' || (setSel === 'last4' && sets.length > LAST_N) || sets.some(x => x.id === setSel) ? setSel : 'all';
+  const inSets = ids => w => w.on && (!ids || ids.includes(w.set));
+  const inSet = id => inSets(id ? [id] : null);
+  const scope = cq ? conjAll.filter(f => !conjSets || conjSets.includes(f.set)) : dlg ? gaps : words.filter(inSets(setIds(current, sets)));
+  const lastGroups = conjGroups.slice(-LAST_N);
   const learned = scope.filter(w => isLearned(store.stats[w.id])).length;
   const weak = scope.filter(w => isWeak(store.stats[w.id]));
-  const count = cq ? conjCount : dlg ? dlgCount : eligibleCount;
-  const dlgN = (s.dlgCount || '3') === 'all' ? count : Math.min(count, +(s.dlgCount || 3));
+  const count = cq ? conjCount : dlg ? dialogs.length : eligibleCount;
+  const dlgN = s.dlgSize === 'all' ? count : Math.min(count, +(s.dlgSize || 2));
   const size = s.size === 'all' ? count : Math.min(count, +s.size);
   const conjHint = cmode === 'test' ? 'Избор на вярната форма от четири. При грешка се показва вярната.'
     : cmode === 'open' ? 'Формата се въвежда, със или без местоимението. Следващият въпрос идва след верен отговор.'
@@ -34,11 +39,15 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
     ...(L.quizArticles.length ? [['art', <span key="a">{L.quizArticles.slice(0, 3).map((a, i) => <span key={a} className={'a-' + a.replace("'", '')}>{i ? ' ' : ''}{a}</span>)}</span>, 'Членове']] : []),
     ...(verbs.length ? [['conj', `${L.pronouns[0][1]}, ${L.pronouns[1][1]}…`, 'Спрежение на глаголи']] : []),
     ['match', <span key="m" className="matchicon" aria-hidden="true"><i /><b>⇄</b><i /></span>, 'Свързване на двойки', 'Свързване'],
-    ...(dialogues.length ? [['dialog', <span key="d" className="dlgicon" aria-hidden="true"><i /><i /></span>, 'Подреждане на разговор', 'Диалози']] : []),
+    ...(dlgAll.length ? [['dialog', <span key="d" className="dlgicon" aria-hidden="true"><i /><i /></span>, 'Диалози', 'Диалози']] : []),
   ];
   // Matching: boards of 10 words; fewer boards when the list is short.
   const rounds = Math.max(1, Math.min(+(s.rounds || 1), Math.ceil(count / PER_ROUND)));
   const artName = L.quizArticles.length ? L.quizArticles.slice(0, 3).join('/') : 'a/an';
+  const dlgHint = dmode === 'order'
+    ? 'Репликите на разговора са разбъркани. Подреждане: плъзгане на дръжката вдясно на репликата, след това „Проверка“. Докосване на реплика: слушане. Преводът се показва след вярното подреждане.'
+    : dmode === 'test' ? 'В репликите липсват думи или форми на глаголи. Избор от четири. При грешка се показва верният отговор.'
+    : 'Липсващата дума или форма се въвежда. Диалогът продължава след верен отговор.';
   const modeHint = s.mode === 'test'
     ? (dir === 'art' ? 'Един опит. При грешка се показва верният член.' : 'Избор от четири отговора. При грешка се показва верният.')
     : (dir === 'art' ? 'Опитите продължават до верния член.' : 'Отговорът се въвежда. Следващата дума идва след верен отговор.');
@@ -48,23 +57,24 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
       {(!conj || cq) && <div className="progress">
         <div className="progress-top">
           <span className="progress-num">{learned} <span>от {scope.length} научени</span></span>
-          <span className="small">{dlg ? (dlgSel === 'all' ? 'всички диалози' : (dialogues.find(x => x.key === dlgSel) || {}).title) : cq ? (conjSel === 'all' ? 'всички глаголи' : conjSel) : current === 'all' ? 'всички думи' : current === 'latest' ? (latest ? latest.name : '') : (sets.find(x => x.id === current) || {}).name}</span>
+          <span className="small">{cq ? (conjSel === 'all' ? 'всички глаголи' : conjSel === 'last4' ? `последните ${LAST_N} групи` : conjSel) : current === 'all' ? 'всички думи' : current === 'latest' ? (latest ? latest.name : '') : current === 'last4' ? `последните ${LAST_N} списъка` : (sets.find(x => x.id === current) || {}).name}</span>
         </div>
         <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={scope.length} aria-valuenow={learned}><i style={{ width: (scope.length ? learned / scope.length * 100 : 0) + '%' }} /></div>
         {weak.length > 0 && (
           <div className="weak">
-            <span><b>{weak.length}</b> {dlg ? (weak.length === 1 ? 'диалог често се обърква' : 'диалога често се объркват') : cq ? (weak.length === 1 ? 'форма често се обърква' : 'форми често се объркват') : weak.length === 1 ? 'дума често се обърква' : 'думи често се объркват'}</span>
+            <span><b>{weak.length}</b> {dlg ? (dOrder ? (weak.length === 1 ? 'диалог често се обърква' : 'диалога често се объркват') : weak.length === 1 ? 'реплика често се обърква' : 'реплики често се объркват') : cq ? (weak.length === 1 ? 'форма често се обърква' : 'форми често се объркват') : weak.length === 1 ? 'дума често се обърква' : 'думи често се объркват'}</span>
             <button className="small-btn" onClick={() => onPractise(weak.map(w => w.id))}>Упражнение</button>
           </div>
         )}
       </div>}
 
-      {!conj && !dlg && <div className="section">
+      {!conj && <div className="section">
         <label className="label" htmlFor="wordset">Списък с думи</label>
         <div className="select">
           <select id="wordset" value={current} onChange={e => setSet(e.target.value)}>
             <option value="all">Всички думи ({words.filter(inSet(null)).length})</option>
             {latest && <option value="latest">Последни: {latest.name} ({words.filter(inSet(latest.id)).length})</option>}
+            {sets.length > LAST_N && <option value="last4">Последните {LAST_N} списъка ({words.filter(inSets(last.map(x => x.id))).length})</option>}
             {sets.length > 1 && <optgroup label="Списъци">
               {sets.map(x => <option key={x.id} value={x.id}>{x.name} ({words.filter(inSet(x.id)).length})</option>)}
             </optgroup>}
@@ -78,6 +88,7 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
         <div className="select">
           <select id="verbset" value={conjSel} onChange={e => setConjSet(e.target.value)}>
             <option value="all">Всички глаголи ({verbs.length})</option>
+            {conjGroups.length > LAST_N && <option value="last4">Последните {LAST_N} групи ({verbs.filter(v => lastGroups.includes(v.set)).length})</option>}
             {conjGroups.map(g => <option key={g} value={g}>{g} ({verbs.filter(v => v.set === g).length})</option>)}
           </select>
           <Icon name="chevron" />
@@ -101,27 +112,22 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
         <p className="hint">{conjHint}</p>
       </div>}
 
-      {dlg && <div className="section">
-        <label className="label" htmlFor="dlgset">Диалог</label>
-        <div className="select">
-          <select id="dlgset" value={dlgSel} onChange={e => setDlgSet(e.target.value)}>
-            <option value="all">Всички диалози ({dialogues.length})</option>
-            {dialogues.map(x => <option key={x.key} value={x.key}>{x.title}</option>)}
-          </select>
-          <Icon name="chevron" />
-        </div>
-      </div>}
-
-      {dlg && dlgSel === 'all' && <div className="section">
-        <p className="label">Брой диалози</p>
-        <Seg label="Брой диалози" value={s.dlgCount || '3'} onChange={v => set('dlgCount', v)} options={[['1', '1'], ['3', '3'], ['5', '5'], ['all', 'Всички']]} />
-      </div>}
-      {dlg && <p className="hint">Репликите на разговора са разбъркани. Подреждане: плъзгане на дръжката вдясно на репликата, след това „Проверка“. Докосване на реплика: слушане. Преводът се показва след вярното подреждане.</p>}
-
       {match && <div className="section">
         <p className="label">Брой кръгове</p>
         <Seg label="Брой кръгове" value={s.rounds || '1'} onChange={v => set('rounds', v)} options={ROUNDS.map(r => [r, r])} />
         <p className="hint">{PER_ROUND} думи в кръг. Всяка дума се свързва с превода си, а съществителните получават и член ({artName}). Верен ход: +1 точка; грешна двойка или грешен член: −1 точка. Членът се избира с един опит.</p>
+      </div>}
+
+      {dlg && <div className="section">
+        <p className="label">Брой диалози</p>
+        <Seg label="Брой диалози" value={s.dlgSize || '2'} onChange={v => set('dlgSize', v)} options={[['1', '1'], ['2', '2'], ['3', '3'], ['all', 'Всички']]} />
+        <p className="hint">{count ? `Диалози в списъка: ${count}.` : current === 'all' ? 'Няма диалози за този формат.' : 'В този списък няма диалози за този формат.'}</p>
+      </div>}
+
+      {dlg && <div className="section">
+        <p className="label">Формат</p>
+        <Seg label="Формат" value={dmode} onChange={v => set('dlgMode', v)} options={[['test', 'Тест'], ['open', 'Свободен отговор'], ['order', 'Подреждане']].filter(([k]) => dlgFormats(dlgAll).includes(k))} />
+        <p className="hint">{dlgHint}</p>
       </div>}
 
       {!conj && !match && !dlg && <div className="section">
@@ -146,16 +152,15 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
               <label className="tog"><span>Член задължителен при BG → {X}<br /><span className="small">„{L.exampleNoun}“, а не само „{L.exampleNoun.replace(/^\S+\s|^l'/, '')}“</span></span>
                 <input type="checkbox" checked={s.reqArt} onChange={e => set('reqArt', e.target.checked)} /></label>
             )}
-            {!match && <label className="tog"><span>{cq ? 'Сгрешените форми се връщат в същия кръг' : dlg ? 'Сгрешените диалози се връщат в същия кръг' : 'Сгрешените думи се връщат в същия кръг'}</span><input type="checkbox" checked={s.retry} onChange={e => set('retry', e.target.checked)} /></label>}
-            {!dlg && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
+            {!match && (!dlg || dOrder) && <label className="tog"><span>{cq ? 'Сгрешените форми се връщат в същия кръг' : dlg ? 'Сгрешените диалози се връщат в същия кръг' : 'Сгрешените думи се връщат в същия кръг'}</span><input type="checkbox" checked={s.retry} onChange={e => set('retry', e.target.checked)} /></label>}
+            {!(dlg && dOrder) && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : dlg ? 'Автоматично произнасяне на репликата след отговор' : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
           </div>
         </div>
       </details>}
 
       <div className="startbar">
-        <button className="primary" disabled={match ? count < 2 : (!conj || cq || dlg) && !count} onClick={onStart}>
-          {dlg ? (count ? `Начало: ${dlgSel === 'all' ? dlgN : 1} ${(dlgSel === 'all' ? dlgN : 1) === 1 ? 'диалог' : 'диалога'}` : 'Няма диалози')
-            : match ? (count >= 2 ? `Начало: ${rounds} ${rounds === 1 ? 'кръг' : 'кръга'}, ${Math.min(count, rounds * PER_ROUND)} думи` : 'Нужни са поне две думи')
+        <button className="primary" disabled={match ? count < 2 : (!conj || cq) && !count} onClick={onStart}>
+          {dlg ? (count ? `Начало: ${dlgN} ${dlgN === 1 ? 'диалог' : 'диалога'}` : 'Няма диалози') : match ? (count >= 2 ? `Начало: ${rounds} ${rounds === 1 ? 'кръг' : 'кръга'}, ${Math.min(count, rounds * PER_ROUND)} думи` : 'Нужни са поне две думи')
             : cq ? (count ? `Начало: ${size} ${size === 1 ? 'въпрос' : 'въпроса'}` : 'Няма глаголи') : conj ? `Начало: ${verbs.length} ${verbs.length === 1 ? 'глагол' : 'глагола'}` : eligibleCount ? `Начало: ${size} ${size === 1 ? 'дума' : 'думи'}` : (s.filter === 'weak' ? 'Още няма грешени думи' : 'Няма думи с тези настройки')}
         </button>
       </div>

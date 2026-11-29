@@ -49,3 +49,13 @@ export function parseDictionary(text, L) {
   });
   return { words, sets: [...sets.values()], problems };
 }
+
+// The "last 4 groups" choice in the word list and verb group menus.
+export const LAST_N = 4;
+// Set ids a word-list choice covers ('all' | 'latest' | 'last4' | set id), sets sorted newest first (sortSets);
+// null means every set. An unknown id (a set removed from the file) falls back to every set.
+export function setIds(sel, sets) {
+  if (sel === 'latest') return sets.length ? [sets[0].id] : null;
+  if (sel === 'last4') return sets.length > LAST_N ? sets.slice(0, LAST_N).map(s => s.id) : null;
+  return sel !== 'all' && sets.some(s => s.id === sel) ? [sel] : null;
+}

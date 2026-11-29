@@ -458,27 +458,54 @@ details.more[open] > summary .icon { transform: rotate(180deg); }
 .mq-between { text-align: center; display: grid; gap: 10px; justify-items: center; }
 .points { font-size: 18px; font-weight: 800; color: var(--pen); margin: 4px 0 0; }
 
-/* Dialogue exercise ("Диалози"): the lines are cards with the speaker's picture, dragged by the handle on the right. */
-.dlgicon { display: inline-flex; gap: 4px; align-items: flex-end; height: 24px; }
-.dlgicon i { display: inline-block; width: 20px; height: 14px; border: 2px solid var(--pen); border-radius: 7px; position: relative; }
-.dlgicon i:last-child { margin-bottom: 8px; border-color: var(--die); }
-.dl-head { display: flex; align-items: center; gap: 14px; padding-top: 16px; padding-bottom: 16px; }
-.dl-scene { width: 56px; height: 56px; flex: none; }
-.dl-title { font-size: 26px; font-weight: 800; line-height: 36px; }
-.dl-head .sub { margin-top: 0; }
-.dl-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.dl-line { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1.5px solid var(--rule); border-radius: var(--r-md);
+/* Dialogue exercise: speech bubbles on the ruled page, speakers left and right, translation under each line. */
+.dlgicon { display: inline-flex; align-items: flex-start; gap: 4px; color: var(--pen); }
+.dlgicon i { display: inline-block; width: 20px; height: 14px; border: 2px solid currentColor; border-radius: 8px 8px 8px 2px; margin-top: 8px; }
+.dlgicon i + i { border-radius: 8px 8px 2px 8px; margin-top: 0; }
+.sheet.dl { padding: 14px 12px 12px 42px; }
+.dl-title { font-weight: 800; font-size: 18px; line-height: 28px; margin-bottom: 6px; }
+.dl-title .small { font-weight: 700; }
+.dl-list { display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow-y: auto; padding: 2px; }
+.dl-line { display: flex; flex-direction: column; align-items: flex-start; max-width: 94%; }
+.dl-line.r { align-self: flex-end; align-items: flex-end; }
+.dl-who { font-size: 12px; font-weight: 800; color: var(--ink-2); margin: 0 8px 2px; }
+.dl-row { display: flex; align-items: center; gap: 6px; }
+.dl-line.r .dl-row { flex-direction: row-reverse; }
+.dl-bub { background: var(--pen-soft); border-radius: 14px 14px 14px 4px; padding: 8px 12px; min-width: 0; }
+.dl-line.r .dl-bub { background: #FFF3D6; border-radius: 14px 14px 4px 14px; }
+.dl-line.cur .dl-bub { box-shadow: 0 0 0 2px var(--pen); }
+.dl-de { font-size: 19px; font-weight: 700; line-height: 1.45; word-break: break-word; }
+.dl-bg { font-size: 14px; color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+.dl-bg b { color: var(--ink); }
+.dl-gap { display: inline-block; min-width: 3.2em; padding: 0 4px; border-bottom: 3px solid var(--ink-2); text-align: center; line-height: 1.2; }
+.dl-gap.now { border-color: var(--pen); color: var(--pen); }
+.dl-gap.later { color: var(--ink-2); border-bottom-style: dotted; }
+.dl-gap.filled { min-width: 0; border-bottom-width: 2px; }
+.dl-gap.filled.ok { color: var(--ok); border-color: var(--ok); }
+.dl-gap.filled.bad { color: var(--bad); border-color: var(--bad); }
+.dl-spk { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); color: var(--pen); box-shadow: inset 0 0 0 1.5px var(--pen-soft); }
+.dl-spk:active { transform: scale(.94); }
+
+/* Dialogue exercise, format Подреждане: the lines are cards with the speaker's picture, dragged by the handle on the
+   right. Class names start with "do-": the filling-in format uses "dl-". */
+.do-head { display: flex; align-items: center; gap: 14px; padding-top: 16px; padding-bottom: 16px; }
+.do-scene { width: 56px; height: 56px; flex: none; }
+.do-title { font-size: 26px; font-weight: 800; line-height: 36px; }
+.do-head .sub { margin-top: 0; }
+.do-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.do-line { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1.5px solid var(--rule); border-radius: var(--r-md);
   padding: 8px 6px 8px 10px; position: relative; transition: border-color .15s, background .15s, box-shadow .15s; }
-.dl-line.drag { z-index: 5; box-shadow: 0 10px 24px -8px rgba(27,42,74,.35); border-color: var(--pen); transition: none; }
-.dl-line.ok { border-color: var(--ok); background: var(--ok-bg); }
-.dl-line.bad { border-color: var(--bad); background: var(--bad-bg); }
-.dl-who-pic { width: 36px; height: 36px; flex: none; }
-.dl-text { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 2px 0; display: grid; gap: 1px; }
-.dl-who { font-size: 12px; font-weight: 800; color: var(--ink-2); }
-.dl-say { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.dl-bg { font-size: 14px; color: var(--ink-2); line-height: 1.3; }
-.dl-handle { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--pen-soft);
+.do-line.drag { z-index: 5; box-shadow: 0 10px 24px -8px rgba(27,42,74,.35); border-color: var(--pen); transition: none; }
+.do-line.ok { border-color: var(--ok); background: var(--ok-bg); }
+.do-line.bad { border-color: var(--bad); background: var(--bad-bg); }
+.do-who-pic { width: 36px; height: 36px; flex: none; }
+.do-text { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 2px 0; display: grid; gap: 1px; }
+.do-who { font-size: 12px; font-weight: 800; color: var(--ink-2); }
+.do-say { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.do-bg { font-size: 14px; color: var(--ink-2); line-height: 1.3; }
+.do-bg b { color: var(--ink); }
+.do-handle { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--pen-soft);
   color: var(--pen); touch-action: none; cursor: grab; }
-.dl-line.drag .dl-handle { cursor: grabbing; }
-.dl .fb { margin-top: 14px; }
+.do-line.drag .do-handle { cursor: grabbing; }
+.do .fb { margin-top: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

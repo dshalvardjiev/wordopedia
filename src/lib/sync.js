@@ -30,7 +30,7 @@ export async function fetchImages(base, L) {
   catch (e) { if (/404/.test(e.message)) return null; throw e; }
 }
 // dialogues.json is optional: null when the course has none.
-export async function fetchDialogues(base, L) {
+export async function fetchDialogs(base, L) {
   try { return await (await get(base + L.path + '/dialogues.json')).json(); }
   catch (e) { if (/404/.test(e.message)) return null; throw e; }
 }
