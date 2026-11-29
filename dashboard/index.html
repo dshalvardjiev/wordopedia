@@ -217,6 +217,8 @@ function wordParts(id) {
   if (m) return { main: `${m[1]} × ${m[2]}`, sub: 'multiplication' };
   m = /^[^:]+:conj:([^:]+):(.+)$/.exec(id);
   if (m) return { main: `${m[1]} · ${m[2]}`, sub: 'conjugation' };
+  m = /^[^:]+:dlg:([^:]+)(?::(\d+))?$/.exec(id);
+  if (m) return { main: m[2] ? `${m[1]} · ${+m[2] + 1}` : m[1], sub: m[2] ? 'dialogue gap' : 'dialogue' };
   const i = id.indexOf('|'), j = id.indexOf(':');
   return i > 0 ? { main: id.slice(i + 1), sub: id.slice(j + 1, i) } : { main: id, sub: '' };
 }
