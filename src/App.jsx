@@ -6,7 +6,7 @@ import { coursesFrom, courseL, instanceCourses } from './lib/courses.js';
 import { BUNDLED_INSTANCE, INSTANCE, ENV } from './lib/content.js';
 import { loadStore, saveStore, sortSets, DEFAULT_DICT_BASE } from './lib/store.js';
 import { audioBase, speak as speakAudio, prefetchAll, resetPrepared } from './lib/audio.js';
-import { fetchLangConf, fetchInstance, fetchDictionary, fetchVerbs, fetchImages, fetchDialogs } from './lib/sync.js';
+import { fetchLangConf, fetchInstance, fetchDictionary, fetchVerbs, fetchImages, fetchDialogs, fetchDialogueImages } from './lib/sync.js';
 import { imgBase, parseImages, prefetchImages } from './lib/images.js';
 import { shuffle } from './lib/match.js';
 import LangPick from './components/LangPick.jsx';
@@ -23,7 +23,8 @@ import Conj from './components/Conj.jsx';
 import ConjQuiz from './components/ConjQuiz.jsx';
 import MatchQuiz from './components/MatchQuiz.jsx';
 import DialogQuiz from './components/DialogQuiz.jsx';
-import { parseDialogues, gapText } from './lib/dialogs.js';
+import DialogOrder from './components/DialogOrder.jsx';
+import { parseDialogues, gapText, dialogueText, orderItem, dlgFormat } from './lib/dialogs.js';
 import { buildRounds, maxPoints } from './lib/pairs.js';
 import { conjFacts, conjText } from './lib/conj.js';
 import { parseVerbs, formText } from './lib/verbs.js';
@@ -42,6 +43,8 @@ const BUNDLED_VERBS = import.meta.glob('../dictionary/**/verbs.csv', { query: '?
 const BUNDLED_IMAGES = import.meta.glob('../dictionary/*/images.json', { import: 'default', eager: true });
 // Dialogues (optional): dictionary/<path>/dialogues.json.
 const BUNDLED_DIALOGS = import.meta.glob('../dictionary/**/dialogues.json', { import: 'default', eager: true });
+// Pictures of the dialogues' people and scenes, shared by all languages.
+const BUNDLED_DLG_IMG = import.meta.glob('../dictionary/dialogues/images.json', { import: 'default', eager: true })['../dictionary/dialogues/images.json'] || null;
 const dialogsOf = (st, CL, d, vb) => parseDialogues((st.dialogs[CL.key] && st.dialogs[CL.key].json) || BUNDLED_DIALOGS[`../dictionary/${CL.path}/dialogues.json`] || null, CL, d.words, vb).list;
 const NO_ACH = { earned: {}, seen: [], c: {}, q: [], retro: null };
 
@@ -95,6 +98,9 @@ export default function App() {
   const words = useMemo(() => dict.words.map(w => ({ ...w, on: true, img: images.byWord.get(full(w)) || '' })), [dict, images]);
   // Dialogues of this course, their gaps checked against its words and verb tables.
   const dialogs = useMemo(() => dialogsOf(store, L, dict, verbs), [store.dialogs, L, dict, verbs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dlgPics = useMemo(() => parseImages((store.dlgImages && store.dlgImages.json) || BUNDLED_DLG_IMG), [store.dlgImages]);
+  const dlgBase = base + 'dialogues/img/';
+  const dlgPicFor = useCallback(name => dlgPics.byWord.get(name) || '', [dlgPics]);
   const abase = audioBase(base, L.code);
   const say = useCallback(text => speakAudio(L, abase, text, toast), [L, abase, toast]);
 
@@ -122,8 +128,10 @@ export default function App() {
   const conjSets = conjSel === 'all' ? null : conjSel === 'last4' ? conjGroups.slice(-LAST_N) : [conjSel];
   const conjEligible = conjAll.filter(f => !conjSets || conjSets.includes(f.set));
   const conjMode = s.conjMode || 'table';
-  // Dialogue exercise: the dialogues of the chosen word list.
-  const dlgEligible = dialogs.filter(d => !activeSets || activeSets.includes(d.set));
+  // Dialogue exercise: the dialogues of the chosen word list (one without a set only with all words) that the format
+  // can use: gaps for Тест / Свободен отговор, lines to put in order for Подреждане.
+  const dlgMode = dlgFormat(s.dlgMode, dialogs), dlgOrder = dlgMode === 'order';
+  const dlgEligible = dialogs.filter(d => (!activeSets || activeSets.includes(d.set)) && (dlgOrder ? d.order : d.gaps.length));
 
   // ----- achievements (lib/ach.js) -----
   // What this device's courses offer, from the live word lists and verb tables: decides which achievements it shows.
@@ -207,6 +215,11 @@ export default function App() {
     // Dialogues are optional too.
     let dl = [];
     try { const dj = await fetchDialogs(base, CL); if (dj !== null) { update(n => { n.dialogs = { ...n.dialogs, [code]: { json: dj, updatedAt: Date.now() } }; }); dl = parseDialogues(dj, CL, parsed.words, vb).list; } } catch (e) { /* keep the previous dialogues */ }
+    // Their pictures are shared by all languages.
+    try {
+      const pj = dl.length ? await fetchDialogueImages(base) : null;
+      if (pj) { update(n => { n.dlgImages = { json: pj, updatedAt: Date.now() }; }); await prefetchImages(base + 'dialogues/img/', [...new Set(parseImages(pj).byWord.values())]); }
+    } catch (e) { /* keep the previous list */ }
     const texts = [...parsed.words.map(full), ...vb.flatMap(v => v.forms.map(formText)), ...dl.flatMap(d => d.lines.map(l => l.text))];
     const audio = await prefetchAll(audioBase(base, CL.code), texts, onAudio);
     // Pictures are optional: without images.json (or offline) the words simply show none.
@@ -304,13 +317,15 @@ export default function App() {
     if (!ids && s.size !== 'all') pool = pool.slice(0, +s.size);
     run(pool, s.retry, 'conj', { course: L.key, ex: 'conj', fmt: conjMode }, { weak: !!ids });
   }
-  // Dialogues: whole dialogues in order, gap by gap; the given questions (missed or often confused gaps) bring back
-  // their dialogues. A wrong answer is not repeated within the round: the dialogue goes on.
+  // Dialogues. Filling in: whole dialogues in order, gap by gap; the given questions (missed or often confused gaps)
+  // bring back their dialogues; a wrong answer is not repeated within the round, the dialogue goes on.
+  // Ordering: one question per dialogue; a dialogue put in order only after a mistake comes back (with "retry").
   function startDialog(ids) {
-    let list = ids ? dialogs.filter(d => d.gaps.some(g => ids.includes(g.id))) : shuffle(dlgEligible.slice());
+    let list = ids ? dialogs.filter(d => (dlgOrder ? ids.includes(d.order) : d.gaps.some(g => ids.includes(g.id)))) : shuffle(dlgEligible.slice());
     if (!list.length) { toast('Няма диалози за тези настройки'); return; }
     if (!ids && s.dlgSize !== 'all') list = list.slice(0, +(s.dlgSize || 2));
-    run(list.flatMap(d => d.gaps), false, 'dialog', { course: L.key, ex: 'dialog', fmt: s.mode }, { weak: !!ids, dialogs: list });
+    if (dlgOrder) run(list.map(orderItem), s.retry, 'dialog', { course: L.key, ex: 'dialog', fmt: 'order' }, { weak: !!ids });
+    else run(list.flatMap(d => d.gaps), false, 'dialog', { course: L.key, ex: 'dialog', fmt: dlgMode }, { weak: !!ids, dialogs: list });
   }
   // Maths: a given list of facts (e.g. the often-confused ones), or the chosen tables in the chosen order.
   function startMath(list) {
@@ -399,7 +414,7 @@ export default function App() {
       {isMath && shown === 'result' && S && <Result S={S} item={f => `${factText(f)} = ${f.answer}`} news={S.news} onAwards={toAwards} onAgain={() => startMath()} onMissed={ids => startMath([...S.missed.values()].filter(f => ids.includes(f.id)))} onHome={() => { session.current = null; setView('home'); }} />}
       {!isMath && shown === 'home' && <Home L={L} dir={dir} store={store} update={update} sets={sets} words={words} eligibleCount={eligible.length} setSel={setSel}
         verbs={verbs} conjAll={conjAll} conjGroups={conjGroups} conjSel={conjSel} conjSets={conjSets} conjCount={conjEligible.length}
-        dialogs={dlgEligible} dlgTotal={dialogs.length}
+        dialogs={dlgEligible} dlgAll={dialogs}
         onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
         onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : start(ids))} />}
       {!isMath && shown === 'conj' && verbs.length > 0 && <Conj verbs={verbs} abase={abase} say={say} hear={hear} ibase={ibase} picFor={picFor} onClose={() => { track.sessionEnd('done'); setView('home'); }} />}
@@ -407,11 +422,13 @@ export default function App() {
         say={say} hear={hear} abase={abase} ibase={ibase} picFor={picFor} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.rounds && <MatchQuiz key={S.startedAt} L={L} S={S} settings={s} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settleWord} onFinish={finishMatch} onQuit={quit} />}
-      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && <DialogQuiz key={S.startedAt} L={L} S={S} mode={s.mode} autoSpeak={s.autoSpeak} words={dict.words} verbs={verbs}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt !== 'order' && <DialogQuiz key={S.startedAt} L={L} S={S} mode={S.info.fmt} autoSpeak={s.autoSpeak} words={dict.words} verbs={verbs}
         say={say} hear={hear} abase={abase} onSettle={settle} onNext={next} onQuit={quit} />}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt === 'order' && <DialogOrder key={S.qid} S={S} retry={S.retry} hear={hear} abase={abase}
+        picBase={dlgBase} picFor={dlgPicFor} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind !== 'conj' && S.kind !== 'dialog' && !S.rounds && <Quiz key={S.qid} L={L} dir={dir} S={S} settings={s} words={words} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settle} onNext={next} onQuit={quit} />}
-      {!isMath && shown === 'result' && S && <Result S={S} item={S.kind === 'conj' ? conjText : S.kind === 'dialog' ? gapText : null} news={S.news} onAwards={toAwards}
+      {!isMath && shown === 'result' && S && <Result S={S} item={S.kind === 'conj' ? conjText : S.kind === 'dialog' ? (S.info.fmt === 'order' ? dialogueText : gapText) : null} news={S.news} onAwards={toAwards}
         onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'dialog' ? startDialog() : S.rounds ? startMatch() : start())}
         onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'dialog' ? startDialog(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
       {shown === 'words' && <Words L={L} store={store} sets={sets} words={words} say={hear} abase={abase} ibase={ibase} images={images} />}

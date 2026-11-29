@@ -44,10 +44,13 @@ Each instance installs as a separate app with its own progress.
   the form. **Тест** / **Свободен отговор**: a pronoun and a verb (`nous` + `être`), the form chosen from four or typed
   (`sommes` or `nous sommes`), with specific feedback (another person's form, the infinitive, a missing `j'`); progress
   per verb and pronoun, missed forms come back in the same round.
-- **Dialogues** (Диалози; German so far): short conversations on the ruled page, one line after another, each with
-  its Bulgarian translation. Every gap is a word of the course's list or a form from its verb tables, chosen from
-  four (other forms of the same verb; nouns of the same gender and number; words of the same kind) or typed. The
-  word-list menu chooses the dialogues; 1, 2, 3 or all dialogues per round. Each finished line can be heard.
+- **Dialogues** (Диалози): short conversations, in three formats. **Тест** / **Свободен отговор** (German): the lines
+  appear one after another on the ruled page, each with its Bulgarian translation; every gap is a word of the course's
+  list or a form from its verb tables, chosen from four (other forms of the same verb; nouns of the same gender and
+  number; words of the same kind) or typed. **Подреждане** (German, French, English): the lines come shuffled and are
+  put in order by dragging the handle (or with the arrow keys), then checked; the translation shows once they are in
+  order. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3 or all per round.
+  Every line can be heard.
 - **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
   exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional
@@ -81,6 +84,8 @@ dictionary/
   de/audio/                 German recordings (all courses of a language share one folder)
   de/images.json, de/img/   German word pictures and where each comes from (shared like the recordings)
   de/dialogues.json         German dialogues (gaps are words of de/words.csv or forms of de/verbs.csv)
+  fr/dialogues.json, en/elementary/dialogues.json   dialogues for ordering
+  dialogues/images.json, dialogues/img/   pictures of the dialogues' people and scenes (all languages)
   fr/words.csv              French words (topics)  fr/verbs.csv   French conjugation tables
   en/elementary/words.csv   Elementary English (alphabet book, letters A–Z and sounds)
   en/basic/words.csv        Basic English (inactive until it has words)
@@ -126,19 +131,26 @@ Columns: `verb, bulgarian`, one column per pronoun, and optionally `set` (verb g
 Optional, per course, next to `words.csv`. The «Диалози» tile appears when the course has at least one dialogue.
 
 ```json
-{"dialogues": [{"id": "apfelbaum", "set": "2026-11-27", "title": "Под ябълката", "lines": [
-  {"who": "Anna", "text": "Schau, der [Baum] hat viele [Äpfel]!", "bg": "Виж, [дървото] има много [ябълки]!"},
+{"people": {"anna": {"name": "Anna", "img": "girl"}},
+ "dialogues": [{"id": "apfelbaum", "set": "2026-11-27", "title": "Под ябълката", "img": "waving-hand", "lines": [
+  {"who": "anna", "text": "Schau, der [Baum] hat viele [Äpfel]!", "bg": "Виж, [дървото] има много [ябълки]!"},
   {"who": "Ben", "text": "Die [Ärmel|die Ärmel] sind [bunt].", "bg": "[Ръкавите] са [шарени]."}]}]}
 ```
 
-- `set` is a set id of `words.csv` (`2026-11-27`, `Цветове`): the word-list menu chooses dialogues by it.
+- `who` is a key of `people` (name and picture, shown in Подреждане) or just a name. `img` of a person or dialogue is
+  a name in `dictionary/dialogues/images.json` (files in `dictionary/dialogues/img/`, shared by all languages).
+- `set` (optional) is a set id of `words.csv` (`2026-11-27`, `Цветове`): the word-list menu chooses dialogues by it.
+  A dialogue without a set is offered with all words only.
+- A dialogue with gaps can be filled in (Тест, Свободен отговор); one with 3 to 8 lines of different text can be put
+  in order (Подреждане). A dialogue must allow at least one of the two.
 - A gap in `[...]` must be a word of the list (the word, its plural or an alternative) or a form in `verbs.csv`
   (`[zähle]`, `[Kannst]`). A verb without a table can only be asked as its infinitive (`wir [spielen]`, `kann
   [jodeln]`). When the gap text is not enough, name the word after `|`: `[Ärmel|die Ärmel]` (plural that looks like
   the singular), `[See|die See]`. Keep the noun's form unchanged (`den [Apfel]`, not `den Affen`).
 - Brackets in `bg` only highlight the translation of a gap. Lines without gaps are fine.
-- Progress is stored per gap under `<course key>:dlg:<id>:<gap number>`: renaming a dialogue resets it, and adding
-  or removing a gap moves the progress of the later gaps of that dialogue.
+- Progress: filling in per gap under `<course key>:dlg:<id>:<gap number>` (adding or removing a gap moves the
+  progress of the later gaps of that dialogue), ordering per dialogue under `<course key>:dlg:<id>`. Renaming a
+  dialogue resets both.
 - Lines are recorded like words (`scripts/make_audio.py`, gaps filled in). `npm run check` reports a gap that is not
   a word or a form, an unknown set and a missing translation.
 

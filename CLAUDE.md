@@ -27,7 +27,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `math.js`: maths tests. `track.js`: usage events (queue, batches to the Worker; see docs/tracking.md).
   `images.js`: word pictures (`parseImages` is pure, also used by `check-content.mjs`).
   `dialogs.js`: dialogue exercise (`parseDialogues` checks each gap against the course's words and verb tables; options,
-  answer checking); pure, also used by `check-content.mjs`.
+  answer checking; line order helpers); pure, also used by `check-content.mjs`.
+  Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
   `pairs.js`: matching exercise (boards of 10 without clashing words, article step per language, points); pure.
   `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 98, deferred ones listed in a comment;
   visibility, progress, counters `onAnswer`/`onEvent`/`onRound`, `grants`, `retro`); pure, runs in Node.
@@ -36,7 +37,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   from `S.rounds`; App settles each finished word through `settleWord`, which sets `S.cur`), `LangPick`,
   `Chrome` (language menu, tab bar: three tabs, two in maths, with the count of new achievements),
   `ui` (flags, icons, segmented control), `math/`, `Pic` (a word's picture),
-  `DialogQuiz` (dialogue exercise; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`),
+  `DialogQuiz` (dialogues, formats test/open: gaps; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`;
+  CSS `dl-*`), `DialogOrder` (dialogues, format order: lines dragged into order; keyed by question; CSS `do-*`),
   `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
   `Awards` (the Награди tab: summary, categories, detail sheet, Retro panel; `NewAwards` for the result screen).
 - `scripts/make_audio.py`: used by the recordings workflow; runs locally with piper-tts and ffmpeg.
@@ -85,7 +87,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
 - Must match between JS and Python: `slug` (audio.js ↔ make_audio.py), article lists (langs.js `articles` ↔
   `ARTICLES`), pronouns (langs.js `pronouns` ↔ `PRONOUNS`), French elision (langs.js `elide` + verbs.js `VOWEL` ↔
   `ELIDE` + `VOWEL`), dialogue lines (dialogs.js `lineText` ↔ `line_text`): recordings of verb forms are found by their text (`j'ai`, `er, sie, es ist`).
-- Dialogue progress id = `<courseKey>:dlg:<dialogue id>:<gap number>`, kind `dialog`, exercise `dialog`; dialogues are
+- Dialogue progress id = `<courseKey>:dlg:<dialogue id>:<gap number>` (gaps) or `<courseKey>:dlg:<dialogue id>`
+  (ordering); kind `dialog`, exercise `dialog`, formats `test` | `open` | `order` (`settings.dlgMode`); gap dialogues are
   whole in a round (no repeats inside it). Word-list choice `setByLang[key]`: `all` | `latest` | `last4` | set id
   (`setIds()` in dictionary.js); verb groups also take `last4` (last four groups of verbs.csv).
 - Conjugation progress id = `<courseKey>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`); sessions carry `kind`

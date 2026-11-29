@@ -38,8 +38,16 @@ for (const c of courses) {
   }
 }
 
-// Dialogues (optional): every gap must be a word of the course's list or a form in its verb tables, and every dialogue
-// must belong to a set of the word list (the word-list menu chooses the dialogues).
+// Dialogues (optional): every gap must be a word of the course's list or a form in its verb tables, and a dialogue's set
+// must be a set of the word list (the word-list menu chooses the dialogues). Pictures of people and scenes are listed
+// in dictionary/dialogues/images.json (files in dictionary/dialogues/img/), shared by all languages.
+const DLG_IMG = 'dialogues/images.json';
+const dlgIm = fs.existsSync(D + DLG_IMG) ? (x => x && parseImages(x))(readJson(DLG_IMG)) : null;
+if (dlgIm) {
+  dlgIm.problems.forEach(x => err(`${DLG_IMG}: ${x}`));
+  for (const [name, file] of dlgIm.byWord) if (!fs.existsSync(`${D}dialogues/img/${file}`)) err(`${DLG_IMG}: ${name}: file img/${file} not found`);
+}
+const dlgUsed = new Set();
 for (const c of courses) {
   const f = `${c.path}/dialogues.json`;
   if (!fs.existsSync(D + f)) continue;
@@ -52,9 +60,13 @@ for (const c of courses) {
   const { list, problems } = parseDialogues(data, L, words, verbs);
   problems.forEach(x => err(`${f}: ${x}`));
   const sets = new Set(words.map(w => w.set));
-  list.filter(d => !sets.has(d.set)).forEach(d => err(`${f}: ${d.id}: unknown set "${d.set}" (use a set id of words.csv, e.g. ${[...sets][0]})`));
+  list.filter(d => d.set && !sets.has(d.set)).forEach(d => err(`${f}: ${d.id}: unknown set "${d.set}" (use a set id of words.csv, e.g. ${[...sets][0]})`));
   list.filter(d => !d.title).forEach(d => warn(`${f}: ${d.id}: no title`));
+  for (const [k, person] of Object.entries(data.people || {})) if (person && person.img) dlgUsed.add(person.img); else warn(`${f}: person "${k}" has no picture`);
+  list.forEach(d => { if (d.img) dlgUsed.add(d.img); });
 }
+for (const name of dlgUsed) if (!dlgIm || !dlgIm.byWord.has(name)) err(`${DLG_IMG}: picture "${name}" is used by a dialogue but not listed`);
+if (dlgIm) for (const name of dlgIm.byWord.keys()) if (!dlgUsed.has(name)) warn(`${DLG_IMG}: picture "${name}" is not used by any dialogue`);
 
 // Usage tracking settings (docs/tracking.md): {"url": "https://…/e", "enabled": false to switch it off everywhere}.
 if (conf && 'tracking' in conf) {
