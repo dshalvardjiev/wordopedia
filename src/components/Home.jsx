@@ -4,7 +4,7 @@ import { PER_ROUND, ROUNDS } from '../lib/pairs.js';
 import { setIds, LAST_N } from '../lib/dictionary.js';
 import { dlgFormat, dlgFormats } from '../lib/dialogs.js';
 
-export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjSets = null, conjCount = 0, dialogs = [], dlgAll = [], onStart, onPractise }) {
+export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjSets = null, conjCount = 0, dialogs = [], dlgAll = [], hasPics = false, onStart, onPractise }) {
   const conj = dir === 'conj', match = dir === 'match', dlg = dir === 'dialog';
   const s = store.settings;
   // Dialogues: filling in (Тест / Свободен отговор) counts gaps, ordering (Подреждане) whole dialogues.
@@ -154,6 +154,7 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
             )}
             {!match && (!dlg || dOrder) && <label className="tog"><span>{cq ? 'Сгрешените форми се връщат в същия кръг' : dlg ? 'Сгрешените диалози се връщат в същия кръг' : 'Сгрешените думи се връщат в същия кръг'}</span><input type="checkbox" checked={s.retry} onChange={e => set('retry', e.target.checked)} /></label>}
             {!(dlg && dOrder) && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : dlg ? 'Автоматично произнасяне на репликата след отговор' : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
+            {hasPics && !dlg && <label className="tog"><span>{cq ? 'Картинки към глаголите' : 'Картинки към думите'}</span><input type="checkbox" checked={!!s.pics} onChange={e => set('pics', e.target.checked)} /></label>}
           </div>
         </div>
       </details>}

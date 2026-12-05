@@ -91,9 +91,8 @@ export default function App() {
     return sortSets([...m.values()]);
   }, [dict]);
   // Pictures of this course's language: the downloaded list, or the one built into the app.
-  // Switched off (settings.pics, the default) the list is empty: no word shows a picture and no credits are listed.
-  const allImages = useMemo(() => parseImages((store.images[L.code] && store.images[L.code].json) || BUNDLED_IMAGES[`../dictionary/${L.code}/images.json`] || null), [store.images, L.code]);
-  const images = useMemo(() => (store.settings.pics ? allImages : parseImages(null)), [allImages, store.settings.pics]);
+  // Always shown in Думи and the verb table; in the exercises only when settings.pics is on (Още настройки).
+  const images = useMemo(() => parseImages((store.images[L.code] && store.images[L.code].json) || BUNDLED_IMAGES[`../dictionary/${L.code}/images.json`] || null), [store.images, L.code]);
   const ibase = imgBase(base, L.code);
   const picFor = useCallback(text => images.byWord.get(text) || '', [images]);
   // Words come only from the curated dictionary; learners cannot add words or answers.
@@ -227,8 +226,7 @@ export default function App() {
     // Pictures are optional: without images.json (or offline) the words simply show none.
     try {
       const ij = await fetchImages(base, CL);
-      // The files themselves only while pictures are switched on; switched on later, they load when shown.
-      if (ij) { update(n => { n.images = { ...n.images, [CL.code]: { json: ij, updatedAt: Date.now() } }; }); if (storeRef.current.settings.pics) await prefetchImages(imgBase(base, CL.code), [...new Set(parseImages(ij).byWord.values())]); }
+      if (ij) { update(n => { n.images = { ...n.images, [CL.code]: { json: ij, updatedAt: Date.now() } }; }); await prefetchImages(imgBase(base, CL.code), [...new Set(parseImages(ij).byWord.values())]); }
     } catch (e) { /* keep the previous list */ }
     return { parsed, audio, added: [...after].filter(x => !before.has(x)).length, removed: [...before].filter(x => !after.has(x)).length };
   }
@@ -408,7 +406,6 @@ export default function App() {
         <div className="topbar">
           <LangMenu L={L} isMath={isMath} courses={offered} counts={counts} onPick={chooseLang} onRefresh={refreshNow} toast={toast}
             stats={trackAllowed ? s.track !== false : null} onStats={v => update(n => { n.settings = { ...n.settings, track: v }; })}
-            pics={!isMath && allImages.byWord.size > 0 ? !!s.pics : null} onPics={v => update(n => { n.settings = { ...n.settings, pics: v }; })}
             device={trackOn ? DEVICE : null} />
         </div>
       )}
@@ -418,11 +415,11 @@ export default function App() {
       {isMath && shown === 'result' && S && <Result S={S} item={f => `${factText(f)} = ${f.answer}`} news={S.news} onAwards={toAwards} onAgain={() => startMath()} onMissed={ids => startMath([...S.missed.values()].filter(f => ids.includes(f.id)))} onHome={() => { session.current = null; setView('home'); }} />}
       {!isMath && shown === 'home' && <Home L={L} dir={dir} store={store} update={update} sets={sets} words={words} eligibleCount={eligible.length} setSel={setSel}
         verbs={verbs} conjAll={conjAll} conjGroups={conjGroups} conjSel={conjSel} conjSets={conjSets} conjCount={conjEligible.length}
-        dialogs={dlgEligible} dlgAll={dialogs}
+        dialogs={dlgEligible} dlgAll={dialogs} hasPics={images.byWord.size > 0}
         onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
         onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : start(ids))} />}
       {!isMath && shown === 'conj' && verbs.length > 0 && <Conj verbs={verbs} abase={abase} say={say} hear={hear} ibase={ibase} picFor={picFor} onClose={() => { track.sessionEnd('done'); setView('home'); }} />}
-      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'conj' && <ConjQuiz L={L} S={S} facts={conjAll} mode={conjMode} retry={s.retry} autoSpeak={s.autoSpeak}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'conj' && <ConjQuiz L={L} S={S} facts={conjAll} mode={conjMode} retry={s.retry} autoSpeak={s.autoSpeak} pics={s.pics}
         say={say} hear={hear} abase={abase} ibase={ibase} picFor={picFor} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.rounds && <MatchQuiz key={S.startedAt} L={L} S={S} settings={s} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settleWord} onFinish={finishMatch} onQuit={quit} />}
