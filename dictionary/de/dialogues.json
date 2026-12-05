@@ -1228,6 +1228,223 @@
      "bg": "Добре съм. Просто небето е [сиво]."
     }
    ]
+  },
+  {
+   "id": "uebung",
+   "set": "2026-12-04",
+   "title": "Домашното",
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Ben, du [musst] noch die [Übung] machen.",
+     "bg": "Бен, [трябва] още да направиш [упражнението]."
+    },
+    {
+     "who": "ben",
+     "text": "Aber ich will [Fußball] spielen!",
+     "bg": "Но аз искам да играя [футбол]!"
+    },
+    {
+     "who": "mama",
+     "text": "Zuerst [üben], dann spielen.",
+     "bg": "Първо [се упражняваш], после играеш."
+    },
+    {
+     "who": "ben",
+     "text": "Na gut. Heute bin ich [fleißig].",
+     "bg": "Добре. Днес съм [прилежен]."
+    },
+    {
+     "who": "mama",
+     "text": "Super! Dann [darfst] du später spielen.",
+     "bg": "Супер! Тогава после [може] да играеш."
+    },
+    {
+     "who": "ben",
+     "text": "Juhu! Danke, Mama!",
+     "bg": "Ура! Благодаря, мамо!"
+    }
+   ]
+  },
+  {
+   "id": "hexe",
+   "set": "2026-12-04",
+   "title": "Маскарад",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Schau, ich bin eine [Hexe]!",
+     "bg": "Виж, аз съм [вещица]!"
+    },
+    {
+     "who": "ben",
+     "text": "Und wo ist dein Besen?",
+     "bg": "А къде ти е метлата?"
+    },
+    {
+     "who": "anna",
+     "text": "Er hängt [über] der Tür.",
+     "bg": "Виси [над] вратата."
+    },
+    {
+     "who": "ben",
+     "text": "Und ich bin ein Holzfäller. Meine [Axt] ist in der [Box].",
+     "bg": "А аз съм дървар. [Брадвата] ми е в [кутията]."
+    },
+    {
+     "who": "anna",
+     "text": "Eine Hexe [kann] fliegen. Und du?",
+     "bg": "Вещицата [може] да лети. А ти?"
+    },
+    {
+     "who": "ben",
+     "text": "Nein, aber ich kann [boxen]!",
+     "bg": "Не, но аз мога да [се боксирам]!"
+    }
+   ]
+  },
+  {
+   "id": "rosen",
+   "set": "2026-12-04",
+   "title": "Розите на баба",
+   "lines": [
+    {
+     "who": "oma",
+     "text": "Anna, schau! Die Rosen [blühen]!",
+     "bg": "Анна, виж! Розите [цъфтят]!"
+    },
+    {
+     "who": "anna",
+     "text": "Wie schön! Sie sind ganz [weiß].",
+     "bg": "Колко хубаво! Съвсем [бели] са."
+    },
+    {
+     "who": "oma",
+     "text": "Wir [müssen] sie gießen.",
+     "bg": "[Трябва] да ги полеем."
+    },
+    {
+     "who": "anna",
+     "text": "Ich kann die Kanne mit Wasser [füllen].",
+     "bg": "Мога да [напълня] каната с вода."
+    },
+    {
+     "who": "oma",
+     "text": "Danke, Anna! Jetzt haben sie genug Wasser.",
+     "bg": "Благодаря, Анна! Сега имат достатъчно вода."
+    },
+    {
+     "who": "anna",
+     "text": "Die Rosen [fühlen] sich jetzt bestimmt gut.",
+     "bg": "Сега розите сигурно [се чувстват] добре."
+    }
+   ]
+  },
+  {
+   "id": "tee",
+   "set": "2026-12-04",
+   "title": "Горещ чай",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Mama, meine [Füße] sind so kalt!",
+     "bg": "Мамо, [краката] ми са толкова студени!"
+    },
+    {
+     "who": "mama",
+     "text": "Komm, ich mache dir einen Tee.",
+     "bg": "Ела, ще ти направя чай."
+    },
+    {
+     "who": "ben",
+     "text": "Ist der Tee [heiß]?",
+     "bg": "[Горещ] ли е чаят?"
+    },
+    {
+     "who": "mama",
+     "text": "Ja, sehr heiß. Er ist [für] dich.",
+     "bg": "Да, много горещ. [За] теб е."
+    },
+    {
+     "who": "ben",
+     "text": "Mit Honig, bitte. Ich mag ihn [süß].",
+     "bg": "С мед, моля. Обичам го [сладък]."
+    },
+    {
+     "who": "mama",
+     "text": "Gut. Aber trink nicht so [fix]!",
+     "bg": "Добре. Но не пий толкова [бързо]!"
+    }
+   ]
+  },
+  {
+   "id": "brief",
+   "set": "2026-12-04",
+   "title": "Писмо до баба",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Ich schreibe Oma einen Brief.",
+     "bg": "Пиша писмо на баба."
+    },
+    {
+     "who": "ben",
+     "text": "Schreib: Ben spielt jetzt [Xylofon]!",
+     "bg": "Напиши: Бен вече свири на [ксилофон]!"
+    },
+    {
+     "who": "anna",
+     "text": "Gut. Und Anna kann bis [dreißig] zählen.",
+     "bg": "Добре. И Анна може да брои до [тридесет]."
+    },
+    {
+     "who": "ben",
+     "text": "Am Ende schreiben wir: Liebe [Grüße]!",
+     "bg": "Накрая пишем: Сърдечни [поздрави]!"
+    },
+    {
+     "who": "anna",
+     "text": "Und dann [dürfen] wir den Brief zur Post bringen.",
+     "bg": "И после [може] да занесем писмото до пощата."
+    }
+   ]
+  },
+  {
+   "id": "fuss",
+   "set": "2026-12-04",
+   "title": "Болното краче",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Au! Mein [Fuß] tut weh!",
+     "bg": "Ох! [Кракът] ме боли!"
+    },
+    {
+     "who": "Papa",
+     "text": "Oh nein! Du [musst] dich setzen.",
+     "bg": "О, не! [Трябва] да седнеш."
+    },
+    {
+     "who": "ben",
+     "text": "Aber wir spielen doch [Fußball]!",
+     "bg": "Но нали играем [футбол]!"
+    },
+    {
+     "who": "Papa",
+     "text": "Heute [darfst] du nicht mehr spielen.",
+     "bg": "Днес вече не [може] да играеш."
+    },
+    {
+     "who": "ben",
+     "text": "Schade. Fußball macht so viel [Spaß].",
+     "bg": "Жалко. Футболът е толкова [забавен]."
+    },
+    {
+     "who": "Papa",
+     "text": "Morgen [kannst] du wieder spielen.",
+     "bg": "Утре пак [можеш] да играеш."
+    }
+   ]
   }
  ]
 }
