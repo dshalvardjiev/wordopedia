@@ -423,7 +423,7 @@ export default function App() {
         say={say} hear={hear} abase={abase} ibase={ibase} picFor={picFor} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.rounds && <MatchQuiz key={S.startedAt} L={L} S={S} settings={s} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settleWord} onFinish={finishMatch} onQuit={quit} />}
-      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt !== 'order' && <DialogQuiz key={S.startedAt} L={L} S={S} mode={S.info.fmt} autoSpeak={s.autoSpeak} words={dict.words} verbs={verbs}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt !== 'order' && <DialogQuiz key={S.startedAt} L={L} S={S} mode={S.info.fmt} autoSpeak={s.dlgSpeak !== false} words={dict.words} verbs={verbs}
         say={say} hear={hear} abase={abase} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt === 'order' && <DialogOrder key={S.qid} S={S} retry={S.retry} hear={hear} abase={abase}
         picBase={dlgBase} picFor={dlgPicFor} onSettle={settle} onNext={next} onQuit={quit} />}
