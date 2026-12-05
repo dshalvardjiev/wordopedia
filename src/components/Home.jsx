@@ -153,7 +153,8 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
                 <input type="checkbox" checked={s.reqArt} onChange={e => set('reqArt', e.target.checked)} /></label>
             )}
             {!match && (!dlg || dOrder) && <label className="tog"><span>{cq ? 'Сгрешените форми се връщат в същия кръг' : dlg ? 'Сгрешените диалози се връщат в същия кръг' : 'Сгрешените думи се връщат в същия кръг'}</span><input type="checkbox" checked={s.retry} onChange={e => set('retry', e.target.checked)} /></label>}
-            {!(dlg && dOrder) && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : dlg ? 'Автоматично произнасяне на репликата след отговор' : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
+            {dlg && !dOrder && <label className="tog"><span>Автоматично произнасяне на репликата след отговор</span><input type="checkbox" checked={s.dlgSpeak !== false} onChange={e => set('dlgSpeak', e.target.checked)} /></label>}
+            {!dlg && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
             {hasPics && !dlg && <label className="tog"><span>{cq ? 'Картинки към глаголите' : 'Картинки към думите'}</span><input type="checkbox" checked={!!s.pics} onChange={e => set('pics', e.target.checked)} /></label>}
           </div>
         </div>
