@@ -91,7 +91,9 @@ export default function App() {
     return sortSets([...m.values()]);
   }, [dict]);
   // Pictures of this course's language: the downloaded list, or the one built into the app.
-  const images = useMemo(() => parseImages((store.images[L.code] && store.images[L.code].json) || BUNDLED_IMAGES[`../dictionary/${L.code}/images.json`] || null), [store.images, L.code]);
+  // Switched off (settings.pics, the default) the list is empty: no word shows a picture and no credits are listed.
+  const allImages = useMemo(() => parseImages((store.images[L.code] && store.images[L.code].json) || BUNDLED_IMAGES[`../dictionary/${L.code}/images.json`] || null), [store.images, L.code]);
+  const images = useMemo(() => (store.settings.pics ? allImages : parseImages(null)), [allImages, store.settings.pics]);
   const ibase = imgBase(base, L.code);
   const picFor = useCallback(text => images.byWord.get(text) || '', [images]);
   // Words come only from the curated dictionary; learners cannot add words or answers.
@@ -225,7 +227,8 @@ export default function App() {
     // Pictures are optional: without images.json (or offline) the words simply show none.
     try {
       const ij = await fetchImages(base, CL);
-      if (ij) { update(n => { n.images = { ...n.images, [CL.code]: { json: ij, updatedAt: Date.now() } }; }); await prefetchImages(imgBase(base, CL.code), [...new Set(parseImages(ij).byWord.values())]); }
+      // The files themselves only while pictures are switched on; switched on later, they load when shown.
+      if (ij) { update(n => { n.images = { ...n.images, [CL.code]: { json: ij, updatedAt: Date.now() } }; }); if (storeRef.current.settings.pics) await prefetchImages(imgBase(base, CL.code), [...new Set(parseImages(ij).byWord.values())]); }
     } catch (e) { /* keep the previous list */ }
     return { parsed, audio, added: [...after].filter(x => !before.has(x)).length, removed: [...before].filter(x => !after.has(x)).length };
   }
@@ -405,6 +408,7 @@ export default function App() {
         <div className="topbar">
           <LangMenu L={L} isMath={isMath} courses={offered} counts={counts} onPick={chooseLang} onRefresh={refreshNow} toast={toast}
             stats={trackAllowed ? s.track !== false : null} onStats={v => update(n => { n.settings = { ...n.settings, track: v }; })}
+            pics={!isMath && allImages.byWord.size > 0 ? !!s.pics : null} onPics={v => update(n => { n.settings = { ...n.settings, pics: v }; })}
             device={trackOn ? DEVICE : null} />
         </div>
       )}

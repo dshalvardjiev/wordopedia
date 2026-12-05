@@ -7,8 +7,9 @@ export const CourseIcon = ({ c, size }) => (c.kind === 'math' ? <MathBadge size=
 // Course dropdown: the instance's courses with flag + title; inactive ones are listed but cannot be picked.
 // An instance with a single course lists no courses; the menu then only offers the update.
 // stats: the parent's switch for anonymous usage statistics (null when this instance does not collect them).
+// pics: the switch for word pictures (null in maths and when the language has no pictures).
 // device: { get, set } for the device code shown under the switch (null while statistics are off).
-export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats, device }) {
+export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats, pics, onPics, device }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
@@ -47,6 +48,10 @@ export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast,
           })}
           {courses.length > 1 && <div className="menu-sep" />}
           <button className="menu-foot" disabled={busy} onClick={check}><Icon name="sync" size={18} />{busy ? 'Обновяване…' : isMath ? 'Проверка за нови курсове' : 'Обновяване на думите'}</button>
+          {pics !== null && pics !== undefined && (
+            <label className="menu-tog"><span><b>Картинки към думите</b><span className="small">Във въпросите, в речника и в таблиците на глаголите</span></span>
+              <input type="checkbox" checked={pics} onChange={e => onPics(e.target.checked)} /></label>
+          )}
           {stats !== null && stats !== undefined && (
             <label className="menu-tog"><span><b>Анонимна статистика</b><span className="small">Кои думи и упражнения затрудняват, без лични данни</span></span>
               <input type="checkbox" checked={stats} onChange={e => onStats(e.target.checked)} /></label>
