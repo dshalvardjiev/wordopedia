@@ -8,7 +8,8 @@ export const DEFAULT_DICT_BASE = import.meta.env.VITE_DICT_BASE ||
 // rounds: boards of 10 words in the matching exercise ('1', '2', '3' or '5').
 // dlgSize: dialogues per round in the dialogue exercise ('1', '2', '3' or 'all'); dlgMode: its format, 'test' (gaps,
 // choice of four), 'open' (gaps, typed) or 'order' (lines put in order).
-// pics: word pictures on the question cards, in the vocabulary and the conjugation table (off by default).
+// pics: word pictures in the exercises: question cards, matching, conjugation questions (off by default; Думи and the
+// verb table always show them).
 // conjMode: 'table' (forms revealed by tapping), 'test' (choice of four) or 'open' (typed) for the conjugation exercise.
 const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', pics: false };
 

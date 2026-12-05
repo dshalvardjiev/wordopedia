@@ -118,7 +118,7 @@ export default function Quiz({ L, dir, S, settings, words, say, hear, abase, iba
 
       <div className="sheet">
         {again && <span className="badge">повторение</span>}
-        <Pic base={ibase} file={w.img} className="qpic" />
+        {settings.pics && <Pic base={ibase} file={w.img} className="qpic" />}
         {dir === 'x-bg' && <><div className="big"><Art w={w} />{w.de}</div><div className="sub">{TYPE[w.type]}</div><Spk onClick={() => hear(full(w))} /></>}
         {dir === 'bg-x' && <><div className="big">{w.bg[0]}</div><div className="sub">{TYPE[w.type]}{w.type === 'n' && w.art && L.articles.length && settings.reqArt && settings.mode === 'open' ? ', с члена' : ''}</div></>}
         {dir === 'art' && <><div className="big"><span className="blank" aria-label="член" />{w.de}</div><div className="sub">{w.bg[0]}</div></>}

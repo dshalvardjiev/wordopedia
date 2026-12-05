@@ -134,7 +134,7 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
         <div className="mq-art" role="dialog" aria-label="Член">
           <div className="mq-art-in">
             <div className="mq-art-word">
-              <Pic base={ibase} file={artFor.img} className="mq-pic" />
+              {settings.pics && <Pic base={ibase} file={artFor.img} className="mq-pic" />}
               <span><span className="blank" aria-label="член" />{artFor.de} <span className="muted">= {bgText(artFor)}</span></span>
             </div>
             <div className="opts arts">
