@@ -128,7 +128,7 @@ export default function DialogQuiz({ L, S, mode, autoSpeak, words, verbs, say, h
         <div className="dl-list" ref={list}>
           {d.lines.slice(0, until + 1).map((ln, j) => (
             <div key={j} className={'dl-line' + (sides.indexOf(ln.who) % 2 ? ' r' : '') + (j === q.line ? ' cur' : '')}>
-              {ln.who && <div className="dl-who">{ln.who}</div>}
+              {ln.name && <div className="dl-who">{ln.name}</div>}
               <div className="dl-row">
                 <div className="dl-bub">
                   <div className="dl-de" lang={L.code}>{ln.parts.map((p, k) => (p.gap !== undefined ? gap(p.gap) : <span key={k}>{p.t}</span>))}</div>
