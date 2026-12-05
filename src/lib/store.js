@@ -8,8 +8,9 @@ export const DEFAULT_DICT_BASE = import.meta.env.VITE_DICT_BASE ||
 // rounds: boards of 10 words in the matching exercise ('1', '2', '3' or '5').
 // dlgSize: dialogues per round in the dialogue exercise ('1', '2', '3' or 'all'); dlgMode: its format, 'test' (gaps,
 // choice of four), 'open' (gaps, typed) or 'order' (lines put in order).
+// pics: word pictures on the question cards, in the vocabulary and the conjugation table (off by default).
 // conjMode: 'table' (forms revealed by tapping), 'test' (choice of four) or 'open' (typed) for the conjugation exercise.
-const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test' };
+const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', pics: false };
 
 // Version 1 ids never carry a language prefix, so every key gets one.
 const prefixKeys = (o, l) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [l + ':' + k, v]));

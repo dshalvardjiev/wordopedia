@@ -158,6 +158,8 @@ Optional, per course, next to `words.csv`. The «Диалози» tile appears w
 Optional, per language: `dictionary/<code>/images.json` lists the pictures in `dictionary/<code>/img/`. A picture
 shows on the question card in every word exercise, in the verb table and the conjugation exercise (for a verb's
 infinitive), and next to the word in **Думи**. Words without a picture show none.
+Pictures are off by default: the switch **Картинки към думите** in the language menu (per device, `settings.pics`)
+turns them on. While they are off, the picture files are not downloaded; dialogue pictures are not affected.
 ```json
 { "sources": { "fluent": { "name": "Microsoft Fluent Emoji", "license": "MIT", "url": "https://github.com/microsoft/fluentui-emoji" } },
   "images": {
