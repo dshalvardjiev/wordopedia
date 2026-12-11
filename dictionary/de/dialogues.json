@@ -1445,6 +1445,248 @@
      "bg": "Утре пак [можеш] да играеш."
     }
    ]
+  },
+  {
+   "id": "zoo-yak",
+   "set": "2026-12-11",
+   "title": "В зоопарка",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Am Sonntag gehe ich mit Papa in den [Zoo].",
+     "bg": "В неделя отивам с татко в [зоопарка]."
+    },
+    {
+     "who": "ben",
+     "text": "Wir sehen ein [Pony] und einen [Yak].",
+     "bg": "Виждаме едно [пони] и един [як]."
+    },
+    {
+     "who": "ben",
+     "text": "Papa macht mit seinem [Handy] ein Foto.",
+     "bg": "Татко прави снимка със своя [мобилен телефон]."
+    },
+    {
+     "who": "ben",
+     "text": "Dann gehen wir ins [Aquarium].",
+     "bg": "После отиваме в [аквариума]."
+    },
+    {
+     "who": "ben",
+     "text": "Dort sehe ich zum ersten Mal eine [Qualle].",
+     "bg": "Там за първи път виждам [медуза]."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Was sieht das Kind im Aquarium?",
+     "bg": "Какво вижда детето в аквариума?"
+    },
+    {
+     "who": "ben",
+     "text": "Eine Qualle.",
+     "bg": "Медуза."
+    }
+   ]
+  },
+  {
+   "id": "samstag",
+   "set": "2026-12-11",
+   "title": "Събота у дома",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Am Samstag bin ich [zu Hause].",
+     "bg": "В събота съм [вкъщи]."
+    },
+    {
+     "who": "anna",
+     "text": "Zum Frühstück essen Oma und ich [Quark] mit Obst.",
+     "bg": "На закуска баба и аз ядем [извара] с плодове."
+    },
+    {
+     "who": "anna",
+     "text": "Mama macht [Yoga] im Wohnzimmer.",
+     "bg": "Мама прави [йога] във всекидневната."
+    },
+    {
+     "who": "anna",
+     "text": "Später spielen Oma und ich [Quartett].",
+     "bg": "По-късно баба и аз играем [квартет]."
+    },
+    {
+     "who": "anna",
+     "text": "Wir sind ganz leise, denn das [Baby] [schläft].",
+     "bg": "Съвсем тихи сме, защото [бебето] [спи]."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Warum sind Oma und das Kind leise?",
+     "bg": "Защо баба и детето са тихи?"
+    },
+    {
+     "who": "anna",
+     "text": "Weil das Baby schläft.",
+     "bg": "Защото бебето спи."
+    }
+   ]
+  },
+  {
+   "id": "spaziergang",
+   "set": "2026-12-11",
+   "title": "Разходка в гората",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Ich gehe mit Opa in den Wald.",
+     "bg": "Отивам с дядо в гората."
+    },
+    {
+     "who": "ben",
+     "text": "Ein Baum liegt [quer] auf dem Weg.",
+     "bg": "Едно дърво лежи [напряко] на пътя."
+    },
+    {
+     "who": "ben",
+     "text": "Wir gehen um den Baum herum.",
+     "bg": "Заобикаляме дървото."
+    },
+    {
+     "who": "ben",
+     "text": "An einer [Quelle] machen wir eine Pause.",
+     "bg": "При един [извор] си почиваме."
+    },
+    {
+     "who": "ben",
+     "text": "Da hören wir einen Frosch. Er [quakt] ganz laut.",
+     "bg": "Тогава чуваме жаба. Тя [квака] много силно."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Wo machen Opa und das Kind eine Pause?",
+     "bg": "Къде си почиват дядото и детето?"
+    },
+    {
+     "who": "ben",
+     "text": "An einer Quelle.",
+     "bg": "При един извор."
+    }
+   ]
+  },
+  {
+   "id": "pyramide",
+   "set": "2026-12-11",
+   "title": "Пирамида от хартия",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Heute zeigt uns die Lehrerin ein Foto von einer [Pyramide] in [Ägypten].",
+     "bg": "Днес учителката ни показва снимка на [пирамида] в [Египет]."
+    },
+    {
+     "who": "anna",
+     "text": "Wir wollen auch eine Pyramide [basteln].",
+     "bg": "И ние искаме да [изработим] пирамида."
+    },
+    {
+     "who": "anna",
+     "text": "Ich [male] ein [Quadrat] und vier Dreiecke auf Papier.",
+     "bg": "[Рисувам] [квадрат] и четири триъгълника на хартия."
+    },
+    {
+     "who": "anna",
+     "text": "Dann schneide ich sie aus und klebe sie zusammen.",
+     "bg": "После ги изрязвам и ги слепвам."
+    },
+    {
+     "who": "anna",
+     "text": "Meine Pyramide ist fertig!",
+     "bg": "Пирамидата ми е готова!"
+    },
+    {
+     "who": "lehrerin",
+     "text": "Was malt das Kind auf Papier?",
+     "bg": "Какво рисува детето на хартия?"
+    },
+    {
+     "who": "anna",
+     "text": "Ein Quadrat und vier Dreiecke.",
+     "bg": "Квадрат и четири триъгълника."
+    }
+   ]
+  },
+  {
+   "id": "yeti",
+   "set": "2026-12-11",
+   "title": "Бен и йетито",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Gestern habe ich einen [Yeti] gesehen!",
+     "bg": "Вчера видях [йети]!"
+    },
+    {
+     "who": "anna",
+     "text": "So ein [Quatsch]! Der Yeti ist ein Schneemensch.",
+     "bg": "Какви [глупости]! Йети е снежен човек."
+    },
+    {
+     "who": "ben",
+     "text": "Doch! Er trägt einen schwarzen [Zylinder].",
+     "bg": "Да, наистина! Носи черен [цилиндър]."
+    },
+    {
+     "who": "anna",
+     "text": "Und sitzt er auf einem Stuhl? Ist der Stuhl [bequem]?",
+     "bg": "И седи ли на стол? [Удобен] ли е столът?"
+    },
+    {
+     "who": "ben",
+     "text": "Nein, er steht auf einem Bein und macht [Yoga].",
+     "bg": "Не, стои на един крак и прави [йога]."
+    },
+    {
+     "who": "anna",
+     "text": "Ben, Geschichten erfinden ist dein [Hobby]!",
+     "bg": "Бен, да измисляш истории е твоето [хоби]!"
+    }
+   ]
+  },
+  {
+   "id": "quelle-qualle",
+   "set": "2026-12-11",
+   "title": "Извор или медуза?",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Ben, was ist eine [Quelle]?",
+     "bg": "Бен, какво е [извор]?"
+    },
+    {
+     "who": "ben",
+     "text": "Eine Quelle ist im Wald. Da kommt Wasser aus der Erde.",
+     "bg": "Изворът е в гората. Там от земята излиза вода."
+    },
+    {
+     "who": "anna",
+     "text": "Und was ist eine [Qualle]?",
+     "bg": "А какво е [медуза]?"
+    },
+    {
+     "who": "ben",
+     "text": "Eine Qualle schwimmt im [Meer].",
+     "bg": "Медузата плува в [морето]."
+    },
+    {
+     "who": "anna",
+     "text": "Und wer sitzt an der Quelle und macht Musik?",
+     "bg": "А кой седи при извора и прави музика?"
+    },
+    {
+     "who": "ben",
+     "text": "Ein Frosch! Ein Frosch kann [quaken].",
+     "bg": "Жаба! Жабата може да [квака]."
+    }
+   ]
   }
  ]
 }
