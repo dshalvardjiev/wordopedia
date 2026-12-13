@@ -189,6 +189,25 @@ details.more[open] > summary .icon { transform: rotate(180deg); }
 .inrow input.okin { border-color: var(--ok); background: var(--ok-bg); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .keys button { flex: 1 0 12%; padding: 10px 0; border: 1px solid var(--rule); background: #fff; border-radius: var(--r-sm); font-size: 18px; font-weight: 700; }
+/* Spelling exercise (SpellQuiz): the word with boxes or tappable letters, letter tiles. A part of a phrase never breaks. */
+.sp-icon i { display: inline-block; width: .62em; height: .9em; margin: 0 2px; border: 2px solid currentColor; border-radius: 3px; vertical-align: -.12em; }
+.sheet .sp-bg { font-size: 24px; font-weight: 800; line-height: 36px; padding-top: 6px; }
+.sheet .sp-bg + .sub { margin-top: 0; }
+.sp-word { font-size: clamp(24px, 7.4vw, 34px); font-weight: 800; line-height: 1.5; margin: 4px 0 8px; overflow-wrap: normal; }
+.sp-part { white-space: nowrap; }
+.sp-box { display: inline-block; min-width: .72em; height: 1.18em; margin: 0 1px; padding: 0 1px; vertical-align: -.2em; font: inherit; line-height: 1.05; color: var(--pen);
+  border: 2px dashed var(--ink-2); border-radius: 6px; background: #fff; }
+.sp-box.sel { border: 2px solid var(--pen); box-shadow: 0 0 0 2px var(--pen-soft); }
+.sp-box.full { border: 2px solid var(--ok); background: var(--ok-bg); color: var(--ok); }
+.sp-l { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 0 1px; margin: 0; line-height: 1.2; }
+.sp-l.miss { background: var(--pen-soft); }
+.sp-l.found { color: var(--bad); background: var(--bad-bg); text-decoration: line-through; text-decoration-thickness: 2px; }
+.sp-count { color: var(--ink-2); font-weight: 700; }
+.sp-right { font-size: 22px; font-weight: 700; color: var(--ok); margin-top: 4px; }
+.sp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.sp-tile { padding: 12px 0; border: 1.5px solid var(--rule); background: var(--card); border-radius: var(--r-md); font-size: 26px; font-weight: 800; color: var(--ink); }
+.sp-tile.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.sp-tile.used { visibility: hidden; }
 .helpers { display: flex; gap: 8px; margin-top: 10px; }
 .helpers button { flex: 1; }
 .hinttxt { margin-top: 10px; color: var(--pen); font-weight: 700; }

@@ -6,7 +6,7 @@ import { Icon, Spk } from './ui.jsx';
 import { prepare } from '../lib/audio.js';
 import Pic from './Pic.jsx';
 
-const TYPE = { n: 'съществително', v: 'глагол', a: 'прилагателно / наречие', o: 'друга дума' };
+export const TYPE = { n: 'съществително', v: 'глагол', a: 'прилагателно / наречие', o: 'друга дума' };
 const FINE = (() => { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return true; } })();
 
 const artCls = a => 'a-' + a.replace("'", '');

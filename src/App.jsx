@@ -24,6 +24,8 @@ import ConjQuiz from './components/ConjQuiz.jsx';
 import MatchQuiz from './components/MatchQuiz.jsx';
 import DialogQuiz from './components/DialogQuiz.jsx';
 import DialogOrder from './components/DialogOrder.jsx';
+import SpellQuiz from './components/SpellQuiz.jsx';
+import { spellId, spellFmt, othersOf, canMisspell } from './lib/spell.js';
 import { parseDialogues, gapText, dialogueText, orderItem, dlgFormat } from './lib/dialogs.js';
 import { buildRounds, maxPoints } from './lib/pairs.js';
 import { conjFacts, conjText } from './lib/conj.js';
@@ -109,17 +111,22 @@ export default function App() {
   // No article exercise for English; conjugation only where the course has verb tables.
   const dir = (s.dir === 'art' && !L.quizArticles.length) || (s.dir === 'conj' && !verbs.length) || (s.dir === 'dialog' && !dialogs.length) ? 'x-bg' : s.dir;
   const setSel = store.setByLang[L.key] || 'all';
+  // Spelling: progress per format (spell ids); the mistakes format leaves out words without a valid mistake.
+  const spell = dir === 'spell', spellMode = s.spellMode;
+  const spellOthers = useMemo(() => (spell ? othersOf(words, L) : null), [spell, words, L.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spellErr = useMemo(() => (spell ? new Set(words.filter(w => canMisspell(w, L, spellOthers)).map(w => w.id)) : null), [spellOthers]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spellable = (w, fmt) => fmt === 'gaps' || spellErr.has(w.id);
   // Sets of the chosen word list: one set, the newest, the last four, or all (null).
   const activeSets = setIds(setSel, sets);
   const passFilter = w => {
     if (s.filter === 'n') return w.type === 'n';
     if (s.filter === 'v') return w.type === 'v';
     if (s.filter === 'other') return w.type !== 'n' && w.type !== 'v';
-    if (s.filter === 'weak') { const st = store.stats[w.id]; return !!(st && st.w > 0 && st.w >= st.c); }
+    if (s.filter === 'weak') { const st = store.stats[spell ? spellId(w, spellMode) : w.id]; return !!(st && st.w > 0 && st.w >= st.c); }
     return true;
   };
   const isArtWord = w => w.type === 'n' && L.quizArticles.includes(w.art);
-  const eligible = words.filter(w => w.on && (!activeSets || activeSets.includes(w.set)) && (dir !== 'art' || isArtWord(w)) && passFilter(w));
+  const eligible = words.filter(w => w.on && (!activeSets || activeSets.includes(w.set)) && (dir !== 'art' || isArtWord(w)) && (!spell || spellable(w, spellMode)) && passFilter(w));
   // Conjugation exercise: one question per verb and pronoun; verb group stored under "<course key>:conj".
   const conjAll = useMemo(() => conjFacts(L, verbs), [L, verbs]);
   const conjGroups = useMemo(() => [...new Set(verbs.map(v => v.set).filter(Boolean))], [verbs]);
@@ -328,6 +335,16 @@ export default function App() {
     if (dlgOrder) run(list.map(orderItem), s.retry, 'dialog', { course: L.key, ex: 'dialog', fmt: 'order' }, { weak: !!ids });
     else run(list.flatMap(d => d.gaps), false, 'dialog', { course: L.key, ex: 'dialog', fmt: dlgMode }, { weak: !!ids, dialogs: list });
   }
+  // Spelling: the given spell ids (missed or often confused ones; their format is in the id), or the chosen words.
+  // Questions are the words under their spell ids; the course's correct spellings are fixed for the round.
+  function startSpell(ids) {
+    const fmt = ids ? spellFmt(ids[0]) : spellMode;
+    let pool = ids ? words.filter(w => ids.includes(spellId(w, fmt)) && spellable(w, fmt)) : eligible.slice();
+    if (!pool.length) { toast('Няма думи за тези настройки'); return; }
+    shuffle(pool);
+    if (!ids && s.size !== 'all') pool = pool.slice(0, +s.size);
+    run(pool.map(w => ({ ...w, id: spellId(w, fmt) })), s.retry, 'spell', { course: L.key, ex: 'spell', fmt }, { weak: !!ids || s.filter === 'weak', others: spellOthers });
+  }
   // Maths: a given list of facts (e.g. the often-confused ones), or the chosen tables in the chosen order.
   function startMath(list) {
     const m = store.math;
@@ -415,9 +432,9 @@ export default function App() {
       {isMath && shown === 'result' && S && <Result S={S} item={f => `${factText(f)} = ${f.answer}`} news={S.news} onAwards={toAwards} onAgain={() => startMath()} onMissed={ids => startMath([...S.missed.values()].filter(f => ids.includes(f.id)))} onHome={() => { session.current = null; setView('home'); }} />}
       {!isMath && shown === 'home' && <Home L={L} dir={dir} store={store} update={update} sets={sets} words={words} eligibleCount={eligible.length} setSel={setSel}
         verbs={verbs} conjAll={conjAll} conjGroups={conjGroups} conjSel={conjSel} conjSets={conjSets} conjCount={conjEligible.length}
-        dialogs={dlgEligible} dlgAll={dialogs} hasPics={images.byWord.size > 0}
-        onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
-        onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : start(ids))} />}
+        dialogs={dlgEligible} dlgAll={dialogs} hasPics={images.byWord.size > 0} spellWords={spell ? words.filter(w => spellable(w, spellMode)) : []}
+        onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : spell ? startSpell() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
+        onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : spell ? startSpell(ids) : start(ids))} />}
       {!isMath && shown === 'conj' && verbs.length > 0 && <Conj verbs={verbs} abase={abase} say={say} hear={hear} ibase={ibase} picFor={picFor} onClose={() => { track.sessionEnd('done'); setView('home'); }} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'conj' && <ConjQuiz L={L} S={S} facts={conjAll} mode={conjMode} retry={s.retry} autoSpeak={s.autoSpeak} pics={s.pics}
         say={say} hear={hear} abase={abase} ibase={ibase} picFor={picFor} onSettle={settle} onNext={next} onQuit={quit} />}
@@ -427,11 +444,13 @@ export default function App() {
         say={say} hear={hear} abase={abase} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt === 'order' && <DialogOrder key={S.qid} S={S} retry={S.retry} hear={hear} abase={abase}
         picBase={dlgBase} picFor={dlgPicFor} onSettle={settle} onNext={next} onQuit={quit} />}
-      {!isMath && shown === 'quiz' && S && S.cur && S.kind !== 'conj' && S.kind !== 'dialog' && !S.rounds && <Quiz key={S.qid} L={L} dir={dir} S={S} settings={s} words={words} say={say} hear={hear} abase={abase} ibase={ibase}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'spell' && <SpellQuiz key={S.qid} L={L} S={S} say={say} hear={hear} abase={abase}
+        onSettle={settle} onNext={next} onQuit={quit} />}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind !== 'conj' && S.kind !== 'dialog' && S.kind !== 'spell' && !S.rounds && <Quiz key={S.qid} L={L} dir={dir} S={S} settings={s} words={words} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'result' && S && <Result S={S} item={S.kind === 'conj' ? conjText : S.kind === 'dialog' ? (S.info.fmt === 'order' ? dialogueText : gapText) : null} news={S.news} onAwards={toAwards}
-        onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'dialog' ? startDialog() : S.rounds ? startMatch() : start())}
-        onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'dialog' ? startDialog(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
+        onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'dialog' ? startDialog() : S.kind === 'spell' ? startSpell() : S.rounds ? startMatch() : start())}
+        onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'dialog' ? startDialog(ids) : S.kind === 'spell' ? startSpell(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
       {shown === 'words' && <Words L={L} store={store} sets={sets} words={words} say={hear} abase={abase} ibase={ibase} images={images} />}
       {shown === 'awards' && <Awards x={achX} D={{ stats: store.stats, ok: store.okTotal, c: A.c, now: new Date() }} A={A} onDetail={id => track.awardOpened(id, lang)}
         onSeen={ids => update(n => { const a = n.ach || NO_ACH; n.ach = { ...a, seen: [...new Set([...a.seen, ...ids])] }; })}

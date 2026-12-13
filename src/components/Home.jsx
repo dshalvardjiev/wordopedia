@@ -3,9 +3,10 @@ import { isLearned, isWeak } from '../lib/progress.js';
 import { PER_ROUND, ROUNDS } from '../lib/pairs.js';
 import { setIds, LAST_N } from '../lib/dictionary.js';
 import { dlgFormat, dlgFormats } from '../lib/dialogs.js';
+import { spellId } from '../lib/spell.js';
 
-export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjSets = null, conjCount = 0, dialogs = [], dlgAll = [], hasPics = false, onStart, onPractise }) {
-  const conj = dir === 'conj', match = dir === 'match', dlg = dir === 'dialog';
+export default function Home({ L, dir, store, update, sets, words, eligibleCount, setSel, verbs = [], conjAll = [], conjGroups = [], conjSel = 'all', conjSets = null, conjCount = 0, dialogs = [], dlgAll = [], hasPics = false, spellWords = [], onStart, onPractise }) {
+  const conj = dir === 'conj', match = dir === 'match', dlg = dir === 'dialog', sp = dir === 'spell';
   const s = store.settings;
   // Dialogues: filling in (Тест / Свободен отговор) counts gaps, ordering (Подреждане) whole dialogues.
   const dmode = dlgFormat(s.dlgMode, dlgAll), dOrder = dmode === 'order';
@@ -21,7 +22,9 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
   const current = setSel === 'all' || setSel === 'latest' || (setSel === 'last4' && sets.length > LAST_N) || sets.some(x => x.id === setSel) ? setSel : 'all';
   const inSets = ids => w => w.on && (!ids || ids.includes(w.set));
   const inSet = id => inSets(id ? [id] : null);
-  const scope = cq ? conjAll.filter(f => !conjSets || conjSets.includes(f.set)) : dlg ? gaps : words.filter(inSets(setIds(current, sets)));
+  // Spelling: progress of the chosen format (spell ids), over the words it can use.
+  const scope = cq ? conjAll.filter(f => !conjSets || conjSets.includes(f.set)) : dlg ? gaps
+    : sp ? spellWords.filter(inSets(setIds(current, sets))).map(w => ({ id: spellId(w, s.spellMode) })) : words.filter(inSets(setIds(current, sets)));
   const lastGroups = conjGroups.slice(-LAST_N);
   const learned = scope.filter(w => isLearned(store.stats[w.id])).length;
   const weak = scope.filter(w => isWeak(store.stats[w.id]));
@@ -40,6 +43,7 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
     ...(verbs.length ? [['conj', `${L.pronouns[0][1]}, ${L.pronouns[1][1]}…`, 'Спрежение на глаголи']] : []),
     ['match', <span key="m" className="matchicon" aria-hidden="true"><i /><b>⇄</b><i /></span>, 'Свързване на двойки', 'Свързване'],
     ...(dlgAll.length ? [['dialog', <span key="d" className="dlgicon" aria-hidden="true"><i /><i /></span>, 'Диалози', 'Диалози']] : []),
+    ['spell', <span key="s" className="sp-icon" aria-hidden="true">a<i />c</span>, 'Правопис'],
   ];
   // Matching: boards of 10 words; fewer boards when the list is short.
   const rounds = Math.max(1, Math.min(+(s.rounds || 1), Math.ceil(count / PER_ROUND)));
@@ -130,7 +134,13 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
         <p className="hint">{dlgHint}</p>
       </div>}
 
-      {!conj && !match && !dlg && <div className="section">
+      {sp && <div className="section">
+        <p className="label">Формат</p>
+        <Seg label="Формат" value={s.spellMode} onChange={v => set('spellMode', v)} options={[['gaps', 'Липсващи букви'], ['errors', 'Грешки']]} />
+        <p className="hint">{s.spellMode === 'errors' ? 'Грешните букви се посочват с докосване.' : 'Липсващите букви се избират отдолу.'}</p>
+      </div>}
+
+      {!conj && !match && !dlg && !sp && <div className="section">
         <p className="label">Формат</p>
         <Seg label="Формат" value={s.mode} onChange={v => set('mode', v)} options={[['test', 'Тест'], ['open', 'Свободен отговор']]} />
         <p className="hint">{modeHint}</p>
@@ -148,14 +158,14 @@ export default function Home({ L, dir, store, update, sets, words, eligibleCount
             <Seg label="Брой въпроси" value={s.size} onChange={v => set('size', v)} options={[['10', '10'], ['20', '20'], ['all', 'Всички']]} />
           </div>}
           <div className="toggles">
-            {L.articles.length > 0 && !cq && !match && !dlg && (
+            {L.articles.length > 0 && !cq && !match && !dlg && !sp && (
               <label className="tog"><span>Член задължителен при BG → {X}<br /><span className="small">„{L.exampleNoun}“, а не само „{L.exampleNoun.replace(/^\S+\s|^l'/, '')}“</span></span>
                 <input type="checkbox" checked={s.reqArt} onChange={e => set('reqArt', e.target.checked)} /></label>
             )}
             {!match && (!dlg || dOrder) && <label className="tog"><span>{cq ? 'Сгрешените форми се връщат в същия кръг' : dlg ? 'Сгрешените диалози се връщат в същия кръг' : 'Сгрешените думи се връщат в същия кръг'}</span><input type="checkbox" checked={s.retry} onChange={e => set('retry', e.target.checked)} /></label>}
             {dlg && !dOrder && <label className="tog"><span>Автоматично произнасяне на репликата след отговор</span><input type="checkbox" checked={s.dlgSpeak !== false} onChange={e => set('dlgSpeak', e.target.checked)} /></label>}
-            {!dlg && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
-            {hasPics && !dlg && <label className="tog"><span>{cq ? 'Картинки към глаголите' : 'Картинки към думите'}</span><input type="checkbox" checked={!!s.pics} onChange={e => set('pics', e.target.checked)} /></label>}
+            {!dlg && !sp && <label className="tog"><span>{cq ? `Автоматично произнасяне на формата след отговор` : `Автоматично произнасяне на думата на ${L.adj}и`}</span><input type="checkbox" checked={s.autoSpeak} onChange={e => set('autoSpeak', e.target.checked)} /></label>}
+            {hasPics && !dlg && !sp && <label className="tog"><span>{cq ? 'Картинки към глаголите' : 'Картинки към думите'}</span><input type="checkbox" checked={!!s.pics} onChange={e => set('pics', e.target.checked)} /></label>}
           </div>
         </div>
       </details>}
