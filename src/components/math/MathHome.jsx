@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { TESTS, TIMERS } from '../../lib/math.js';
 import { Icon, Seg } from '../ui.jsx';
 import { isLearned, isWeak } from '../../lib/progress.js';
+import { resetStats } from '../../lib/learner.js';
 
 export default function MathHome({ store, update, onStart, toast }) {
   const m = store.math, T = TESTS[m.test];
@@ -16,7 +17,9 @@ export default function MathHome({ store, update, onStart, toast }) {
   function reset() {
     if (!armed) { setArmed(true); t.current = setTimeout(() => setArmed(false), 3000); return; }
     clearTimeout(t.current); setArmed(false);
-    update(n => { n.stats = Object.fromEntries(Object.entries(n.stats).filter(([id]) => !id.startsWith('math:' + m.test + ':'))); });
+    // Dated, so that a saved copy of the profile (docs/profiles.md) does not bring the cleared answers back.
+    const at = new Date().toISOString();
+    update(n => { Object.assign(n, resetStats(n, 'math:' + m.test + ':', at)); });
     toast('Статистиката за таблицата е нулирана');
   }
 

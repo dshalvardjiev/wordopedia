@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMOJI, profileName, nameKey, learnerOf, cleanLearner, mergeLearner, summarize, sameLearner } from '../src/lib/learner.js';
+import { EMOJI, profileName, nameKey, learnerOf, cleanLearner, mergeLearner, summarize, sameLearner, resetStats } from '../src/lib/learner.js';
 import { onAnswer, onEvent, onRound, achContext } from '../src/lib/ach.js';
 
 const deepFreeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
 const ach = (over = {}) => ({ earned: {}, seen: [], c: {}, q: [], retro: null, ...over });
-const learner = (over = {}) => ({ lang: 'de', settings: { dir: 'x-bg' }, setByLang: {}, stats: {}, math: { test: 'mul' }, okTotal: 0, ach: ach(), ...over });
+const learner = (over = {}) => ({ lang: 'de', settings: { dir: 'x-bg' }, setByLang: {}, stats: {}, math: { test: 'mul' }, okTotal: 0, resets: {}, ach: ach(), ...over });
 const counters = (a, b) => mergeLearner(learner({ ach: ach({ c: a }) }), learner({ ach: ach({ c: b }) })).ach.c;
 
 test('stats: union of ids, c and w each the larger', () => {
@@ -113,7 +113,7 @@ test('schema check: a valid copy passes unchanged, missing fields are filled', (
   assert.deepEqual(r.data, a);
   const e = cleanLearner({});
   assert.deepEqual(e.problems, []);
-  assert.deepEqual(e.data, { lang: null, settings: {}, setByLang: {}, stats: {}, math: {}, okTotal: 0, ach: null });
+  assert.deepEqual(e.data, { lang: null, settings: {}, setByLang: {}, stats: {}, math: {}, okTotal: 0, resets: {}, ach: null });
 });
 
 test('schema check: wrong types and sizes are problems and are left out', () => {
@@ -164,7 +164,7 @@ test('every counter key ach.js writes passes the schema check', () => {
 test('learnerOf keeps the learner fields only, without settings.track and ach.q', () => {
   const store = { version: 2, ...learner({ settings: { dir: 'x-bg', track: false }, ach: ach({ q: ['x'], seen: ['x'] }) }), dicts: { de: {} }, langConf: {}, profile: { id: 'p' } };
   const l = learnerOf(store);
-  assert.deepEqual(Object.keys(l).sort(), ['ach', 'lang', 'math', 'okTotal', 'setByLang', 'settings', 'stats']);
+  assert.deepEqual(Object.keys(l).sort(), ['ach', 'lang', 'math', 'okTotal', 'resets', 'setByLang', 'settings', 'stats']);
   assert.deepEqual(l.settings, { dir: 'x-bg' });
   assert.ok(!('q' in l.ach));
   assert.deepEqual(l.ach.seen, ['x']);
@@ -196,4 +196,46 @@ test('profile names: trimmed, 1-24 characters, no control characters; uniqueness
   assert.equal(nameKey('САНИ'), nameKey('сани'));
   assert.equal(nameKey('Й'), nameKey('Й'));
   assert.ok(EMOJI.length >= 8 && EMOJI.every(e => typeof e === 'string' && e.length > 0));
+});
+
+test('resetStats removes the entries under a prefix and records a dated marker', () => {
+  const d = deepFreeze(learner({ stats: { 'math:mul:3x4': { c: 2, w: 0 }, 'math:mul:5x5': { c: 1, w: 1 }, 'de:1|der Hund': { c: 3, w: 0 } } }));
+  const r = resetStats(d, 'math:mul:', '2026-12-13T10:00:00.000Z');
+  assert.deepEqual(r.stats, { 'de:1|der Hund': { c: 3, w: 0 } });
+  assert.deepEqual(r.resets, { 'math:mul:': '2026-12-13T10:00:00.000Z' });
+});
+
+test('a stats reset survives merging: the later marker wins and only its side keeps entries under the prefix', () => {
+  const old = learner({ stats: { 'math:mul:3x4': { c: 5, w: 0 }, 'math:mul:2x2': { c: 2, w: 0 }, 'de:1|der Hund': { c: 1, w: 0 } } });
+  const fresh = learner({ ...resetStats(old, 'math:mul:', '2026-12-13T10:00:00.000Z'), okTotal: 0 });
+  fresh.stats = { ...fresh.stats, 'math:mul:2x2': { c: 1, w: 0 } }; // practised again after the reset
+  for (const m of [mergeLearner(fresh, old), mergeLearner(old, fresh)]) {
+    assert.deepEqual(m.stats, { 'de:1|der Hund': { c: 1, w: 0 }, 'math:mul:2x2': { c: 1, w: 0 } });
+    assert.deepEqual(m.resets, { 'math:mul:': '2026-12-13T10:00:00.000Z' });
+  }
+  // A later reset on the other side wins in turn; the same marker on both sides keeps both sides' entries.
+  const later = learner({ ...resetStats(fresh, 'math:mul:', '2026-12-14T10:00:00.000Z') });
+  assert.deepEqual(mergeLearner(fresh, later).stats, { 'de:1|der Hund': { c: 1, w: 0 } });
+  const twin = learner({ stats: { 'math:mul:9x9': { c: 2, w: 0 } }, resets: { 'math:mul:': '2026-12-13T10:00:00.000Z' } });
+  assert.deepEqual(mergeLearner(fresh, twin).stats['math:mul:9x9'], { c: 2, w: 0 });
+  assert.deepEqual(mergeLearner(fresh, twin).stats['math:mul:2x2'], { c: 1, w: 0 });
+  assert.ok(sameLearner(mergeLearner(fresh, fresh), fresh));
+});
+
+test('schema check: reset markers are prefixes with ISO dates', () => {
+  assert.deepEqual(cleanLearner({ resets: { 'math:mul:': '2026-12-13T10:00:00.000Z' } }).problems, []);
+  assert.ok(cleanLearner({ resets: { 'math:mul:': 'today' } }).problems.length > 0);
+  assert.deepEqual(cleanLearner({}).data.resets, {});
+});
+
+test('device-only: ach.retro and the current runs ach.c.run, ach.c.tnh are not saved and the device keeps its own', () => {
+  const dev = learner({ ach: ach({ retro: ['ok-1'], c: { run: 2, runB: 9, tnh: 0, tnhB: 4 } }) });
+  const l = learnerOf(dev);
+  assert.ok(!('retro' in l.ach));
+  assert.deepEqual(l.ach.c, { runB: 9, tnhB: 4 });
+  const server = learnerOf(learner({ ach: ach({ retro: ['x'], c: { run: 30, runB: 30, tnh: 12, tnhB: 12 } }) }));
+  const m = mergeLearner(dev, server);
+  assert.deepEqual(m.ach.retro, ['ok-1']);
+  assert.deepEqual(m.ach.c, { run: 2, runB: 30, tnh: 0, tnhB: 12 });
+  assert.equal(mergeLearner(learner({ ach: ach({ retro: null }) }), server).ach.retro, null);
 });

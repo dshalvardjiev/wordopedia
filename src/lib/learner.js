@@ -98,20 +98,29 @@ export function cleanLearner(x) {
       stats,
       math: flat(x.math, isMathValue, 'math', problems),
       okTotal,
+      resets: flat(x.resets, isIso, 'resets', problems),
       ach: cleanAch(x.ach, problems),
     },
     problems,
   };
 }
 
-// The part of the store that is saved to the server. settings.track (the parent's consent to usage statistics) and
-// ach.q (the next result screen's list on this device) stay on the device.
+// The part of the store that is saved to the server. Device-only, never saved: settings.track (the parent's consent to
+// usage statistics), ach.q (the next result screen's list), ach.retro (the Retro panel, until it is closed here) and
+// the current runs ach.c.run and ach.c.tnh (they drop to 0 on a mistake, which a merge by maximum would undo).
+const DEVICE_COUNTERS = ['run', 'tnh'];
 export function learnerOf(st) {
   const settings = { ...st.settings };
   delete settings.track;
   let ach = null;
-  if (st.ach) { ach = { ...st.ach }; delete ach.q; }
-  return { lang: st.lang ?? null, settings, setByLang: st.setByLang || {}, stats: st.stats || {}, math: st.math || {}, okTotal: st.okTotal || 0, ach };
+  if (st.ach) {
+    ach = { ...st.ach, c: { ...st.ach.c } };
+    delete ach.q;
+    delete ach.retro;
+    DEVICE_COUNTERS.forEach(k => delete ach.c[k]);
+  }
+  return { lang: st.lang ?? null, settings, setByLang: st.setByLang || {}, stats: st.stats || {}, math: st.math || {}, okTotal: st.okTotal || 0,
+    resets: st.resets || {}, ach };
 }
 
 // ----- merge -----
@@ -166,14 +175,20 @@ function mergeAch(a, b) {
 }
 
 // Two copies of one learner's data combined, nothing lost: progress and achievements the larger or both; choices
-// (language, settings, word lists, maths) from preferred, the other's where preferred has none. Reads only own keys and
-// never writes to its inputs.
+// (language, settings, word lists, maths) from preferred, the other's where preferred has none. A reset (resetStats)
+// wins over older progress: for each reset prefix the later marker is kept, and only the side carrying it keeps
+// entries under that prefix. Reads only own keys and never writes to its inputs.
 export function mergeLearner(pref, other) {
   if (!other) return mergeLearner(pref, {});
   if (!pref) return mergeLearner({}, other);
+  const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
+  const resets = {};
+  for (const k of union(ownKeys(pref.resets), ownKeys(other.resets))) resets[k] = later(own(pref.resets, k) || '', own(other.resets, k) || '');
+  const kept = (side, id) => Object.keys(resets).every(p => !id.startsWith(p) || own(side.resets, p) === resets[p]);
   const stats = {};
   for (const id of union(ownKeys(pref.stats), ownKeys(other.stats))) {
-    const a = Object.hasOwn(pref.stats || {}, id) ? pref.stats[id] : null, b = Object.hasOwn(other.stats || {}, id) ? other.stats[id] : null;
+    const a = kept(pref, id) ? own(pref.stats, id) : undefined, b = kept(other, id) ? own(other.stats, id) : undefined;
+    if (!a && !b) continue;
     stats[id] = { c: Math.max((a && a.c) || 0, (b && b.c) || 0), w: Math.max((a && a.w) || 0, (b && b.w) || 0) };
   }
   return {
@@ -183,6 +198,7 @@ export function mergeLearner(pref, other) {
     stats,
     math: over(pref.math, other.math),
     okTotal: Math.max(pref.okTotal || 0, other.okTotal || 0),
+    resets,
     ach: mergeAch(pref.ach, other.ach),
   };
 }
@@ -199,3 +215,11 @@ export function summarize(data) {
 // The same saved content (device-only fields and key order do not count).
 const canon = x => (Array.isArray(x) ? x.map(canon) : isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])])) : x);
 export const sameLearner = (a, b) => !!a && !!b && JSON.stringify(canon(learnerOf(a))) === JSON.stringify(canon(learnerOf(b)));
+
+// Clears the progress of every question whose id starts with prefix (e.g. 'math:mul:'), with a dated marker (at: ISO
+// date) so that merging with an older copy does not bring the entries back. Returns the new {stats, resets}.
+export function resetStats(data, prefix, at) {
+  const stats = {};
+  for (const id of ownKeys(data.stats)) if (!id.startsWith(prefix)) stats[id] = data.stats[id];
+  return { stats, resets: { ...over(data.resets), [prefix]: at } };
+}

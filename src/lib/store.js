@@ -59,6 +59,7 @@ export function loadStore() {
     dictBase: s.dictBase || null,      // dictionary folder override (no UI; used for testing); null = default
     math: l.math,                      // maths settings: test, tables, order, size, timer
     okTotal: l.okTotal,                // correct answers ever (no mistake, no hint): confetti every 10
+    resets: l.resets,                  // stats id prefix -> ISO date of its last reset (learner.js resetStats)
     syncAt: s.syncAt || {},            // course key -> time of the last automatic word update
     verbs: s.verbs || {},              // course key -> {csv, updatedAt}: downloaded verbs.csv
     images: s.images || {},            // language code -> {json, updatedAt}: downloaded images.json
@@ -83,6 +84,7 @@ export function normLearner(x) {
     stats: data.stats,
     math: { ...DEFAULT_MATH, ...data.math },
     okTotal: data.okTotal,
+    resets: data.resets,
     ach: a && { earned: a.earned, seen: a.seen, c: a.c, q: a.q || [], retro: a.retro },
   };
 }

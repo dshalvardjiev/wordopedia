@@ -215,9 +215,10 @@ export default function App() {
   // store (okTotal, achC) are reset. merge: combined with this device's data, whose choices (language, settings, word
   // lists, maths) win; join (the first profile chosen on this device): the same, but the server's choices win while the
   // device has no language; replace (another profile): the server's data alone. Choices never change during a round.
-  // profileOf: the store's profile after this.
-  function applyLearner(data, mode, profileOf) {
+  // Device-only fields (learnerOf) always stay this device's own. profileOf: the store's profile after this.
+  function applyLearner(serverData, mode, profileOf) {
     const roundOn = !!(session.current && !session.current.finishedAt);
+    const data = serverData && learnerOf(serverData);
     const next = s => {
       // okTotal and the counters live in refs, which can be one answer ahead of the store.
       const local = { ...s, okTotal: Math.max(s.okTotal, okTotal.current), ach: s.ach && { ...s.ach, c: achC.current } };
@@ -225,7 +226,6 @@ export default function App() {
       if (mode === 'replace') {
         m = normLearner(data || {});
         m.settings = { ...m.settings, track: s.settings.track };
-        if (m.ach) m.ach.q = [];
       } else m = normLearner(mode === 'join' && !s.lang ? mergeLearner(data, local) : mergeLearner(local, data));
       return roundOn ? { ...m, lang: s.lang, settings: s.settings, setByLang: s.setByLang, math: s.math } : m;
     };
@@ -265,7 +265,7 @@ export default function App() {
   const saver = saverRef.current;
   // Learner data changed (an answer, a setting, data from the server): saved a few seconds after the last change, at
   // once after a load. Content downloads leave these fields alone, so they never cause a save.
-  const mine = [store.lang, store.settings, store.setByLang, store.stats, store.math, store.okTotal, store.ach, store.profile && store.profile.id];
+  const mine = [store.lang, store.settings, store.setByLang, store.stats, store.math, store.okTotal, store.resets, store.ach, store.profile && store.profile.id];
   const minePrev = useRef(mine);
   useEffect(() => {
     const same = minePrev.current.every((v, i) => v === mine[i]);

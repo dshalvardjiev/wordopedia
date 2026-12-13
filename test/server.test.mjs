@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { openDb, createHandler } from '../profiles/server.mjs';
-import { EMOJI } from '../src/lib/learner.js';
+import { EMOJI, mergeLearner, resetStats } from '../src/lib/learner.js';
 
 let clock = new Date('2026-12-10T10:00:00Z');
 async function serve(origin = '') {
@@ -207,4 +207,25 @@ test('API responses are not cached; CORS only with ORIGIN set', async () => {
     assert.equal(g.headers.get('access-control-allow-origin'), 'https://dshalvardjiev.github.io');
     assert.equal(g.headers.get('cache-control'), 'no-store');
   } finally { await c.close(); }
+});
+
+test('a stats reset and a closed Retro panel stay cleared after saving and merging', async () => {
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const d1 = data({ stats: { 'math:mul:3x4': { c: 3, w: 0 }, 'de:1|der Hund': { c: 2, w: 0 } }, okTotal: 5,
+      ach: { earned: { 'ok-1': '2026-12-01T10:00:00.000Z' }, seen: [], c: {}, retro: ['ok-1'] } });
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 0, data: d1 })).status, 200);
+    const d2 = { ...d1, ...resetStats(d1, 'math:mul:', '2026-12-13T10:00:00.000Z'), ach: { ...d1.ach, retro: null } };
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 1, data: d2 })).status, 200);
+    const { json: g } = await s.call('GET', `/profiles/${p.id}`);
+    assert.deepEqual(Object.keys(g.data.stats), ['de:1|der Hund']);
+    assert.ok(!g.data.ach.retro);
+    const back = mergeLearner(d2, g.data);
+    assert.deepEqual(Object.keys(back.stats), ['de:1|der Hund']);
+    assert.equal(back.ach.retro, null);
+    // A device that missed the reset does not bring the entries back.
+    const stale = mergeLearner(d1, g.data);
+    assert.ok(!('math:mul:3x4' in stale.stats));
+  } finally { await s.close(); }
 });
