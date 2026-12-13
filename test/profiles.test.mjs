@@ -191,3 +191,16 @@ test('saver: settle waits for the request in flight, then saves what is left', a
   assert.equal(await saver.settle(), true);
   assert.equal(f.calls.length, 2);
 });
+
+test('saver: after a 400 it reports the stop, so switching away may proceed; reset() tries again', async () => {
+  const f = fakeFetch(() => json(400, { error: 'x' }), () => json(200, { rev: 1 }));
+  const { saver, errors, applied } = setup(f);
+  assert.equal(await saver.settle(), false);
+  assert.equal(errors[0].kind, 'fatal');
+  assert.equal(saver.stopped(), true);
+  saver.reset();
+  assert.equal(saver.stopped(), false);
+  assert.equal(await saver.flush(), true);
+  assert.equal(applied.length, 1);
+  assert.equal(f.calls.length, 2);
+});

@@ -61,7 +61,8 @@ export async function saveLearner(base, snap, fetchFn = browserFetch, { keepaliv
 //   when nothing needs saving; current(): the store's profile id (a response for another profile is dropped);
 //   apply(result, snap): the app records the result; onError(error | null): null after a successful save.
 // changed(): save after `delay` ms without further changes. flush({keepalive}): save now. settle(): wait for the request
-// in flight, then save what is left; true when everything is saved. After a 400 or 413 the saver stops until reset().
+// in flight, then save what is left; true when everything is saved. After a 400 or 413 the saver stops (stopped() is
+// true) until reset().
 export function createSaver({ save, snapshot, current, apply, onError, delay = 3000, retry = 30000 }) {
   let timer = 0, flight = null, again = false, stopped = false;
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(() => { timer = 0; run(); }, ms); }
@@ -96,6 +97,7 @@ export function createSaver({ save, snapshot, current, apply, onError, delay = 3
       return run();
     },
     cancel() { clearTimeout(timer); timer = 0; again = false; },
+    stopped: () => stopped,
     reset() { stopped = false; },
   };
 }

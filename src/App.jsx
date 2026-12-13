@@ -306,14 +306,15 @@ export default function App() {
     window.addEventListener('pagehide', onHide);
     return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide); clearTimeout(syncT.current); };
   }, [profBase]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A profile from the picker. The first one on this device receives the device's progress; another one replaces it,
-  // after the current profile's data is saved (refused while that save fails).
+  // A profile from the picker; choosing one, the current one included, lets a saver stopped by a refused save try again.
+  // The first one on this device receives the device's progress; another one replaces it, after the current profile's
+  // data is saved (refused while that save fails for want of a connection; allowed when the server refused the data).
   async function chooseProfile(p) {
     const st = storeRef.current, first = !st.profile;
-    if (!first && st.profile.id === p.id) { setPicking(false); return; }
+    if (!first && st.profile.id === p.id) { setPicking(false); saver.reset(); saver.flush(); return; }
     if (!first) {
       saver.cancel();
-      if (!(await saver.settle())) { toast(OFFLINE); return; }
+      if (!(await saver.settle()) && !saver.stopped()) { toast(OFFLINE); return; }
     }
     let r;
     try { r = await loadProfile(profRef.current, p.id); } catch (e) { toast(OFFLINE); return; }
