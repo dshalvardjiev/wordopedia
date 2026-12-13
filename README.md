@@ -51,6 +51,14 @@ Each instance installs as a separate app with its own progress.
   put in order by dragging the handle (or with the arrow keys), then checked; the translation shows once they are in
   order. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3 or all per round.
   Every line can be heard.
+- **Spelling** (Правопис), every vocabulary course, two formats; the Bulgarian meaning is the prompt. **Липсващи
+  букви**: the word (with its article) has empty boxes, filled by tapping letter tiles that include look-alike wrong
+  letters (ä/a, é/è, b/d…); a box can be tapped to fill it first. **Грешки**: the word is shown with 1 or 2 typical
+  mistakes (a missing umlaut or accent, ß/ss, ie/ei, a doubled letter, d/t at the end, a German noun in lower case;
+  English: a doubled letter or two letters swapped) and the number of mistakes; the wrong letters are tapped, then the
+  correct spelling is shown. The word is spoken when it is complete. A wrong tile or a tap on a correct letter makes the
+  word a mistake; spelling progress is kept apart from the translation progress. A mistake is never another correct
+  word of the course; the few words without such a mistake (ja, zoo) are left out of **Грешки**.
 - **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
   exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional

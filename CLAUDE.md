@@ -30,6 +30,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   answer checking; line order helpers); pure, also used by `check-content.mjs`.
   Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
   `pairs.js`: matching exercise (boards of 10 without clashing words, article step per language, points); pure.
+  `spell.js`: spelling exercise (`spellId`; gaps and look-alike tiles, tile taps, misspellings from the tables in
+  `langs.js` `spell`, checked against the course's correct spellings `othersOf`); pure, seeded, tested in `test/`.
   `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 98, deferred ones listed in a comment;
   visibility, progress, counters `onAnswer`/`onEvent`/`onRound`, `grants`, `retro`); pure, runs in Node.
 - `src/components/`: `Home`, `Quiz`, `Result`, `Words` (vocabulary), `Conj` (conjugation table), `ConjQuiz`
@@ -39,6 +41,7 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `ui` (flags, icons, segmented control), `math/`, `Pic` (a word's picture),
   `DialogQuiz` (dialogues, formats test/open: gaps; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`;
   CSS `dl-*`), `DialogOrder` (dialogues, format order: lines dragged into order; keyed by question; CSS `do-*`),
+  `SpellQuiz` (spelling, formats gaps/errors; keyed by question, its question computed once from the seed; CSS `sp-*`),
   `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
   `Awards` (the Награди tab: summary, categories, detail sheet, Retro panel; `NewAwards` for the result screen).
 - `scripts/make_audio.py`: used by the recordings workflow; runs locally with piper-tts and ffmpeg.
@@ -93,6 +96,11 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   (`setIds()` in dictionary.js); verb groups also take `last4` (last four groups of verbs.csv).
 - Conjugation progress id = `<courseKey>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`); sessions carry `kind`
   (`words` | `conj`). The verb group is `setByLang['<courseKey>:conj']`; the format is `settings.conjMode`.
+- Spelling progress id = `<courseKey>:spell:<fmt>:<setId>|<article word>` (`spellId`), `fmt` `gaps` | `errors`, so
+  spelling never changes translation progress; kind `spell`, exercise `spell`, format `settings.spellMode`. A question
+  is seeded by (spell id, `S.startedAt`, `S.qid`) and computed once; the course's correct spellings are fixed per round
+  (`S.others`). A misspelling must never be a correct spelling of the course; a word without one is left out of the
+  errors pool. Never speak the misspelt text. Spelling adds no achievement counter keys.
 - Learners must not be able to add or change words, answers or verbs in the app (owner's decision).
 - Usage events: the lists of event kinds, exercises, formats, results, statuses, sections and award kinds must match
   between `App.jsx` / `track.js` / `MatchQuiz` and `toRow` in `worker/src/index.js` (the Worker drops events it does not
@@ -118,6 +126,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
 - Simulate phone keyboards with CDP `Input.imeSetComposition` + `Input.insertText`, not `keyboard.type`.
 - Playwright `text=` selectors match substrings; prefer class or `aria-label` selectors.
 - Unused code: `npx -y knip@5`.
+- `test/spell.test.mjs` runs the spelling generation over every word of every dictionary with several seeds: a change
+  to the tables in `langs.js` or to a word list can make a word lose its mistakes (allowed) but never break a rule.
 - Transcribing handwritten lists: check line by line, flag notebook mistakes instead of copying them
   (e.g. "der Ente" was stored as die Ente), and have a second pass compare the CSV with the photos.
 
