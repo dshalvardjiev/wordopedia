@@ -206,6 +206,9 @@ and `math`.
 - `name` is the installed app's name.
 - An instance with a single course opens it directly, without the course picker; its menu only offers
   **Обновяване на думите**.
+- `"profiles": "<API base URL>"` (optional) switches on profiles: a "who is practising" picker, the learner's progress
+  saved to a profiles server and loaded on every device, and a weekly scoreboard in the **Награди** tab. Without it
+  the app keeps everything on the device, as before. See Profiles below.
 
 To add an instance, add its file and push to `main`: the deploy publishes …/wordopedia/&lt;id&gt;/ within a few minutes.
 Changing the course list of an existing instance needs no release: the app downloads its instance file with the
@@ -219,12 +222,21 @@ which exercises are finished or dropped. Parents can switch it off in the course
 `"tracking": {"enabled": false}` in `languages.json` stops it everywhere. Reports: `npm run dashboard` (a local page;
 needs a read-only Cloudflare token), with an overview per course and a replay of each session per device. Details: [docs/tracking.md](docs/tracking.md).
 
+## Profiles
+An instance whose file names a profiles server (`"profiles": "/wordopedia/api/"`) asks once per device who is
+practising (a name and a picture, no PIN). Progress, achievements and choices are then saved to the server a few
+seconds after each change and merged back when the app opens, so a new browser or a home-screen icon starts where the
+learner left off; two copies of one profile combine without lowering its progress. The **Награди** tab ranks all
+profiles by correct answers this week. The server is `profiles/server.mjs` (Node 22.5+, `node:sqlite`, no
+dependencies; no authentication, so for a home network). Details, API and how to run it: [docs/profiles.md](docs/profiles.md).
+
 ## Development
 ```
 npm install
 npm run dev                       # local server, "production" instance
 VITE_INSTANCE=lora npm run dev    # another instance
 npm run check                     # validate languages, instances, word lists, verb tables and pictures
+npm test                          # unit tests (learner data merge, profiles server, saver)
 npm run build                     # one instance in dist/ (VITE_INSTANCE, default production)
 npm run build:all                 # start page + every instance except staging in dist/
 python scripts/make_audio.py dictionary voice   # record missing words locally (needs piper-tts and ffmpeg)
