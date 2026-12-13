@@ -27,7 +27,7 @@ async function serve(origin = '') {
     req.on('error', reject);
     (async () => { for (const c of chunks) { if (!req.write(c)) await new Promise(r => req.once('drain', r)); } req.end(); })().catch(() => {});
   });
-  return { call, chunked, close: () => new Promise(r => server.close(r)) };
+  return { base, call, chunked, close: () => new Promise(r => server.close(r)) };
 }
 const data = (over = {}) => ({ lang: 'de', settings: { dir: 'x-bg' }, setByLang: {}, stats: {}, math: {}, okTotal: 0,
   ach: { earned: {}, seen: [], c: {}, retro: null }, ...over });
@@ -227,5 +227,38 @@ test('a stats reset and a closed Retro panel stay cleared after saving and mergi
     // A device that missed the reset does not bring the entries back.
     const stale = mergeLearner(d1, g.data);
     assert.ok(!('math:mul:3x4' in stale.stats));
+  } finally { await s.close(); }
+});
+
+test('a save whose merged copy would exceed the stored-size cap is 413 and leaves the stored copy unchanged', async () => {
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const half = tag => data({ stats: Object.fromEntries(Array.from({ length: 16000 }, (_, i) => [`de:2026-12|${tag} ${i}`, { c: 1, w: 0 }])) });
+    const a = half('first'), b = half('second');
+    assert.ok(JSON.stringify(a).length < 1024 * 1024 && JSON.stringify(b).length < 1024 * 1024);
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 0, data: a })).status, 200);
+    const r = await s.call('PUT', `/profiles/${p.id}`, { rev: 1, data: b });
+    assert.equal(r.status, 413);
+    const { json: g } = await s.call('GET', `/profiles/${p.id}`);
+    assert.equal(g.rev, 1);
+    assert.equal(Object.keys(g.data.stats).length, 16000);
+    assert.ok(Object.keys(g.data.stats).every(k => k.includes('first')));
+  } finally { await s.close(); }
+});
+
+test('POST and PUT refuse bodies that are not application/json with 415', async () => {
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const raw = async (method, path, type) => {
+      const r = await fetch(s.base + path, { method, headers: type ? { 'Content-Type': type } : {}, body: JSON.stringify(method === 'POST' ? { name: 'Боби', emoji: EMOJI[0] } : { rev: 0, data: data() }) });
+      return r.status;
+    };
+    assert.equal(await raw('POST', '/profiles', 'text/plain'), 415);
+    assert.equal(await raw('POST', '/profiles', 'application/x-www-form-urlencoded'), 415);
+    assert.equal(await raw('PUT', `/profiles/${p.id}`, 'text/plain;charset=UTF-8'), 415);
+    assert.equal(await raw('POST', '/profiles', 'application/json; charset=utf-8'), 201);
+    assert.equal((await s.call('GET', '/profiles')).json.length, 2);
   } finally { await s.close(); }
 });

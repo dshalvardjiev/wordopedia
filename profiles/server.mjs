@@ -8,6 +8,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { EMOJI, profileName, nameKey, cleanLearner, learnerOf, mergeLearner, summarize } from '../src/lib/learner.js';
 
 const BODY_MAX = 1024 * 1024;
+// A stored copy is merged with every save, so it can outgrow what one request may carry; capped below BODY_MAX so a
+// device can always send the whole copy back.
+const STORED_MAX = 900 * 1024;
 const ID_RE = /^[A-Za-z0-9_-]{12}$/;
 
 // One row per profile. week_start: Monday (server time) of the week week_base belongs to; week_base: okTotal at the
@@ -41,8 +44,11 @@ class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
+// The request body as JSON. Only application/json: a cross-site form or text/plain request (no preflight) is refused.
 function readJson(req) {
   return new Promise((resolve, reject) => {
+    const type = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (type !== 'application/json') { reject(new HttpError(415, 'Content-Type must be application/json')); return; }
     if (+req.headers['content-length'] > BODY_MAX) { reject(new HttpError(413, 'body over 1 MB')); return; }
     const chunks = [];
     let size = 0, over = false;
@@ -113,6 +119,8 @@ export function createHandler({ db, now = () => new Date(), origin = '' }) {
     if (body.rev !== row.rev) return [409, { rev: row.rev, data: row.data ? JSON.parse(row.data) : null }];
     const before = row.data ? JSON.parse(row.data) : null;
     const stored = learnerOf(before ? mergeLearner(data, before) : data);
+    const json = JSON.stringify(stored);
+    if (Buffer.byteLength(json) > STORED_MAX) throw new HttpError(413, 'stored copy over 900 KB');
     const sum = summarize(stored), week = monday(now());
     let weekStart = row.week_start, weekBase = row.week_base;
     if (!before) { weekStart = week; weekBase = sum.okTotal; }
@@ -120,7 +128,7 @@ export function createHandler({ db, now = () => new Date(), origin = '' }) {
       if (weekStart !== week) { weekStart = week; weekBase = before.okTotal; }
       if (body.merge) weekBase += sum.okTotal - before.okTotal;
     }
-    q.save.run(JSON.stringify(stored), sum.learned, sum.okTotal, sum.achievements, weekStart, weekBase, row.id, row.rev);
+    q.save.run(json, sum.learned, sum.okTotal, sum.achievements, weekStart, weekBase, row.id, row.rev);
     return [200, { rev: row.rev + 1 }];
   }
 
@@ -160,7 +168,7 @@ export function createHandler({ db, now = () => new Date(), origin = '' }) {
   return (req, res) => {
     route(req, res).catch(e => {
       if (!(e instanceof HttpError)) { console.error(e); e = new HttpError(500, 'server error'); }
-      if (e.status === 413) { res.setHeader('Connection', 'close'); req.resume(); }
+      if (e.status === 413 || e.status === 415) { res.setHeader('Connection', 'close'); req.resume(); }
       send(res, e.status, { error: e.message });
     });
   };

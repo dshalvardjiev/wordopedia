@@ -239,3 +239,9 @@ test('device-only: ach.retro and the current runs ach.c.run, ach.c.tnh are not s
   assert.deepEqual(m.ach.c, { run: 2, runB: 30, tnh: 0, tnhB: 12 });
   assert.equal(mergeLearner(learner({ ach: ach({ retro: null }) }), server).ach.retro, null);
 });
+
+test('profile names: zero-width and direction characters are refused', () => {
+  assert.equal(profileName('Сани\u200B'), null);
+  assert.equal(profileName('\u202EСани'), null);
+  assert.equal(profileName('Са\u200Dни'), null);
+});

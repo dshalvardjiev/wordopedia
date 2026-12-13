@@ -6,12 +6,13 @@ import { isLearned } from './progress.js';
 export const EMOJI = ['🦊', '🐼', '🐯', '🐸', '🐙', '🦄', '🐝', '🐢', '🦉', '🐬', '🐨', '🦁', '🐧', '🐞', '🌻', '🚀'];
 const NAME_MAX = 24;
 
-// A profile name, trimmed, or null when it is empty, longer than 24 characters or contains control characters.
+// A profile name, trimmed, or null when it is empty, longer than 24 characters or contains control or format characters
+// (zero-width and direction marks would let two names look the same).
 export function profileName(raw) {
   if (typeof raw !== 'string') return null;
   const name = raw.normalize('NFC').trim();
   const n = [...name].length;
-  return n >= 1 && n <= NAME_MAX && !/\p{Cc}/u.test(name) ? name : null;
+  return n >= 1 && n <= NAME_MAX && !/[\p{Cc}\p{Cf}]/u.test(name) ? name : null;
 }
 // Two names that differ only in case or Unicode form are the same name.
 export const nameKey = name => name.normalize('NFC').toLocaleLowerCase('bg');
