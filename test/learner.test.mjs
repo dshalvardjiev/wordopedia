@@ -1,0 +1,199 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EMOJI, profileName, nameKey, learnerOf, cleanLearner, mergeLearner, summarize, sameLearner } from '../src/lib/learner.js';
+import { onAnswer, onEvent, onRound, achContext } from '../src/lib/ach.js';
+
+const deepFreeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
+const ach = (over = {}) => ({ earned: {}, seen: [], c: {}, q: [], retro: null, ...over });
+const learner = (over = {}) => ({ lang: 'de', settings: { dir: 'x-bg' }, setByLang: {}, stats: {}, math: { test: 'mul' }, okTotal: 0, ach: ach(), ...over });
+const counters = (a, b) => mergeLearner(learner({ ach: ach({ c: a }) }), learner({ ach: ach({ c: b }) })).ach.c;
+
+test('stats: union of ids, c and w each the larger', () => {
+  const m = mergeLearner(learner({ stats: { a: { c: 3, w: 0 }, b: { c: 1, w: 4 } } }), learner({ stats: { a: { c: 1, w: 2 }, c: { c: 2, w: 0 } } }));
+  assert.deepEqual(m.stats, { a: { c: 3, w: 2 }, b: { c: 1, w: 4 }, c: { c: 2, w: 0 } });
+});
+
+test('okTotal: the larger', () => {
+  assert.equal(mergeLearner(learner({ okTotal: 5 }), learner({ okTotal: 40 })).okTotal, 40);
+  assert.equal(mergeLearner(learner({ okTotal: 41 }), learner({ okTotal: 40 })).okTotal, 41);
+});
+
+test('ach: null on one side takes the other', () => {
+  const a = ach({ earned: { 'ok-10': '2026-12-01T10:00:00.000Z' } });
+  assert.deepEqual(mergeLearner(learner({ ach: null }), learner({ ach: a })).ach.earned, a.earned);
+  assert.deepEqual(mergeLearner(learner({ ach: a }), learner({ ach: null })).ach.earned, a.earned);
+  assert.equal(mergeLearner(learner({ ach: null }), learner({ ach: null })).ach, null);
+});
+
+test('ach: earned is a union with the earlier date, seen a union, retro the preferred side unless null, q kept', () => {
+  const m = mergeLearner(
+    learner({ ach: ach({ earned: { x: '2026-12-05T10:00:00.000Z', y: '2026-12-01T10:00:00.000Z' }, seen: ['x'], q: ['y'], retro: ['y'] }) }),
+    learner({ ach: ach({ earned: { x: '2026-12-02T10:00:00.000Z', z: '2026-12-03T10:00:00.000Z' }, seen: ['z', 'x'], retro: ['z'] }) }));
+  assert.deepEqual(m.ach.earned, { x: '2026-12-02T10:00:00.000Z', y: '2026-12-01T10:00:00.000Z', z: '2026-12-03T10:00:00.000Z' });
+  assert.deepEqual(m.ach.seen, ['x', 'z']);
+  assert.deepEqual(m.ach.retro, ['y']);
+  assert.deepEqual(m.ach.q, ['y']);
+  assert.deepEqual(mergeLearner(learner({ ach: ach({ retro: null }) }), learner({ ach: ach({ retro: ['z'] }) })).ach.retro, ['z']);
+});
+
+test('lang, settings, setByLang, math: the preferred side, the other where missing', () => {
+  const m = mergeLearner(
+    learner({ lang: null, settings: { dir: 'art' }, setByLang: { de: 'latest' }, math: { test: 'mul', size: '10' } }),
+    learner({ lang: 'fr', settings: { dir: 'x-bg', mode: 'open' }, setByLang: { de: 'all', fr: 'last4' }, math: { size: '20', timer: '5' } }));
+  assert.equal(m.lang, 'fr');
+  assert.deepEqual(m.settings, { dir: 'art', mode: 'open' });
+  assert.deepEqual(m.setByLang, { de: 'latest', fr: 'last4' });
+  assert.deepEqual(m.math, { test: 'mul', size: '10', timer: '5' });
+  assert.equal(mergeLearner(learner({ lang: 'de' }), learner({ lang: 'fr' })).lang, 'de');
+});
+
+test('ach.c day group (d, st): the side with the later day as a unit, same day the longer streak', () => {
+  assert.deepEqual(counters({ d: '2026-12-10', st: 5 }, { d: '2026-12-12', st: 1 }), { d: '2026-12-12', st: 1 });
+  assert.deepEqual(counters({ d: '2026-12-12', st: 1 }, { d: '2026-12-10', st: 5 }), { d: '2026-12-12', st: 1 });
+  assert.deepEqual(counters({ d: '2026-12-12', st: 2 }, { d: '2026-12-12', st: 4 }), { d: '2026-12-12', st: 4 });
+  assert.deepEqual(counters({}, { d: '2026-12-12', st: 4 }), { d: '2026-12-12', st: 4 });
+});
+
+test('ach.c week group (wk, wb): the later week as a unit, same week the bits combined', () => {
+  assert.deepEqual(counters({ wk: '2026-12-07', wb: 3 }, { wk: '2026-11-30', wb: 127 }), { wk: '2026-12-07', wb: 3 });
+  assert.deepEqual(counters({ wk: '2026-12-07', wb: 3 }, { wk: '2026-12-07', wb: 12 }), { wk: '2026-12-07', wb: 15 });
+});
+
+test('ach.c pfd and tl: the later day, combined on the same day', () => {
+  assert.deepEqual(counters({ pfd: { d: '2026-12-12', n: 1 } }, { pfd: { d: '2026-12-11', n: 3 } }), { pfd: { d: '2026-12-12', n: 1 } });
+  assert.deepEqual(counters({ pfd: { d: '2026-12-12', n: 1 } }, { pfd: { d: '2026-12-12', n: 2 } }), { pfd: { d: '2026-12-12', n: 2 } });
+  assert.deepEqual(counters({ tl: { d: '2026-12-11', l: ['de', 'fr'] } }, { tl: { d: '2026-12-12', l: ['en'] } }), { tl: { d: '2026-12-12', l: ['en'] } });
+  assert.deepEqual(counters({ tl: { d: '2026-12-12', l: ['de'] } }, { tl: { d: '2026-12-12', l: ['en', 'de'] } }), { tl: { d: '2026-12-12', l: ['de', 'en'] } });
+});
+
+test('ach.c totals and bests: the larger; lists and per-course lists: union', () => {
+  assert.deepEqual(counters({ runB: 7, dt: 3, ok0: 0, run: 2, listen: 4 }, { runB: 5, dt: 9, ok0: 12, table: 1 }),
+    { runB: 7, dt: 9, ok0: 12, run: 2, listen: 4, table: 1 });
+  assert.deepEqual(counters({ crs: ['de'], ex: { de: ['x-bg'] } }, { crs: ['math', 'de'], ex: { de: ['art', 'x-bg'], fr: ['match'] } }),
+    { crs: ['de', 'math'], ex: { de: ['x-bg', 'art'], fr: ['match'] } });
+});
+
+test('merge reads deep-frozen inputs without writing to them, and the result is a new object', () => {
+  const a = deepFreeze(learner({ stats: { a: { c: 1, w: 0 } }, okTotal: 3, ach: ach({ c: { d: '2026-12-12', st: 1, ex: { de: ['x-bg'] }, tl: { d: '2026-12-12', l: ['de'] } }, seen: ['x'] }) }));
+  const b = deepFreeze(learner({ stats: { a: { c: 0, w: 2 } }, okTotal: 1, ach: ach({ c: { d: '2026-12-12', st: 2, ex: { de: ['art'] }, tl: { d: '2026-12-12', l: ['fr'] } }, seen: ['y'] }) }));
+  const m = mergeLearner(a, b);
+  assert.deepEqual(m.stats.a, { c: 1, w: 2 });
+  assert.notEqual(m.stats, a.stats);
+  m.stats.b = { c: 1, w: 1 };
+  assert.equal(a.stats.b, undefined);
+});
+
+test('merging a copy with itself changes nothing', () => {
+  const a = learner({ stats: { a: { c: 2, w: 1 } }, okTotal: 9, ach: ach({ earned: { x: '2026-12-01T00:00:00.000Z' }, seen: ['x'], c: { pfd: { d: '2026-12-12', n: 2 }, wk: '2026-12-07', wb: 5, runB: 4 } }) });
+  assert.ok(sameLearner(mergeLearner(a, a), a));
+});
+
+test('__proto__, constructor and prototype keys are skipped and never reach Object.prototype', () => {
+  const evil = JSON.parse('{"lang":"de","settings":{"__proto__":{"polluted":1},"dir":"x-bg"},"setByLang":{"constructor":"x"},' +
+    '"stats":{"__proto__":{"c":1,"w":0},"prototype":{"c":1,"w":0},"ok":{"c":1,"w":0}},"math":{},"okTotal":1,' +
+    '"ach":{"earned":{"__proto__":"2026-12-01T00:00:00.000Z"},"seen":[],"c":{"__proto__":{"x":1},"ex":{"__proto__":["a"]}},"q":[],"retro":null}}');
+  const m = mergeLearner(learner(), evil);
+  assert.equal(({}).polluted, undefined);
+  assert.equal(Object.getPrototypeOf(m.settings), Object.prototype);
+  assert.deepEqual(Object.keys(m.stats), ['ok']);
+  assert.ok(!Object.hasOwn(m.setByLang, 'constructor'));
+  assert.ok(!Object.hasOwn(m.ach.earned, '__proto__'));
+  const { data } = cleanLearner(evil);
+  assert.deepEqual(Object.keys(data.stats), ['ok']);
+  assert.ok(!Object.hasOwn(data.settings, '__proto__'));
+  assert.equal(Object.getPrototypeOf(data.settings), Object.prototype);
+  assert.deepEqual(data.ach.c, { ex: {} });
+});
+
+test('schema check: a valid copy passes unchanged, missing fields are filled', () => {
+  const a = learner({ stats: { 'de:2026-11|der Hund': { c: 2, w: 1 } }, okTotal: 4,
+    ach: ach({ earned: { 'ok-10': '2026-12-01T10:00:00.000Z' }, seen: ['ok-10'], c: { d: '2026-12-12', st: 2, wk: '2026-12-07', wb: 3, pfd: { d: '2026-12-12', n: 1 }, tl: { d: '2026-12-12', l: ['de'] }, ex: { de: ['x-bg'] }, crs: ['de'], runB: 3 }, q: ['ok-10'], retro: ['ok-10'] }) });
+  const r = cleanLearner(a);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.data, a);
+  const e = cleanLearner({});
+  assert.deepEqual(e.problems, []);
+  assert.deepEqual(e.data, { lang: null, settings: {}, setByLang: {}, stats: {}, math: {}, okTotal: 0, ach: null });
+});
+
+test('schema check: wrong types and sizes are problems and are left out', () => {
+  const bad = [
+    [{ stats: { a: { c: -1, w: 0 } } }, d => assert.deepEqual(d.stats, {})],
+    [{ stats: { a: { c: 1.5, w: 0 } } }, d => assert.deepEqual(d.stats, {})],
+    [{ stats: { ['x'.repeat(201)]: { c: 1, w: 0 } } }, d => assert.deepEqual(d.stats, {})],
+    [{ okTotal: -3 }, d => assert.equal(d.okTotal, 0)],
+    [{ okTotal: '7' }, d => assert.equal(d.okTotal, 0)],
+    [{ lang: 7 }, d => assert.equal(d.lang, null)],
+    [{ settings: [] }, d => assert.deepEqual(d.settings, {})],
+    [{ settings: { dir: { x: 1 } } }, d => assert.deepEqual(d.settings, {})],
+    [{ ach: { earned: { x: 'yesterday' } } }, d => assert.deepEqual(d.ach.earned, {})],
+    [{ ach: { c: { nope: 1 } } }, d => assert.deepEqual(d.ach.c, {})],
+    [{ ach: { c: { runB: 'many' } } }, d => assert.deepEqual(d.ach.c, {})],
+    [{ ach: { c: { d: '12.12.2026' } } }, d => assert.deepEqual(d.ach.c, {})],
+    [{ ach: { c: { pfd: { d: '2026-12-12', n: -1 } } } }, d => assert.deepEqual(d.ach.c, {})],
+    [{ ach: { seen: 'x' } }, d => assert.deepEqual(d.ach.seen, [])],
+    [{ ach: 5 }, d => assert.equal(d.ach, null)],
+  ];
+  for (const [input, check] of bad) {
+    const r = cleanLearner(input);
+    assert.ok(r.problems.length > 0, JSON.stringify(input));
+    check(r.data);
+  }
+  assert.ok(cleanLearner(null).problems.length > 0);
+  assert.ok(cleanLearner([]).problems.length > 0);
+});
+
+test('every counter key ach.js writes passes the schema check', () => {
+  const x = achContext([{ key: 'de', kind: 'vocab', lang: 'de', arts: true, dialogs: 1, words: [{ id: 'de:1|der Hund', set: '1', de: 'Hund', art: 'der' }],
+    sets: [{ id: '1' }], verbs: [{ verb: 'sein', ids: ['de:conj:sein:ich'] }] }, { key: 'math', kind: 'math' }]);
+  const now = new Date(2026, 11, 12, 7, 0);
+  let c = {};
+  for (const a of [{ ex: 'art', art: 'der' }, { ex: 'x-bg' }, { ex: 'bg-x', lang: 'fr', word: 'été' }]) {
+    c = onAnswer(c, { clean: true, result: 'ok', kind: 'words', fmt: 'open', lang: 'de', fixed: true, now, ...a });
+  }
+  for (const k of ['listen', 'words', 'table']) c = onEvent(c, k, 'de');
+  const R = { kind: 'words', ex: 'x-bg', course: 'de', lang: 'de', weak: true, total: 20, answered: 20, firstOk: 20, done: true, perfect: true,
+    start: now, end: now, log: Array(20).fill(true), okWords: [], ids: [], tables: 0 };
+  c = onRound(c, R, x).c;
+  c = { ...c, ok0: 3 };
+  const r = cleanLearner({ ach: { c } });
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.data.ach.c, c);
+});
+
+test('learnerOf keeps the learner fields only, without settings.track and ach.q', () => {
+  const store = { version: 2, ...learner({ settings: { dir: 'x-bg', track: false }, ach: ach({ q: ['x'], seen: ['x'] }) }), dicts: { de: {} }, langConf: {}, profile: { id: 'p' } };
+  const l = learnerOf(store);
+  assert.deepEqual(Object.keys(l).sort(), ['ach', 'lang', 'math', 'okTotal', 'setByLang', 'settings', 'stats']);
+  assert.deepEqual(l.settings, { dir: 'x-bg' });
+  assert.ok(!('q' in l.ach));
+  assert.deepEqual(l.ach.seen, ['x']);
+  assert.equal(learnerOf({ ...learner(), ach: null }).ach, null);
+});
+
+test('summarize: learned questions, correct answers, achievements', () => {
+  const s = summarize(learner({ stats: { a: { c: 2, w: 1 }, b: { c: 1, w: 0 }, c: { c: 3, w: 3 }, d: { c: 5, w: 0 } }, okTotal: 30,
+    ach: ach({ earned: { x: '2026-12-01T00:00:00.000Z', y: '2026-12-02T00:00:00.000Z' } }) }));
+  assert.deepEqual(s, { learned: 2, okTotal: 30, achievements: 2 });
+  assert.deepEqual(summarize(learner({ ach: null })), { learned: 0, okTotal: 0, achievements: 0 });
+});
+
+test('sameLearner ignores key order and device-only fields', () => {
+  assert.ok(sameLearner({ ...learner(), settings: { a: 1, b: 2 } }, { ...learner(), settings: { b: 2, a: 1 } }));
+  assert.ok(sameLearner({ ...learner(), settings: { a: 1, track: false } }, { ...learner(), settings: { a: 1 } }));
+  assert.ok(!sameLearner(learner({ okTotal: 1 }), learner({ okTotal: 2 })));
+  assert.ok(!sameLearner(learner(), null));
+});
+
+test('profile names: trimmed, 1-24 characters, no control characters; uniqueness ignores case', () => {
+  assert.equal(profileName('  Сани '), 'Сани');
+  assert.equal(profileName(''), null);
+  assert.equal(profileName('   '), null);
+  assert.equal(profileName('А'.repeat(24)), 'А'.repeat(24));
+  assert.equal(profileName('А'.repeat(25)), null);
+  assert.equal(profileName('a\u0000b'), null);
+  assert.equal(profileName(7), null);
+  assert.equal(nameKey('САНИ'), nameKey('сани'));
+  assert.equal(nameKey('Й'), nameKey('Й'));
+  assert.ok(EMOJI.length >= 8 && EMOJI.every(e => typeof e === 'string' && e.length > 0));
+});
