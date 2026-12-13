@@ -12,7 +12,7 @@ for usage tracking and docs/profiles.md for profiles, saved progress and the sco
   environment deploys from the default branch. One Vite build per instance (`scripts/build-all.mjs`): start page `landing/` at the
   root, `<instance>/` folders from `main`, the `staging` instance from the `staging` branch into `staging/`.
   `.github/workflows/audio.yml` records missing words/verb forms with Piper TTS and commits them to the same branch.
-  `.github/workflows/check.yml` runs `npm run check` (content validation) and builds all instances for PRs.
+  `.github/workflows/check.yml` runs `npm run check` (content validation), and for PRs `npm test` and a build of all instances.
 - Commit directly to `main` (owner's instruction). Every merge or finished change also goes to `staging` right away
   (`git push origin HEAD:staging` when it fast-forwards; otherwise merge into `staging` and push), so it can be tried
   at …/wordopedia/staging/ (owner's instruction). Content in `dictionary/` is fetched at runtime from

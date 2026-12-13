@@ -237,7 +237,7 @@ npm install
 npm run dev                       # local server, "production" instance
 VITE_INSTANCE=lora npm run dev    # another instance
 npm run check                     # validate languages, instances, word lists, verb tables and pictures
-npm test                          # unit tests (learner data merge, profiles server, saver)
+npm test                          # unit tests (test/)
 npm run build                     # one instance in dist/ (VITE_INSTANCE, default production)
 npm run build:all                 # start page + every instance except staging in dist/
 python scripts/make_audio.py dictionary voice   # record missing words locally (needs piper-tts and ffmpeg)
