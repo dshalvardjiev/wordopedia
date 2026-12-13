@@ -28,17 +28,21 @@ else that gets smaller is device-only (above) or a choice that is replaced, not 
 
 Schema check (`cleanLearner`, used by the server on every save and by `normLearner` in `store.js` for local and
 downloaded data): `stats` ids are strings up to 200 characters with integer `c`/`w` >= 0; `okTotal` an integer >= 0;
-`settings`, `setByLang`, `math` flat objects of plain values; `resets` and `ach.earned` values ISO dates; `ach.c` only
-the counters listed in `COUNTERS` (learner.js), each of its type. Keys `__proto__`, `constructor` and `prototype` are
-dropped. A counter added to `ach.js` must be added to `COUNTERS`, or it is dropped on load and refused by the server
-(a test runs the `ach.js` counter functions against the list).
+`settings`, `setByLang`, `math` flat objects of plain values; `ach.earned` values ISO dates; `resets` keys only of the
+form `math:<test>:` (`/^math:[a-z0-9-]+:$/`), at most 32, values ISO dates kept in `toISOString` form (the server
+refuses other keys or more markers with 400; on the device `normLearner` drops entries of another form and, beyond 32,
+keeps the 32 latest); `ach.c` only the counters listed in `COUNTERS` (learner.js), each of its type. Keys `__proto__`,
+`constructor` and `prototype` are dropped. A counter added to `ach.js` must be added to `COUNTERS`, or it is dropped
+on load and refused by the server (a test runs the `ach.js` counter functions against the list).
 
 ## Merge (`mergeLearner(preferred, other)`)
-Two-way, never loses an answer that was counted; merging a copy with itself changes nothing.
+Two-way; no answer that was counted is lost, with one exception: a maths-table reset clears that table on every copy,
+including answers a copy gave before it saw the reset. Merging a copy with itself changes nothing.
 - `resets`: per prefix the later date. `stats`: union of ids; `c` and `w` each the larger; for each reset prefix only
   the side carrying the later marker keeps entries under it (same date on both sides: both keep theirs), so a reset is
   never undone by an older copy. Answers given under that prefix on a copy that had not yet seen the reset are dropped
-  too. `okTotal`: the larger (a reset does not lower it).
+  too. An entry is looked up only under its own `math:<test>:` prefix, so a merge takes time linear in the copy's
+  size. `okTotal`: the larger (a reset does not lower it).
 - `ach`: null on one side takes the other. `earned`: union, each with the earlier date. `seen`: union. `retro`, `q`:
   whichever side has them (only the device's own copy does).
 - `ach.c`: day group `d`/`st` from the side with the later day (same day: the longer streak); week group `wk`/`wb` from
@@ -52,8 +56,10 @@ of the two totals, not their sum.
 ## App
 - `applyLearner(data, mode)` in App.jsx is the only way server data enters the store; it also resets the refs seeded
   from the store (`okTotal`, `achC`). `merge` (app opens, comes back to the screen, a save answered 409): the device's
-  choices win. `join` (the first profile chosen on a device): the same, but the server's choices win while the device
-  has no language yet. `replace` (switching to another profile): the server's data alone; `ach.q` and `ach.retro`
+  choices win. `join` (the first profile chosen on a device, `joinLearner`): the same, but the server's choices win
+  while the device has no language yet, and the device's reset markers stay behind (its stats already reflect them;
+  they must not clear the profile's answers, which may be newer, e.g. after a 404 the device's data joins another
+  profile). `replace` (switching to another profile): the server's data alone; `ach.q` and `ach.retro`
   are cleared. Choices are never changed while a round runs. Device-only fields are removed from the server's copy
   (`learnerOf`) before it is merged.
 - The first profile chosen on a device receives the device's progress; its first save is flagged `merge`, so that
@@ -84,12 +90,15 @@ JSON; every response has `Cache-Control: no-store`; the app fetches with `cache:
   ignoring case and Unicode form: `name.normalize('NFC').toLocaleLowerCase('bg')`, a UNIQUE index). Names: 1–24
   characters after trimming, no control or format characters (zero-width and direction marks).
 - `GET /profiles/:id` -> `{id, name, emoji, rev, data}` (`data` null before the first save); 404 unknown.
-- `PUT /profiles/:id` `{rev, data, merge?}` -> 200 `{rev}` when `rev` is the current one; 409 `{rev, data}` (the current
-  copy) when not; 400 invalid; 404 unknown; 413 body over 1 MB, or the merged copy over 900 KB (the stored copy is
-  left as it was). The server merges the stored copy into `data` (`mergeLearner`, `data` preferred), so no client
-  lowers stored progress, stores it without device-only fields, and computes the summary itself (`summarize`:
-  questions learned, `okTotal`, achievements earned). The 900 KB cap keeps the stored copy small enough for a device to
-  send back within the 1 MB limit.
+- `PUT /profiles/:id` `{rev, data, merge?}` -> 200 `{rev}` when `rev` is the current one; 409 `{rev, data}` (the
+  current copy) when not; 400 invalid; 404 unknown; 413 body over 1 MB, or the merged copy over 900 KB (the stored
+  copy is left as it was). The server merges the stored copy into `data` (`mergeLearner`, `data` preferred), so no
+  client lowers stored progress except through a maths-table reset (it clears that table on every copy, including
+  answers a copy gave before it saw the reset), stores it without device-only fields, and computes the
+  summary itself (`summarize`: questions learned, `okTotal`, achievements earned). The 900 KB cap keeps the stored
+  copy small enough for a device to send back within the 1 MB limit. A reset marker dated after the server's clock is
+  stored with the server's time (so it cannot outrank a later reset; a device whose clock runs ahead can still save);
+  a save flagged `merge` (a device joining) brings no reset markers.
 - `POST` and `PUT` take only `Content-Type: application/json`, else 415 (no cross-site form or text/plain request).
 - `OPTIONS` -> 204; CORS headers only with `ORIGIN` set.
 

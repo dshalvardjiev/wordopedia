@@ -111,7 +111,9 @@ for usage tracking and docs/profiles.md for profiles, saved progress and the sco
   `ach.q`, `ach.retro`, `ach.c.run` and `ach.c.tnh` never leave the device (`learnerOf`). Learner data only grows: a
   new way to clear progress goes through `resetStats` (dated marker per stats id prefix) or is device-only, otherwise
   merging brings it back. `applyLearner` is the only way server data enters the store and resets the
-  `okTotal`/`achC` refs; merging is `mergeLearner` only (app and server), never lowers progress, and must stay pure
+  `okTotal`/`achC` refs; merging is `mergeLearner` only (app and server), never lowers progress except through a
+  maths-table reset (which clears that table on every copy, including answers a copy gave before it saw the reset;
+  markers only `math:<test>:`, at most 32, never carried in by a joining device), and must stay pure
   (StrictMode, deep-frozen test inputs). Saves are triggered by reference changes of the learner fields, so content
   downloads must keep those references. Switching profiles saves the current one first and never merges it into the
   next. Tracking never sends profile names or ids.

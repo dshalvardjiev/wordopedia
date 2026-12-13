@@ -214,8 +214,9 @@ export default function App() {
   // The only way learner data from the server enters the store, and the only place where the refs seeded from the
   // store (okTotal, achC) are reset. merge: combined with this device's data, whose choices (language, settings, word
   // lists, maths) win; join (the first profile chosen on this device): the same, but the server's choices win while the
-  // device has no language; replace (another profile): the server's data alone. Choices never change during a round.
-  // Device-only fields (learnerOf) always stay this device's own. profileOf: the store's profile after this.
+  // device has no language, and the device's reset markers stay behind (joinLearner); replace (another profile): the
+  // server's data alone. Choices never change during a round. Merge and join keep this device's device-only fields
+  // (learnerOf); replace keeps only settings.track. profileOf: the store's profile after this.
   function applyLearner(serverData, mode, profileOf) {
     const roundOn = !!(session.current && !session.current.finishedAt);
     const data = serverData && learnerOf(serverData);

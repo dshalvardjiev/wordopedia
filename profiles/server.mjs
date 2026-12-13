@@ -107,7 +107,9 @@ export function createHandler({ db, now = () => new Date(), origin = '' }) {
     return { id, name, emoji: body.emoji, rev: 0 };
   }
 
-  // A save. The stored copy is merged in, so no client can lower stored progress. The weekly figure: the first save
+  // A save. The stored copy is merged in, so no client can lower stored progress, except through a maths-table reset,
+  // which clears that table on every copy, including answers a copy gave before it saw the reset. Reset markers are
+  // bounded by the schema check and clamped to this clock below. The weekly figure: the first save
   // sets its base; the first save of a later week moves the base to the okTotal stored before it; a save flagged
   // merge (another device's earlier progress joining the profile) raises the base by its jump.
   function save(row, body) {

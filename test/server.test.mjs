@@ -93,7 +93,7 @@ test('GET and PUT: revisions, stale revision 409 with the current data', async (
   } finally { await s.close(); }
 });
 
-test('PUT merges with the stored copy: progress is never lowered, earned dates keep the earlier one', async () => {
+test('PUT merges with the stored copy: without a reset, progress is never lowered, earned dates keep the earlier one', async () => {
   const s = await serve();
   try {
     const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });

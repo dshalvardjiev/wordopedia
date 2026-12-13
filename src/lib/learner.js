@@ -196,10 +196,11 @@ function mergeAch(a, b) {
   return out;
 }
 
-// Two copies of one learner's data combined, nothing lost: progress and achievements the larger or both; choices
-// (language, settings, word lists, maths) from preferred, the other's where preferred has none. A reset (resetStats)
-// wins over older progress: for each reset prefix the later marker is kept, and only the side carrying it keeps
-// entries under that prefix. Reads only own keys and never writes to its inputs.
+// Two copies of one learner's data combined: progress and achievements the larger or both; choices (language,
+// settings, word lists, maths) from preferred, the other's where preferred has none. The one exception to "the larger":
+// a maths-table reset (resetStats) clears that table on every copy, including answers a copy gave before it saw the
+// reset; for each reset prefix the later marker is kept, and only the side carrying it keeps entries under that
+// prefix. Reads only own keys and never writes to its inputs.
 export function mergeLearner(pref, other) {
   if (!other) return mergeLearner(pref, {});
   if (!pref) return mergeLearner({}, other);
