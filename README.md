@@ -227,7 +227,7 @@ An instance whose file names a profiles server (`"profiles": "/wordopedia/api/"`
 practising (a name and a picture, no PIN). Progress, achievements and choices are then saved to the server a few
 seconds after each change and merged back when the app opens, so a new browser or a home-screen icon starts where the
 learner left off; two copies of one profile combine without lowering its progress. The **Награди** tab ranks all
-profiles by correct answers this week. The server is `profiles/server.mjs` (Node 22.5+, `node:sqlite`, no
+profiles by correct answers this week. The server is `profiles/server.mjs` (Node 22.13+, `node:sqlite`, no
 dependencies; no authentication, so for a home network). Details, API and how to run it: [docs/profiles.md](docs/profiles.md).
 
 ## Development

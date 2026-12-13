@@ -107,8 +107,10 @@ for usage tracking and docs/profiles.md for profiles, saved progress and the sco
   (`words` | `conj`). The verb group is `setByLang['<courseKey>:conj']`; the format is `settings.conjMode`.
 - Learners must not be able to add or change words, answers or verbs in the app (owner's decision).
 - Profiles (instance key `profiles`; docs/profiles.md): without the key the app makes no profiles request and shows no
-  picker. Learner data = `lang`, `settings`, `setByLang`, `stats`, `math`, `okTotal`, `ach`; `settings.track` and
-  `ach.q` never leave the device. `applyLearner` is the only way server data enters the store and resets the
+  picker. Learner data = `lang`, `settings`, `setByLang`, `stats`, `math`, `okTotal`, `resets`, `ach`; `settings.track`,
+  `ach.q`, `ach.retro`, `ach.c.run` and `ach.c.tnh` never leave the device (`learnerOf`). Learner data only grows: a
+  new way to clear progress goes through `resetStats` (dated marker per stats id prefix) or is device-only, otherwise
+  merging brings it back. `applyLearner` is the only way server data enters the store and resets the
   `okTotal`/`achC` refs; merging is `mergeLearner` only (app and server), never lowers progress, and must stay pure
   (StrictMode, deep-frozen test inputs). Saves are triggered by reference changes of the learner fields, so content
   downloads must keep those references. Switching profiles saves the current one first and never merges it into the
