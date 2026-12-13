@@ -94,7 +94,7 @@ export default function SpellQuiz({ L, S, say, hear, abase, onSettle, onNext, on
         {again && <span className="badge">повторение</span>}
         <div className="sp-bg">{w.bg[0]}</div>
         <div className="sub">{TYPE[w.type]}</div>
-        <div className={'sp-word' + (gapsFmt ? '' : ' sp-err')} lang={L.code}>
+        <div className="sp-word" lang={L.code}>
           <Art w={w} />
           {parts(text).map((p, n) => <span key={p.at}>{n > 0 && ' '}<span className="sp-part">{[...p.text].map((ch, j) => cell(p.at + j, ch))}</span></span>)}
         </div>

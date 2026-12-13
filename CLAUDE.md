@@ -4,13 +4,13 @@ Vocabulary and maths practice PWA for a Bulgarian-speaking learner (a child). Ow
 UI text is Bulgarian; code, comments, commits and docs are English. See README.md for content formats and docs/tracking.md for usage tracking.
 
 ## Stack and deployment
-- React 18 + Vite 5 + vite-plugin-pwa (`registerType: 'autoUpdate'`). No backend, no test suite in the repo.
+- React 18 + Vite 5 + vite-plugin-pwa (`registerType: 'autoUpdate'`). No backend. Tests: `npm test` (`node --test`, `test/`).
 - GitHub Pages via `.github/workflows/deploy.yml` on push to `main` (paths outside `dictionary/`, plus
   `dictionary/instances/`); a push to `staging` starts it on `main` through `staging.yml`, because the Pages
   environment deploys from the default branch. One Vite build per instance (`scripts/build-all.mjs`): start page `landing/` at the
   root, `<instance>/` folders from `main`, the `staging` instance from the `staging` branch into `staging/`.
   `.github/workflows/audio.yml` records missing words/verb forms with Piper TTS and commits them to the same branch.
-  `.github/workflows/check.yml` runs `npm run check` (content validation) and builds all instances for PRs.
+  `.github/workflows/check.yml` runs `npm run check` (content validation), and for PRs `npm test` and a build of all instances.
 - Commit directly to `main` (owner's instruction). Every merge or finished change also goes to `staging` right away
   (`git push origin HEAD:staging` when it fast-forwards; otherwise merge into `staging` and push), so it can be tried
   at …/wordopedia/staging/ (owner's instruction). Content in `dictionary/` is fetched at runtime from
