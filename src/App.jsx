@@ -4,7 +4,10 @@ import { parseDictionary, full, EMPTY, setIds, LAST_N } from './lib/dictionary.j
 import { LANGS } from './lib/langs.js';
 import { coursesFrom, courseL, instanceCourses } from './lib/courses.js';
 import { BUNDLED_INSTANCE, INSTANCE, ENV } from './lib/content.js';
-import { loadStore, saveStore, sortSets, DEFAULT_DICT_BASE } from './lib/store.js';
+import { loadStore, saveStore, sortSets, DEFAULT_DICT_BASE, normLearner } from './lib/store.js';
+import { learnerOf, mergeLearner, joinLearner, sameLearner } from './lib/learner.js';
+import { loadProfile, saveLearner, createSaver } from './lib/profiles.js';
+import ProfilePick, { Scoreboard, OFFLINE } from './components/Profiles.jsx';
 import { audioBase, speak as speakAudio, prefetchAll, resetPrepared } from './lib/audio.js';
 import { fetchLangConf, fetchInstance, fetchDictionary, fetchVerbs, fetchImages, fetchDialogs, fetchDialogueImages } from './lib/sync.js';
 import { imgBase, parseImages, prefetchImages } from './lib/images.js';
@@ -194,6 +197,140 @@ export default function App() {
   const trackAllowed = instTracking === true && !(trackConf && trackConf.enabled === false) && !!trackUrl;
   const trackOn = trackAllowed && s.track !== false;
   useEffect(() => { track.configure({ on: trackOn, url: trackUrl }); track.appOpened(lang); }, [trackOn, trackUrl, lang]);
+
+  // ----- profiles (docs/profiles.md) -----
+  // On when the instance file names a profiles server ("profiles": "<API base URL>"); a copy of the instance file
+  // downloaded before the key existed defers to the one built into the app (like "tracking").
+  const profBase = (store.instConf && 'profiles' in store.instConf ? store.instConf.profiles : BUNDLED_INSTANCE.profiles) || '';
+  const profRef = useRef(profBase);
+  profRef.current = profBase;
+  const serverCopy = useRef(null); // the learner data known to be on the server for store.profile; null = not known
+  const dirty = useRef(!!(store.profile && store.profile.unsaved)); // learner data not saved yet (store.profile.unsaved)
+  const gen = useRef(0);           // learner data changes, counted: a save clears dirty only if none came after it started
+  const saveNow = useRef(false);   // the next change (data loaded from the server) is saved at once, not after a pause
+  const offline = useRef(false);   // the "no connection" message was shown and nothing has been saved since
+  const syncT = useRef(0);
+  const [picking, setPicking] = useState(false);
+  // The only way learner data from the server enters the store, and the only place where the refs seeded from the
+  // store (okTotal, achC) are reset. merge: combined with this device's data, whose choices (language, settings, word
+  // lists, maths) win; join (the first profile chosen on this device): the same, but the server's choices win while the
+  // device has no language, and the device's reset markers stay behind (joinLearner); replace (another profile): the
+  // server's data alone. Choices never change during a round. Merge and join keep this device's device-only fields
+  // (learnerOf); replace keeps only settings.track. profileOf: the store's profile after this.
+  function applyLearner(serverData, mode, profileOf) {
+    const roundOn = !!(session.current && !session.current.finishedAt);
+    const data = serverData && learnerOf(serverData);
+    const next = s => {
+      // okTotal and the counters live in refs, which can be one answer ahead of the store.
+      const local = { ...s, okTotal: Math.max(s.okTotal, okTotal.current), ach: s.ach && { ...s.ach, c: achC.current } };
+      let m;
+      if (mode === 'replace') {
+        m = normLearner(data || {});
+        m.settings = { ...m.settings, track: s.settings.track };
+      } else m = normLearner(mode === 'join' ? joinLearner(local, data, !s.lang) : mergeLearner(local, data));
+      return roundOn ? { ...m, lang: s.lang, settings: s.settings, setByLang: s.setByLang, math: s.math } : m;
+    };
+    const m = next(storeRef.current);
+    okTotal.current = m.okTotal;
+    achC.current = (m.ach && m.ach.c) || {};
+    setStore(s => ({ ...s, ...next(s), profile: profileOf(s.profile) }));
+  }
+  function forgetProfile() { serverCopy.current = null; dirty.current = false; update(n => { n.profile = null; }); }
+  // A failed save or load: one message until something is saved again (the saver tries again by itself).
+  function saveError(e) {
+    if (!e) { offline.current = false; return; }
+    if (e.kind === 'gone') { forgetProfile(); return; }
+    if (e.kind === 'fatal') { toast('Данните не могат да бъдат запазени на сървъра.'); return; }
+    if (!offline.current) { offline.current = true; toast(OFFLINE); }
+  }
+  const saverRef = useRef(null);
+  if (!saverRef.current) {
+    saverRef.current = createSaver({
+      save: (snap, opts) => saveLearner(profRef.current, snap, undefined, opts),
+      snapshot: () => {
+        const st = storeRef.current, p = st.profile;
+        return p && dirty.current ? { profileId: p.id, rev: p.rev, data: learnerOf(st), merge: p.join, gen: gen.current } : null;
+      },
+      current: () => storeRef.current.profile && storeRef.current.profile.id,
+      apply: (r, snap) => {
+        serverCopy.current = r.merged || snap.data;
+        if (gen.current === snap.gen) dirty.current = false;
+        const unsaved = dirty.current;
+        const profileOf = p => (p && p.id === snap.profileId ? { ...p, rev: Math.max(p.rev, r.rev), join: p.join && !snap.merge, unsaved } : p);
+        if (r.merged) applyLearner(r.merged, 'merge', profileOf);
+        else update(n => { n.profile = profileOf(n.profile); });
+      },
+      onError: saveError,
+    });
+  }
+  const saver = saverRef.current;
+  // Learner data changed (an answer, a setting, data from the server): saved a few seconds after the last change, at
+  // once after a load. Content downloads leave these fields alone, so they never cause a save.
+  const mine = [store.lang, store.settings, store.setByLang, store.stats, store.math, store.okTotal, store.resets, store.ach, store.profile && store.profile.id];
+  const minePrev = useRef(mine);
+  useEffect(() => {
+    const same = minePrev.current.every((v, i) => v === mine[i]);
+    minePrev.current = mine;
+    const p = store.profile;
+    if (same || !p || !profBase) return;
+    gen.current++;
+    const unsaved = dirty.current = !sameLearner(store, serverCopy.current);
+    if (unsaved !== p.unsaved) update(n => { if (n.profile) n.profile = { ...n.profile, unsaved }; });
+    if (unsaved) { if (saveNow.current) saver.flush(); else saver.changed(); }
+    saveNow.current = false;
+  }, mine); // eslint-disable-line react-hooks/exhaustive-deps
+  // The profile's copy on the server, merged in: when the app opens and when it comes back to the screen.
+  async function syncProfile() {
+    clearTimeout(syncT.current);
+    const p = storeRef.current.profile;
+    if (!p || !profRef.current) return;
+    try {
+      const r = await loadProfile(profRef.current, p.id);
+      if (!storeRef.current.profile || storeRef.current.profile.id !== p.id) return;
+      serverCopy.current = r.data;
+      saveNow.current = true;
+      applyLearner(r.data, 'merge', q => (q && q.id === p.id ? { ...q, name: r.name, emoji: r.emoji, rev: Math.max(q.rev, r.rev) } : q));
+    } catch (e) {
+      saveError(e);
+      if (e.kind !== 'offline') return;
+      syncT.current = setTimeout(syncProfile, 30000);
+      if (dirty.current) saver.changed();
+    }
+  }
+  useEffect(() => {
+    if (!profBase) return undefined;
+    syncProfile();
+    // Leaving the screen saves at once; best effort, the unsaved marker covers a save that does not get through.
+    const onVis = () => { if (document.visibilityState === 'visible') syncProfile(); else saver.flush({ keepalive: true }); };
+    const onHide = () => saver.flush({ keepalive: true });
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onHide);
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onHide); clearTimeout(syncT.current); };
+  }, [profBase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A profile from the picker; choosing one, the current one included, lets a saver stopped by a refused save try again.
+  // The first one on this device receives the device's progress; another one replaces it, after the current profile's
+  // data is saved (refused while that save fails for want of a connection; allowed when the server refused the data).
+  async function chooseProfile(p) {
+    const st = storeRef.current, first = !st.profile;
+    if (!first && st.profile.id === p.id) { setPicking(false); saver.reset(); saver.flush(); return; }
+    if (!first) {
+      saver.cancel();
+      if (!(await saver.settle()) && !saver.stopped()) { toast(OFFLINE); return; }
+    }
+    let r;
+    try { r = await loadProfile(profRef.current, p.id); } catch (e) { toast(OFFLINE); return; }
+    const cur = storeRef.current;
+    const had = first && (cur.okTotal > 0 || Object.keys(cur.stats).length > 0 || !!(cur.ach && Object.keys(cur.ach.earned).length));
+    clearTimeout(syncT.current);
+    serverCopy.current = r.data;
+    dirty.current = false;
+    saveNow.current = true;
+    saver.reset();
+    session.current = null;
+    setView('home');
+    setPicking(false);
+    applyLearner(r.data, first ? 'join' : 'replace', () => ({ id: r.id, name: r.name, emoji: r.emoji, rev: r.rev, unsaved: false, join: had }));
+  }
 
   // ----- downloads -----
   // Downloads languages.json and this instance's file; returns the titles of the courses now available here.
@@ -390,7 +527,7 @@ export default function App() {
 
 
   const S = session.current;
-  const shown = !lang ? 'lang' : view;
+  const shown = profBase && (!store.profile || picking) ? 'profile' : !lang ? 'lang' : view;
   const counts = Object.fromEntries(courses.map(c => [c.key, dictFor(c.key).words.length]));
   const withTabs = (isMath ? ['home', 'awards'] : ['home', 'words', 'awards']).includes(shown);
   const withTop = withTabs;
@@ -406,9 +543,10 @@ export default function App() {
         <div className="topbar">
           <LangMenu L={L} isMath={isMath} courses={offered} counts={counts} onPick={chooseLang} onRefresh={refreshNow} toast={toast}
             stats={trackAllowed ? s.track !== false : null} onStats={v => update(n => { n.settings = { ...n.settings, track: v }; })}
-            device={trackOn ? DEVICE : null} />
+            device={trackOn ? DEVICE : null} profile={profBase ? store.profile : null} onProfile={() => setPicking(true)} />
         </div>
       )}
+      {shown === 'profile' && <ProfilePick base={profBase} me={store.profile} onPick={chooseProfile} onBack={store.profile ? () => setPicking(false) : null} toast={toast} />}
       {shown === 'lang' && <LangPick courses={offered} counts={counts} onPick={chooseLang} onCheck={checkLangs} toast={toast} />}
       {isMath && shown === 'home' && <MathHome store={store} update={update} toast={toast} onStart={startMath} />}
       {isMath && shown === 'quiz' && S && S.cur && <MathQuiz S={S} onSettle={settle} onNext={next} onQuit={quit} />}
@@ -433,7 +571,8 @@ export default function App() {
         onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'dialog' ? startDialog() : S.rounds ? startMatch() : start())}
         onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'dialog' ? startDialog(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
       {shown === 'words' && <Words L={L} store={store} sets={sets} words={words} say={hear} abase={abase} ibase={ibase} images={images} />}
-      {shown === 'awards' && <Awards x={achX} D={{ stats: store.stats, ok: store.okTotal, c: A.c, now: new Date() }} A={A} onDetail={id => track.awardOpened(id, lang)}
+      {shown === 'awards' && <Awards x={achX} D={{ stats: store.stats, ok: store.okTotal, c: A.c, now: new Date() }} A={A}
+        board={profBase && store.profile ? <Scoreboard base={profBase} me={store.profile.id} /> : null} onDetail={id => track.awardOpened(id, lang)}
         onSeen={ids => update(n => { const a = n.ach || NO_ACH; n.ach = { ...a, seen: [...new Set([...a.seen, ...ids])] }; })}
         onRetroDone={() => update(n => { n.ach = { ...(n.ach || NO_ACH), retro: null }; })} onLater={() => setView('home')} />}
       {withTabs && <TabBar view={shown} isMath={isMath} badge={badge} onView={v => { if (v === 'words') achEvent('words'); setView(v); }} />}
