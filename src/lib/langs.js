@@ -8,6 +8,15 @@ export const LANGS = {
     // Conjugation table (dictionary/de/verbs.csv columns ich..sie): label shown, words spoken in the recording.
     pronouns: [['ich', 'ich', 'ich'], ['du', 'du', 'du'], ['er', 'er/sie/es', 'er, sie, es'], ['wir', 'wir', 'wir'], ['ihr', 'ihr', 'ihr'], ['sie', 'sie/Sie', 'sie']],
     keys: ['ä', 'ö', 'ü', 'ß'], capNouns: true, placeholder: 'напр. der Hund', exampleNoun: 'der Affe',
+    // Spelling exercise (spell.js): letters worth a gap, look-alike tiles per letter, typical mistakes [right, wrong],
+    // and mistakes made only at the end of a word.
+    spell: {
+      tricky: '[äöüß]|ie|ei|ck|tz',
+      look: { a: 'ä', ä: 'ae', o: 'ö', ö: 'o', u: 'ü', ü: 'u', s: 'ß', ß: 's', z: 's', d: 't', t: 'd', b: 'p', p: 'b', g: 'k', k: 'g', f: 'v', v: 'f' },
+      mistakes: [['ä', 'a'], ['ä', 'e'], ['e', 'ä'], ['ö', 'o'], ['ü', 'u'], ['eu', 'äu'], ['äu', 'eu'], ['ß', 'ss'], ['ss', 'ß'], ['ie', 'ei'],
+        ['ei', 'ie'], ['v', 'f'], ['f', 'v'], ['v', 'w'], ['w', 'v'], ['z', 'tz'], ['tz', 'z']],
+      final: [['d', 't'], ['t', 'd'], ['b', 'p'], ['p', 'b'], ['g', 'k'], ['k', 'g']],
+    },
   },
   fr: {
     code: 'fr', name: 'Френски', native: 'Français', adj: 'френск', tts: 'fr',
@@ -17,6 +26,13 @@ export const LANGS = {
     pronouns: [['je', 'je', 'je'], ['tu', 'tu', 'tu'], ['il', 'il/elle/on', 'il'], ['nous', 'nous', 'nous'], ['vous', 'vous', 'vous'], ['ils', 'ils/elles', 'ils']],
     elide: { je: "j'" },
     keys: ['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'ù', 'û', 'ë', 'œ'], capNouns: false, placeholder: 'напр. le chien', exampleNoun: 'le chat',
+    spell: {
+      tricky: '[àâçèéêëîïôùûœ]',
+      look: { e: 'éè', é: 'eèê', è: 'éeê', ê: 'éè', ë: 'eé', a: 'àâ', à: 'aâ', â: 'aà', c: 'ç', ç: 'cs', i: 'î', î: 'iï', o: 'ô', ô: 'oœ', u: 'ù', ù: 'uû', û: 'uù', œ: 'oe' },
+      mistakes: [['é', 'e'], ['é', 'è'], ['è', 'é'], ['è', 'e'], ['ê', 'é'], ['ê', 'e'], ['ë', 'e'], ['à', 'a'], ['â', 'a'], ['ç', 'c'], ['î', 'i'],
+        ['ô', 'o'], ['ù', 'u'], ['û', 'u'], ['œ', 'oe'], ['e', 'é'], ['e', 'è'],
+        ['eu', 'œu'], ['œu', 'eu'], ['i', 'y'], ['y', 'i'], ['c', 'k'], ['qu', 'k'], ['eau', 'o'], ['au', 'o'], ['ph', 'f']],
+    },
   },
   en: {
     code: 'en', name: 'Английски', native: 'English', adj: 'английск', tts: 'en-GB',

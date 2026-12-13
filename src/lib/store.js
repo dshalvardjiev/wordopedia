@@ -12,7 +12,8 @@ export const DEFAULT_DICT_BASE = import.meta.env.VITE_DICT_BASE ||
 // pics: word pictures in the exercises: question cards, matching, conjugation questions (off by default; Думи and the
 // verb table always show them).
 // conjMode: 'table' (forms revealed by tapping), 'test' (choice of four) or 'open' (typed) for the conjugation exercise.
-const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', dlgSpeak: true, pics: false };
+// spellMode: 'gaps' (missing letters) or 'errors' (mistakes found by tapping) for the spelling exercise.
+const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', spellMode: 'gaps', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', dlgSpeak: true, pics: false };
 
 // Version 1 ids never carry a language prefix, so every key gets one.
 const prefixKeys = (o, l) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [l + ':' + k, v]));
