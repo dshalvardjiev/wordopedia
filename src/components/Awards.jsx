@@ -137,7 +137,8 @@ function Retro({ ids, onGo, onLater }) {
 // ----- the tab -----
 // x: the device's courses (achContext), D: {stats, ok, c, now}, A: store.ach.
 // onDetail: an achievement's detail sheet was opened (usage statistics).
-export default function Awards({ x, D, A, onSeen, onRetroDone, onLater, onDetail = () => {} }) {
+// board: the weekly scoreboard (Profiles.jsx) when the instance has a profiles server, else null.
+export default function Awards({ x, D, A, board, onSeen, onRetroDone, onLater, onDetail = () => {} }) {
   const earned = A.earned;
   const vis = useMemo(() => visibleAch(x, earned), [x, earned]);
   // Earned and not opened before: marked "Нова" during this visit, then counted as seen.
@@ -208,6 +209,7 @@ export default function Awards({ x, D, A, onSeen, onRetroDone, onLater, onDetail
           ))}
         </ul>
       </div>
+      {board}
 
       {near.length > 0 && <>
         <h2>Най-близо до получаване</h2>

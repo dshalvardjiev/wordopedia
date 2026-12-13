@@ -2,6 +2,7 @@
 // dictionaries are cached copies of the remote CSV files.
 import { DEFAULT_MATH } from './math.js';
 import { STORE_KEY as KEY, LEGACY_STORE_KEY } from './content.js';
+import { cleanLearner } from './learner.js';
 
 export const DEFAULT_DICT_BASE = import.meta.env.VITE_DICT_BASE ||
   'https://raw.githubusercontent.com/dshalvardjiev/wordopedia/main/dictionary/';
@@ -45,31 +46,45 @@ export function loadStore() {
   } catch (e) { /* storage unavailable */ }
   if (s && isOld(s)) s = migrate(s);
   s = s || { version: 2 };
+  const l = normLearner(s);
   return {
     version: 2,
-    lang: s.lang || null,              // null until the learner picks a language
-    settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) },
-    setByLang: s.setByLang || {},      // lang -> 'all' | 'latest' | set id
-    stats: s.stats || {},              // word id -> {c, w}; ids start with the language code
+    lang: l.lang,                      // null until the learner picks a language
+    settings: l.settings,
+    setByLang: l.setByLang,            // lang -> 'all' | 'latest' | set id
+    stats: l.stats,                    // word id -> {c, w}; ids start with the language code
     dicts: s.dicts || {},              // lang -> {csv, updatedAt, problems}
     langConf: s.langConf || null,      // last downloaded dictionary/languages.json
     instConf: s.instConf || null,      // last downloaded dictionary/instances/<instance>.json
     dictBase: s.dictBase || null,      // dictionary folder override (no UI; used for testing); null = default
-    math: { ...DEFAULT_MATH, ...(s.math || {}) }, // maths settings: test, tables, order, size, timer
-    okTotal: s.okTotal || 0,           // correct answers ever (no mistake, no hint): confetti every 10
+    math: l.math,                      // maths settings: test, tables, order, size, timer
+    okTotal: l.okTotal,                // correct answers ever (no mistake, no hint): confetti every 10
     syncAt: s.syncAt || {},            // course key -> time of the last automatic word update
     verbs: s.verbs || {},              // course key -> {csv, updatedAt}: downloaded verbs.csv
     images: s.images || {},            // language code -> {json, updatedAt}: downloaded images.json
     dialogs: s.dialogs || {},          // course key -> {json, updatedAt}: downloaded dialogues.json
     dlgImages: s.dlgImages || null,    // {json, updatedAt}: downloaded dialogues/images.json (people and scenes)
-    ach: loadAch(s.ach),               // achievements (lib/ach.js); null until the first start with achievements
+    ach: l.ach,                        // achievements (lib/ach.js); null until the first start with achievements
+    // With a profiles server (docs/profiles.md): {id, name, emoji, rev, unsaved: learner data changed since the last
+    // save, join: the next save brings this device's earlier progress into the profile}; null without one.
+    profile: s.profile || null,
   };
 }
-// Achievements on this device: earned {id: ISO date}, seen [ids], c {counters}, q [ids for the next result screen],
-// retro [ids granted from earlier progress, until their panel is closed] or null.
-function loadAch(a) {
-  if (!a || typeof a !== 'object') return null;
-  return { earned: a.earned || {}, seen: a.seen || [], c: a.c || {}, q: a.q || [], retro: a.retro || null };
+// The learner's own fields (learner.js), checked, with defaults filled in. Achievements on this device: earned
+// {id: ISO date}, seen [ids], c {counters}, q [ids for the next result screen], retro [ids granted from earlier
+// progress, until their panel is closed] or null.
+export function normLearner(x) {
+  const { data } = cleanLearner(x);
+  const a = data.ach;
+  return {
+    lang: data.lang,
+    settings: { ...DEFAULT_SETTINGS, ...data.settings },
+    setByLang: data.setByLang,
+    stats: data.stats,
+    math: { ...DEFAULT_MATH, ...data.math },
+    okTotal: data.okTotal,
+    ach: a && { earned: a.earned, seen: a.seen, c: a.c, q: a.q || [], retro: a.retro },
+  };
 }
 export function saveStore(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }
 

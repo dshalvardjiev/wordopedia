@@ -8,7 +8,8 @@ export const CourseIcon = ({ c, size }) => (c.kind === 'math' ? <MathBadge size=
 // An instance with a single course lists no courses; the menu then only offers the update.
 // stats: the parent's switch for anonymous usage statistics (null when this instance does not collect them).
 // device: { get, set } for the device code shown under the switch (null while statistics are off).
-export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats, device }) {
+// profile: the current profile ({name, emoji}) when the instance has a profiles server, else null; onProfile opens the picker.
+export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast, stats, onStats, device, profile, onProfile }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
@@ -46,6 +47,11 @@ export function LangMenu({ L, isMath, courses, counts, onPick, onRefresh, toast,
             );
           })}
           {courses.length > 1 && <div className="menu-sep" />}
+          {profile && (
+            <button className="menu-foot menu-prof" onClick={() => { setOpen(false); onProfile(); }}>
+              <span aria-hidden="true">{profile.emoji}</span>Смяна на профила<span className="small">{profile.name}</span>
+            </button>
+          )}
           <button className="menu-foot" disabled={busy} onClick={check}><Icon name="sync" size={18} />{busy ? 'Обновяване…' : isMath ? 'Проверка за нови курсове' : 'Обновяване на думите'}</button>
           {stats !== null && stats !== undefined && (
             <label className="menu-tog"><span><b>Анонимна статистика</b><span className="small">Кои думи и упражнения затрудняват, без лични данни</span></span>

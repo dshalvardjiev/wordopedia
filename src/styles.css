@@ -509,3 +509,25 @@ details.more[open] > summary .icon { transform: rotate(180deg); }
 .do-line.drag .do-handle { cursor: grabbing; }
 .do .fb { margin-top: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Profiles (Profiles.jsx): picker, new-profile form, the Награди tab's weekly scoreboard. */
+.prof .ach-back { margin-top: 14px; }
+.prof-card { align-items: center; }
+.prof-emo { font-size: 30px; line-height: 1; width: 40px; text-align: center; flex: none; }
+.prof-new { display: grid; gap: 8px; margin-top: 8px; }
+.prof-new h2 { margin-bottom: 2px; }
+.prof-name { font-size: 18px; padding: 12px 14px; border: 1.5px solid var(--rule); border-radius: var(--r-md); background: #fff; color: var(--ink); outline: none; }
+.prof-name:focus { border-color: var(--pen); }
+.prof-name[aria-invalid="true"] { border-color: var(--bad); }
+.prof-pics { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 8px; }
+.prof-pic { aspect-ratio: 1; font-size: 24px; line-height: 1; padding: 0; border: 1.5px solid var(--rule); border-radius: var(--r-sm); background: var(--card); }
+.prof-pic.on { border-color: var(--pen); background: var(--pen-soft); }
+.prof-new .err { color: var(--bad); }
+.sb { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden; font-size: 15px; }
+.sb th, .sb td { padding: 10px 8px; text-align: right; border-top: 1px solid var(--rule); white-space: nowrap; }
+.sb thead th { border-top: 0; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.sb tbody th { text-align: left; font-weight: 700; white-space: normal; }
+.sb-rank { display: inline-block; min-width: 1.4em; color: var(--ink-2); font-weight: 800; }
+.sb tr.me { background: var(--pen-soft); }
+.sb tr.me th { color: var(--pen); }
+.menu-prof .small { margin-left: auto; font-weight: 700; }

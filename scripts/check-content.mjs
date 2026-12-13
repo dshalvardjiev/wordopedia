@@ -124,6 +124,7 @@ for (const id of ids) {
   titles.filter((t, i) => titles.indexOf(t) !== i).forEach(t => err(`${at}: two courses are shown as "${t}"; set a "label"`));
   if (!shown.some(c => c.active)) warn(`${at}: no active course`);
   if ('tracking' in inst && typeof inst.tracking !== 'boolean') err(`${at}: "tracking" must be true or false`);
+  if ('profiles' in inst && (typeof inst.profiles !== 'string' || !inst.profiles.trim())) err(`${at}: "profiles" must be the address of a profiles server`);
 }
 
 warnings.forEach(w => console.warn('warning: ' + w));
