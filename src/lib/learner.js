@@ -27,6 +27,10 @@ const isIso = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2
 const isStr = (x, max) => typeof x === 'string' && x.length <= max;
 const isStrList = x => Array.isArray(x) && x.length <= 2000 && x.every(v => isStr(v, 200));
 const ID_MAX = 200;
+// Reset markers (resetStats): only for a maths table, the one kind of progress the app clears, and only a few.
+const RESET_KEY = /^math:[a-z0-9-]+:$/;
+const RESET_OF = /^math:[a-z0-9-]+:/; // the reset prefix of a question id
+const RESETS_MAX = 32;
 
 // Achievement counters (ach.js) and the type of each; the schema check refuses any other key.
 const COUNT = 'count', DAY = 'day', LIST = 'list';
@@ -74,6 +78,23 @@ function cleanAch(a, problems) {
   return out;
 }
 
+// Valid markers with their dates in one form (toISOString); beyond RESETS_MAX the latest are kept.
+function cleanResets(r, problems) {
+  if (r === undefined || r === null) return {};
+  if (!isObj(r)) { problems.push('resets: not an object'); return {}; }
+  const ok = [];
+  for (const k of ownKeys(r)) {
+    if (RESET_KEY.test(k) && isIso(r[k])) ok.push([k, new Date(r[k]).toISOString()]);
+    else problems.push(`resets.${k.slice(0, 40)}: invalid`);
+  }
+  if (ok.length > RESETS_MAX) {
+    problems.push(`resets: more than ${RESETS_MAX}`);
+    ok.sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0));
+    ok.length = RESETS_MAX;
+  }
+  return Object.fromEntries(ok);
+}
+
 // The schema check: learner data with every field of the right type and size, missing fields filled in, entries that
 // fail left out and listed in problems (the server refuses data with problems; the app keeps what passes).
 export function cleanLearner(x) {
@@ -99,7 +120,7 @@ export function cleanLearner(x) {
       stats,
       math: flat(x.math, isMathValue, 'math', problems),
       okTotal,
-      resets: flat(x.resets, isIso, 'resets', problems),
+      resets: cleanResets(x.resets, problems),
       ach: cleanAch(x.ach, problems),
     },
     problems,
@@ -185,7 +206,10 @@ export function mergeLearner(pref, other) {
   const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
   const resets = {};
   for (const k of union(ownKeys(pref.resets), ownKeys(other.resets))) resets[k] = later(own(pref.resets, k) || '', own(other.resets, k) || '');
-  const kept = (side, id) => Object.keys(resets).every(p => !id.startsWith(p) || own(side.resets, p) === resets[p]);
+  const kept = (side, id) => {
+    const p = RESET_OF.exec(id);
+    return !p || !Object.hasOwn(resets, p[0]) || own(side.resets, p[0]) === resets[p[0]];
+  };
   const stats = {};
   for (const id of union(ownKeys(pref.stats), ownKeys(other.stats))) {
     const a = kept(pref, id) ? own(pref.stats, id) : undefined, b = kept(other, id) ? own(other.stats, id) : undefined;
@@ -223,4 +247,12 @@ export function resetStats(data, prefix, at) {
   const stats = {};
   for (const id of ownKeys(data.stats)) if (!id.startsWith(prefix)) stats[id] = data.stats[id];
   return { stats, resets: { ...over(data.resets), [prefix]: at } };
+}
+
+// A device's data joining a profile (the first profile chosen on the device): profileFirst when the profile's choices
+// win (the device has no language yet). The device's reset markers stay behind: its own stats already reflect them,
+// and they must not clear the profile's answers, which may be newer.
+export function joinLearner(device, profile, profileFirst) {
+  const d = { ...device, resets: {} };
+  return profileFirst ? mergeLearner(profile, d) : mergeLearner(d, profile);
 }

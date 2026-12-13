@@ -116,6 +116,11 @@ export function createHandler({ db, now = () => new Date(), origin = '' }) {
     if (body.merge !== undefined && typeof body.merge !== 'boolean') throw new HttpError(400, 'merge: true or false');
     const { data, problems } = cleanLearner(body.data);
     if (problems.length) throw new HttpError(400, 'data: ' + problems[0]);
+    // A marker dated after this clock would outrank every later reset: it gets this clock's time (a tablet whose clock
+    // runs ahead can still save). A device joining the profile (merge) brings no markers (joinLearner).
+    const nowIso = now().toISOString();
+    for (const k of Object.keys(data.resets)) if (data.resets[k] > nowIso) data.resets[k] = nowIso;
+    if (body.merge) data.resets = {};
     if (body.rev !== row.rev) return [409, { rev: row.rev, data: row.data ? JSON.parse(row.data) : null }];
     const before = row.data ? JSON.parse(row.data) : null;
     const stored = learnerOf(before ? mergeLearner(data, before) : data);

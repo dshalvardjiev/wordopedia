@@ -5,7 +5,7 @@ import { LANGS } from './lib/langs.js';
 import { coursesFrom, courseL, instanceCourses } from './lib/courses.js';
 import { BUNDLED_INSTANCE, INSTANCE, ENV } from './lib/content.js';
 import { loadStore, saveStore, sortSets, DEFAULT_DICT_BASE, normLearner } from './lib/store.js';
-import { learnerOf, mergeLearner, sameLearner } from './lib/learner.js';
+import { learnerOf, mergeLearner, joinLearner, sameLearner } from './lib/learner.js';
 import { loadProfile, saveLearner, createSaver } from './lib/profiles.js';
 import ProfilePick, { Scoreboard, OFFLINE } from './components/Profiles.jsx';
 import { audioBase, speak as speakAudio, prefetchAll, resetPrepared } from './lib/audio.js';
@@ -226,7 +226,7 @@ export default function App() {
       if (mode === 'replace') {
         m = normLearner(data || {});
         m.settings = { ...m.settings, track: s.settings.track };
-      } else m = normLearner(mode === 'join' && !s.lang ? mergeLearner(data, local) : mergeLearner(local, data));
+      } else m = normLearner(mode === 'join' ? joinLearner(local, data, !s.lang) : mergeLearner(local, data));
       return roundOn ? { ...m, lang: s.lang, settings: s.settings, setByLang: s.setByLang, math: s.math } : m;
     };
     const m = next(storeRef.current);

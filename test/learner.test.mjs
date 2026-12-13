@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMOJI, profileName, nameKey, learnerOf, cleanLearner, mergeLearner, summarize, sameLearner, resetStats } from '../src/lib/learner.js';
+import { EMOJI, profileName, nameKey, learnerOf, cleanLearner, mergeLearner, summarize, sameLearner, resetStats, joinLearner } from '../src/lib/learner.js';
 import { onAnswer, onEvent, onRound, achContext } from '../src/lib/ach.js';
 
 const deepFreeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(deepFreeze); Object.freeze(o); } return o; };
@@ -244,4 +244,47 @@ test('profile names: zero-width and direction characters are refused', () => {
   assert.equal(profileName('Сани\u200B'), null);
   assert.equal(profileName('\u202EСани'), null);
   assert.equal(profileName('Са\u200Dни'), null);
+});
+
+test('schema check: reset markers only for maths tables (math:<test>:), at most 32, dates in one form', () => {
+  const at = '2026-12-13T10:00:00.000Z';
+  for (const bad of ['', 'de:', 'math:', 'math:mul', 'math:Mul:', 'math:mul:3x4', 'x'.repeat(40)]) {
+    const r = cleanLearner({ resets: { [bad]: at } });
+    assert.ok(r.problems.length > 0, JSON.stringify(bad));
+    assert.deepEqual(r.data.resets, {}, JSON.stringify(bad));
+  }
+  const many = Object.fromEntries(Array.from({ length: 33 }, (_, i) => [`math:t${i}:`, `2026-12-${String(i % 28 + 1).padStart(2, '0')}T10:00:00.000Z`]));
+  const r = cleanLearner({ resets: many });
+  assert.ok(r.problems.length > 0);
+  assert.equal(Object.keys(r.data.resets).length, 32);
+  assert.deepEqual(cleanLearner({ resets: { 'math:mul:': '2026-12-13T10:00:00Z' } }).data.resets, { 'math:mul:': at });
+});
+
+test('a reset marker outside the maths shape clears nothing in a merge', () => {
+  const words = learner({ stats: { 'de:1|der Hund': { c: 3, w: 0 }, 'math:mul:2x2': { c: 2, w: 0 } } });
+  const evil = learner({ resets: { '': '9999-12-31T23:59:59.000Z', 'de:': '9999-12-31T23:59:59.000Z' } });
+  assert.deepEqual(mergeLearner(evil, words).stats, words.stats);
+  assert.deepEqual(mergeLearner(words, evil).stats, words.stats);
+});
+
+test('merging a copy with many reset markers and many ids takes time linear in its size', () => {
+  const resets = {}, stats = {};
+  for (let i = 0; i < 12000; i++) resets['math:r' + i + ':'] = '2026-01-01T00:00:00.000Z';
+  for (let i = 0; i < 21000; i++) stats['math:mul:' + i] = { c: 1, w: 0 };
+  const a = learner({ resets, stats }), b = learner({ stats: { ...stats, extra: { c: 1, w: 0 } } });
+  const t = Date.now();
+  mergeLearner(a, b);
+  mergeLearner(b, a);
+  assert.ok(Date.now() - t < 3000, `took ${Date.now() - t} ms`);
+});
+
+test('a joining device does not bring its own older reset into the profile', () => {
+  const profile = learner({ stats: { 'math:mul:6x7': { c: 2, w: 0 }, 'math:mul:8x8': { c: 3, w: 0 } }, okTotal: 5,
+    ach: ach({ earned: { 'mt-6': '2026-12-19T10:00:00.000Z' } }) });
+  const device = learner({ ...resetStats(learner({ stats: { 'math:mul:2x2': { c: 1, w: 0 }, 'de:1|der Hund': { c: 2, w: 0 } } }), 'math:mul:', '2026-12-01T10:00:00.000Z'), okTotal: 2 });
+  for (const first of [false, true]) {
+    const m = joinLearner(device, profile, first);
+    assert.deepEqual(m.stats, { 'de:1|der Hund': { c: 2, w: 0 }, 'math:mul:6x7': { c: 2, w: 0 }, 'math:mul:8x8': { c: 3, w: 0 } });
+    assert.deepEqual(m.resets, {});
+  }
 });

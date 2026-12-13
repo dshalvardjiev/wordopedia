@@ -262,3 +262,54 @@ test('POST and PUT refuse bodies that are not application/json with 415', async 
     assert.equal((await s.call('GET', '/profiles')).json.length, 2);
   } finally { await s.close(); }
 });
+
+test('reset markers outside the maths shape, or too many, are refused and the stats stay', async () => {
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const stats = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`de:s1|der Hund${i}`, { c: 5, w: 0 }]));
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 0, data: data({ stats, okTotal: 250 }) })).status, 200);
+    for (const resets of [{ '': '9999-12-31T23:59:59Z' }, { 'de:': '2026-12-01T00:00:00Z' },
+      Object.fromEntries(Array.from({ length: 33 }, (_, i) => [`math:t${i}:`, '2026-12-01T00:00:00Z']))]) {
+      const r = await s.call('PUT', `/profiles/${p.id}`, { rev: 1, data: data({ resets }) });
+      assert.equal(r.status, 400, JSON.stringify(resets).slice(0, 60));
+    }
+    const { json: g } = await s.call('GET', `/profiles/${p.id}`);
+    assert.equal(g.rev, 1);
+    assert.equal(Object.keys(g.data.stats).length, 50);
+    assert.equal((await s.call('GET', '/profiles')).json[0].learned, 50);
+  } finally { await s.close(); }
+});
+
+test('a reset marker dated after the server clock is stored with the server time', async () => {
+  clock = new Date('2026-12-20T10:00:00Z');
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const r = await s.call('PUT', `/profiles/${p.id}`, { rev: 0, data: data({ resets: { 'math:mul:': '9999-12-31T23:59:59Z' } }) });
+    assert.equal(r.status, 200);
+    const { json: g } = await s.call('GET', `/profiles/${p.id}`);
+    assert.deepEqual(g.data.resets, { 'math:mul:': '2026-12-20T10:00:00.000Z' });
+    // A genuine later reset then wins.
+    await s.call('PUT', `/profiles/${p.id}`, { rev: 1, data: data({ stats: { 'math:mul:2x2': { c: 1, w: 0 } }, resets: { 'math:mul:': '2026-12-20T09:00:00.000Z' } }) });
+    clock = new Date('2026-12-21T10:00:00Z');
+    await s.call('PUT', `/profiles/${p.id}`, { rev: 2, data: data({ resets: { 'math:mul:': '2026-12-21T09:00:00.000Z' } }) });
+    const { json: g2 } = await s.call('GET', `/profiles/${p.id}`);
+    assert.deepEqual(g2.data.resets, { 'math:mul:': '2026-12-21T09:00:00.000Z' });
+    assert.deepEqual(g2.data.stats, {});
+  } finally { await s.close(); }
+});
+
+test("a device joining with its own older reset keeps the profile's later answers", async () => {
+  clock = new Date('2026-12-20T10:00:00Z');
+  const s = await serve();
+  try {
+    const { json: p } = await s.call('POST', '/profiles', { name: 'Ана', emoji: EMOJI[2] });
+    const later = { 'math:mul:6x7': { c: 2, w: 0 }, 'math:mul:8x8': { c: 3, w: 0 } }; // given on 2026-12-19 on another device
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 0, data: data({ stats: later, okTotal: 5 }) })).status, 200);
+    const device = data({ stats: { 'de:1|der Hund': { c: 2, w: 0 } }, okTotal: 2, resets: { 'math:mul:': '2026-12-01T10:00:00.000Z' } });
+    assert.equal((await s.call('PUT', `/profiles/${p.id}`, { rev: 1, data: device, merge: true })).status, 200);
+    const { json: g } = await s.call('GET', `/profiles/${p.id}`);
+    assert.deepEqual(g.data.stats, { 'de:1|der Hund': { c: 2, w: 0 }, ...later });
+  } finally { await s.close(); }
+});
