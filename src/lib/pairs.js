@@ -29,14 +29,14 @@ function clash(L, a, b) {
   return ab.includes(nbg(b.bg[0])) || bb.includes(nbg(a.bg[0]));
 }
 
-// Splits shuffled words into at most `rounds` boards of up to PER_ROUND words without clashes. A word that clashes
+// Splits shuffled words into at most `rounds` boards of up to `per` words (PER_ROUND; 5 for sentences) without clashes. A word that clashes
 // with every board so far waits for a later one. Boards of fewer than 2 words are dropped.
-export function buildRounds(L, words, rounds) {
+export function buildRounds(L, words, rounds, per = PER_ROUND) {
   const out = [];
   let rest = words.slice();
   for (let r = 0; r < rounds && rest.length; r++) {
     const cur = [], left = [];
-    for (const w of rest) (cur.length < PER_ROUND && !cur.some(x => clash(L, x, w)) ? cur : left).push(w);
+    for (const w of rest) (cur.length < per && !cur.some(x => clash(L, x, w)) ? cur : left).push(w);
     if (cur.length < 2) break;
     out.push(cur);
     rest = left;

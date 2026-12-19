@@ -1,0 +1,145 @@
+{
+ "texts": [
+  {
+   "id": "ein-tag-im-park",
+   "set": "2026-12-18",
+   "title": "Ein Tag im Park",
+   "lines": [
+    {"text": "Am Samstag fahren Papa und ich mit unseren Fahrrädern in den Park.", "bg": "В събота татко и аз караме колелата си до парка."},
+    {"text": "Dort treffen wir meine Freundin Mia.", "bg": "Там срещаме моята приятелка Миа."},
+    {"text": "Sie hat einen Fußball dabei.", "bg": "Тя носи футболна топка."},
+    {"text": "„Spielst du mit?“, fragt sie. „Na klar!“", "bg": "„Ще играеш ли с нас?“, пита тя. „Разбира се!“"},
+    {"text": "Papa setzt sich auf eine Bank und schaut uns zu.", "bg": "Татко сяда на една пейка и ни гледа."}
+   ],
+   "questions": [
+    {"q": "Was machen Mia und das Kind im Park?", "bg": "Какво правят Миа и детето в парка?", "options": ["Sie spielen Fußball.", "Sie singen ein Lied.", "Sie springen Seil."]},
+    {"q": "Wann fahren Papa und das Kind in den Park?", "bg": "Кога татко и детето отиват в парка?", "options": ["Am Samstag.", "Am Sonntag.", "Heute."]},
+    {"tf": "Papa spielt auch Fußball.", "bg": "Татко също играе футбол.", "answer": false},
+    {"tf": "Papa und das Kind fahren mit dem Rad in den Park.", "bg": "Татко и детето отиват в парка с колело.", "answer": true}
+   ]
+  },
+  {
+   "id": "bei-oma",
+   "set": "2026-12-18",
+   "title": "Bei Oma",
+   "lines": [
+    {"text": "Am Sonntag bin ich bei Oma.", "bg": "В неделя съм при баба."},
+    {"text": "In ihrem Wohnzimmer steht ein altes Klavier.", "bg": "Във всекидневната ѝ има старо пиано."},
+    {"text": "Ich spiele ein Lied für sie.", "bg": "Свиря една песен за нея."},
+    {"text": "Oma kennt das Lied und singt mit.", "bg": "Баба знае песента и пее заедно с мен."},
+    {"text": "„Spiel es bitte noch einmal!“, sagt sie.", "bg": "„Изсвири я, моля, още веднъж!“, казва тя."},
+    {"text": "Danach trinken wir Tee und essen Apfelkuchen.", "bg": "След това пием чай и ядем ябълков сладкиш."}
+   ],
+   "questions": [
+    {"q": "Was möchte Oma noch einmal hören?", "bg": "Какво иска баба да чуе още веднъж?", "options": ["Das Lied.", "Die Flöte.", "Einen Kuchen."]},
+    {"q": "Was steht im Wohnzimmer?", "bg": "Какво има във всекидневната?", "options": ["Ein altes Klavier.", "Eine Flöte.", "Ein Fahrrad."]},
+    {"tf": "Oma singt mit.", "bg": "Баба пее заедно с детето.", "answer": true},
+    {"q": "Was essen Oma und das Kind danach?", "bg": "Какво ядат баба и детето след това?", "options": ["Apfelkuchen.", "Brot.", "Quark."]}
+   ]
+  },
+  {
+   "id": "papas-geburtstag",
+   "set": "2026-12-18",
+   "title": "Papas Geburtstag",
+   "lines": [
+    {"text": "Heute hat Papa Geburtstag.", "bg": "Днес татко има рожден ден."},
+    {"text": "Oma und ich backen einen Kuchen.", "bg": "Баба и аз печем сладкиш."},
+    {"text": "Mein Bruder malt ein Bild für Papa.", "bg": "Брат ми рисува картина за татко."},
+    {"text": "Als Papa nach Hause kommt, rufen wir alle: „Alles Gute zum Geburtstag!“", "bg": "Когато татко се прибира, всички викаме: „Честит рожден ден!“"},
+    {"text": "Papa lacht und freut sich über den Kuchen und das Bild.", "bg": "Татко се смее и се радва на сладкиша и на картината."}
+   ],
+   "questions": [
+    {"q": "Was bekommt Papa zum Geburtstag?", "bg": "Какво получава татко за рождения си ден?", "options": ["Einen Kuchen und ein Bild.", "Ein Fahrrad.", "Eine Flöte und ein Lied."]},
+    {"q": "Wer backt den Kuchen?", "bg": "Кой пече сладкиша?", "options": ["Oma und das Kind.", "Papa.", "Der Bruder."]},
+    {"tf": "Der Bruder malt ein Bild.", "bg": "Братът рисува картина.", "answer": true},
+    {"tf": "Papa ist traurig.", "bg": "Татко е тъжен.", "answer": false}
+   ]
+  },
+  {
+   "id": "wo-ist-mein-kuli",
+   "set": "2026-12-18",
+   "title": "Wo ist mein Kuli?",
+   "lines": [
+    {"text": "In der Schule möchte ich etwas schreiben.", "bg": "В училище искам да напиша нещо."},
+    {"text": "Aber wo ist mein Kuli?", "bg": "Но къде е химикалката ми?"},
+    {"text": "Ich suche in meiner Tasche und unter dem Tisch.", "bg": "Търся в чантата си и под масата."},
+    {"text": "Nichts!", "bg": "Нищо!"},
+    {"text": "Da lacht Mia und sagt: „Fühl mal hinter deinem Ohr!“", "bg": "Тогава Миа се смее и казва: „Опипай зад ухото си!“"},
+    {"text": "Tatsächlich! Da ist ja mein Kuli!", "bg": "Наистина! Ето я химикалката ми!"}
+   ],
+   "questions": [
+    {"q": "Wo findet das Kind seinen Kuli?", "bg": "Къде намира детето химикалката си?", "options": ["Hinter dem Ohr.", "In der Tasche.", "Unter dem Tisch."]},
+    {"q": "Was möchte das Kind in der Schule machen?", "bg": "Какво иска да прави детето в училище?", "options": ["Etwas schreiben.", "Singen.", "Fußball spielen."]},
+    {"tf": "Der Kuli ist in der Tasche.", "bg": "Химикалката е в чантата.", "answer": false}
+   ]
+  },
+  {
+   "id": "im-zoo",
+   "set": "2026-12-11",
+   "title": "Im Zoo",
+   "lines": [
+    {"text": "Am Sonntag gehe ich mit Papa in den Zoo.", "bg": "В неделя отивам с татко в зоопарка."},
+    {"text": "Wir sehen ein Pony und einen Yak.", "bg": "Виждаме едно пони и един як."},
+    {"text": "Papa macht mit seinem Handy ein Foto.", "bg": "Татко прави снимка със своя мобилен телефон."},
+    {"text": "Dann gehen wir ins Aquarium.", "bg": "После отиваме в аквариума."},
+    {"text": "Dort sehe ich zum ersten Mal eine Qualle.", "bg": "Там за първи път виждам медуза."}
+   ],
+   "questions": [
+    {"q": "Was sieht das Kind im Aquarium?", "bg": "Какво вижда детето в аквариума?", "options": ["Eine Qualle.", "Einen Yak.", "Ein Pony."]},
+    {"q": "Mit wem geht das Kind in den Zoo?", "bg": "С кого отива детето в зоопарка?", "options": ["Mit Papa.", "Mit Oma.", "Mit Mama."]},
+    {"tf": "Papa macht mit seinem Handy ein Foto.", "bg": "Татко прави снимка с мобилния си телефон.", "answer": true}
+   ]
+  },
+  {
+   "id": "samstag-zu-hause",
+   "set": "2026-12-11",
+   "title": "Samstag zu Hause",
+   "lines": [
+    {"text": "Am Samstag bin ich zu Hause.", "bg": "В събота съм вкъщи."},
+    {"text": "Zum Frühstück essen Oma und ich Quark mit Obst.", "bg": "На закуска баба и аз ядем извара с плодове."},
+    {"text": "Mama macht Yoga im Wohnzimmer.", "bg": "Мама прави йога във всекидневната."},
+    {"text": "Später spielen Oma und ich Quartett.", "bg": "По-късно баба и аз играем квартет."},
+    {"text": "Wir sind ganz leise, denn das Baby schläft.", "bg": "Съвсем тихи сме, защото бебето спи."}
+   ],
+   "questions": [
+    {"q": "Warum sind Oma und das Kind leise?", "bg": "Защо баба и детето са тихи?", "options": ["Weil das Baby schläft.", "Weil Mama Yoga macht.", "Weil sie Quartett spielen."]},
+    {"q": "Was essen Oma und das Kind zum Frühstück?", "bg": "Какво ядат баба и детето на закуска?", "options": ["Quark mit Obst.", "Brot mit Butter.", "Apfelkuchen."]},
+    {"tf": "Mama macht Yoga im Wohnzimmer.", "bg": "Мама прави йога във всекидневната.", "answer": true}
+   ]
+  },
+  {
+   "id": "im-wald",
+   "set": "2026-12-11",
+   "title": "Im Wald",
+   "lines": [
+    {"text": "Ich gehe mit Opa in den Wald.", "bg": "Отивам с дядо в гората."},
+    {"text": "Ein Baum liegt quer auf dem Weg.", "bg": "Едно дърво лежи напряко на пътя."},
+    {"text": "Wir gehen um den Baum herum.", "bg": "Заобикаляме дървото."},
+    {"text": "An einer Quelle machen wir eine Pause.", "bg": "При един извор си почиваме."},
+    {"text": "Da hören wir einen Frosch. Er quakt ganz laut.", "bg": "Тогава чуваме жаба. Тя квака много силно."}
+   ],
+   "questions": [
+    {"q": "Wo machen Opa und das Kind eine Pause?", "bg": "Къде си почиват дядото и детето?", "options": ["An einer Quelle.", "Im Park.", "Zu Hause."]},
+    {"q": "Was liegt auf dem Weg?", "bg": "Какво лежи на пътя?", "options": ["Ein Baum.", "Ein Frosch.", "Ein Ball."]},
+    {"tf": "Der Frosch quakt ganz leise.", "bg": "Жабата квака много тихо.", "answer": false}
+   ]
+  },
+  {
+   "id": "pyramide-aus-papier",
+   "set": "2026-12-11",
+   "title": "Eine Pyramide aus Papier",
+   "lines": [
+    {"text": "Heute zeigt uns die Lehrerin ein Foto von einer Pyramide in Ägypten.", "bg": "Днес учителката ни показва снимка на пирамида в Египет."},
+    {"text": "Wir wollen auch eine Pyramide basteln.", "bg": "И ние искаме да изработим пирамида."},
+    {"text": "Ich male ein Quadrat und vier Dreiecke auf Papier.", "bg": "Рисувам квадрат и четири триъгълника на хартия."},
+    {"text": "Dann schneide ich sie aus und klebe sie zusammen.", "bg": "После ги изрязвам и ги слепвам."},
+    {"text": "Meine Pyramide ist fertig!", "bg": "Пирамидата ми е готова!"}
+   ],
+   "questions": [
+    {"q": "Was malt das Kind auf Papier?", "bg": "Какво рисува детето на хартия?", "options": ["Ein Quadrat und vier Dreiecke.", "Eine Pyramide.", "Vier Quadrate."]},
+    {"q": "Was zeigt die Lehrerin?", "bg": "Какво показва учителката?", "options": ["Ein Foto von einer Pyramide.", "Ein Foto von einem Yak.", "Ein Bild von Papa."]},
+    {"tf": "Die Pyramide ist aus Papier.", "bg": "Пирамидата е от хартия.", "answer": true}
+   ]
+  }
+ ]
+}

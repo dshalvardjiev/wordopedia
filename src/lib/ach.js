@@ -118,6 +118,15 @@ const RAW = [
     ['ws-bank', 'Всяка дума на мястото си', 'Всички изречения от задачата с рамка от думи без грешка', 's', '🧷', 'sheets'],
     ['ws-verbs', 'Глаголът на мястото си', '25 верни форми на глаголи в изречения', 's', '⚙️', 'sheets'],
   ]],
+  ['Текстове и изречения', '📰', [
+    ['rd-first', 'Първи текст', 'Всички въпроси към един текст, отговорени', 'b', '📘', 'reading'],
+    ['rd-perfect', 'Внимателен читател', 'Всички въпроси към един текст без грешка', 's', '🔎', 'reading'],
+    ['rd-5', 'Пет текста', '5 различни текста с всички отговорени въпроси', 'g', '🗞️', 'reading', ['texts', 5]],
+    ['dm-first', 'Режисьор', 'Кръг „Подреждане и попълване“, довършен докрай', 'b', '🎬', 'dlgmix'],
+    ['dm-perfect', 'Без суфльор', 'Кръг „Подреждане и попълване“ без грешка', 'g', '🎭', 'dlgmix'],
+    ['sm-25', 'Преводач', '25 вярно свързани изречения', 's', '🪢', 'sents'],
+    ['sm-perfect', 'Точни двойки', 'Кръг „Свързване на изречения“ без грешна двойка', 's', '🧲', 'sents'],
+  ]],
   ['Таблица за умножение', '✖️', [
     ['mt-1', 'Умножение по 1', 'Всички примери от 1 × 1 до 1 × 12 са научени', 'b', '', 'math', null, 1],
     ['mt-2', 'Умножение по 2', 'Всички примери от 2 × 1 до 2 × 12 са научени', 'b', '', 'math', null, 1],
@@ -212,6 +221,7 @@ const SERIES = [
   ['ex-listen-25', 'ex-listen-100'],
   ['ex-two-lang', 'ex-three-lang'],
   ['ws-first', 'ws-3'],
+  ['rd-first', 'rd-5'],
 ];
 
 // ----- dates (local time) -----
@@ -235,7 +245,8 @@ export function achContext(courses) {
     const bySet = new Map(c.sets.map(s => [s.id, []]));
     c.words.forEach(w => { if (!bySet.has(w.set)) bySet.set(w.set, []); bySet.get(w.set).push(w); });
     const latest = c.sets[0] && DATED.test(c.sets[0].id) ? bySet.get(c.sets[0].id) || [] : null;
-    const tiles = ['x-bg', 'bg-x', ...(c.arts ? ['art'] : []), ...(c.verbs.length ? ['conj'] : []), 'match', ...(c.dialogs ? ['dialog'] : []), ...(c.sheets ? ['sheet'] : [])];
+    const tiles = ['x-bg', 'bg-x', ...(c.arts ? ['art'] : []), ...(c.verbs.length ? ['conj'] : []), 'match', ...(c.dialogs ? ['dialog'] : []), ...(c.sheets ? ['sheet'] : []),
+      ...(c.texts ? ['read'] : []), ...(c.sents >= 2 ? ['sent'] : [])];
     return { ...c, bySet, latest, tiles, heads: new Set(c.words.map(w => w.de)) };
   });
   const words = vocab.flatMap(c => c.words);
@@ -249,6 +260,7 @@ export function achContext(courses) {
       verbs: vocab.reduce((a, c) => a + c.verbs.length, 0),
       letters: new Set(words.map(letterOf)).size,
       sheets: vocab.reduce((a, c) => a + (c.sheets || 0), 0),
+      texts: vocab.reduce((a, c) => a + (c.texts || 0), 0),
     },
   };
 }
@@ -266,6 +278,9 @@ const SCOPES = {
   langs2: x => x.langs.size >= 2,
   lang3: x => x.langs.size >= 3,
   sheets: x => x.vocab.some(c => c.sheets > 0),
+  reading: x => x.vocab.some(c => c.texts > 0),
+  dlgmix: x => x.vocab.some(c => c.mix > 0),
+  sents: x => x.vocab.some(c => c.sents >= 2),
 };
 // Conditions that only some content can meet: kept hidden where they cannot be earned.
 const hasVerbs = (x, list) => x.vocab.some(c => c.verbs.some(v => (list[c.lang] || []).includes(v.verb)));
@@ -350,6 +365,9 @@ function raw(id, x, D) {
     case 'ex-course2': return [Math.min(2, (c.crs || []).length), 2, 'курса'];
     case 'ex-two-lang': return [c.tl && c.tl.d === today(D) ? c.tl.l.length : 0, 2, 'езика днес'];
     case 'ex-three-lang': return [['de', 'fr', 'en'].filter(l => x.vocab.some(k => k.lang === l && learnedOf(D, k.words) > 0)).length, 3, 'езика'];
+    case 'rd-first': return [Math.min(1, (c.rds || []).length), 1, 'текста'];
+    case 'rd-5': return [(c.rds || []).length, 5, 'текста'];
+    case 'sm-25': return [c.sm || 0, 25, 'изречения'];
     case 'ws-first': return [Math.min(1, (c.wss || []).length), 1, 'упражнения'];
     case 'ws-3': return [(c.wss || []).length, 3, 'упражнения'];
     case 'ws-letters': return [c.wsl || 0, 25, 'верни букви'];
@@ -387,7 +405,7 @@ export function retro(x, stats, okTotal, now = new Date()) {
 // ----- counters -----
 const add = (list, v) => (!v || (list || []).includes(v) ? list || [] : [...(list || []), v]);
 
-// One settled question. a: {clean, result, kind: words | conj | dialog | sheet | math, ex, fmt, lang, art, word, fixed, now,
+// One settled question. a: {clean, result, kind: words | conj | dialog | sheet | read | sent | math, ex, fmt, lang, art, word, fixed, now,
 // task: the written exercise's task type}.
 export function onAnswer(c0, a) {
   const c = { ...c0 };
@@ -401,6 +419,7 @@ export function onAnswer(c0, a) {
   }
   if (a.clean && a.kind === 'sheet' && a.task === 'letters') inc('wsl');
   if (a.clean && a.kind === 'sheet' && a.task === 'verbs') inc('wsv');
+  if (a.clean && a.kind === 'sent') inc('sm');
   // Typed answers (words and verb forms). A hint, the shown answer or a wrong try ends the run without a hint.
   const typed = a.fmt === 'open' && (a.kind === 'conj' || a.kind === 'dialog' || a.kind === 'sheet' || (a.kind === 'words' && a.ex !== 'art'));
   if (typed) {
@@ -430,6 +449,8 @@ export function onEvent(c0, kind, course) {
 // The end of a round (finished or stopped with at least one answer).
 // R: {kind, ex, course, lang, weak, total, answered, firstOk, done, perfect, start, end: Date, log: [clean per answer],
 //     okWords: [foreign words answered correctly], ids: [question ids of the round], tables: number of maths tables,
+//     fmt: the format; read: reading only, {done: [text ids with every question answered], perfect: a text all right
+//     the first time} or null;
 //     sheet: written exercises only, {full: every task of the sheets, sheets: [sheet ids], bank: the word-bank sentences
 //     all right the first time} or null}.
 // Returns the new counters and the achievements decided by this round alone.
@@ -468,6 +489,9 @@ export function onRound(c0, R, x) {
   // Written exercises: a sheet counts as done when every task of it was finished in one round.
   if (R.sheet && R.sheet.full && R.done) { R.sheet.sheets.forEach(id => { c.wss = add(c.wss, id); }); if (R.perfect) hits.push('ws-perfect'); }
   if (R.sheet && R.sheet.bank) hits.push('ws-bank');
+  if (R.read) { R.read.done.forEach(id => { c.rds = add(c.rds, id); }); if (R.read.perfect) hits.push('rd-perfect'); }
+  if (R.kind === 'dialog' && R.fmt === 'mixed' && R.done) { hits.push('dm-first'); if (R.perfect) hits.push('dm-perfect'); }
+  if (R.kind === 'sent' && R.perfect && R.total >= 5) hits.push('sm-perfect');
   if (perfect && ms < 60e3) hits.push('fast-round');
   if (R.kind === 'math' && R.firstOk >= 20 && R.tables >= 3 && ms < 60e3) hits.push('mt-fast');
   if (R.start.getHours() < 8) hits.push('t-early');

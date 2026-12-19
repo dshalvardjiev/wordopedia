@@ -1,11 +1,7 @@
+import { slug } from './slug.js';
 // Pronunciation: recorded mp3 files in dictionary/<lang>/audio/, cached on the device; the device voice as fallback.
 const CACHE = 'woerter-audio-v1';
 
-// Must match scripts/make_audio.py: "der Affe" -> der-affe, "l'élève" -> l-eleve, "Größe" -> groesse.
-const slug = t => t.toLowerCase()
-  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/æ/g, 'ae')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const audioBase = (dictBase, lang) => dictBase + lang + '/audio/';
 const urlFor = (base, text) => base + slug(text) + '.mp3';
 

@@ -39,6 +39,11 @@ export async function fetchSheets(base, L) {
   try { return await (await get(base + L.path + '/worksheets.json')).json(); }
   catch (e) { if (/404/.test(e.message)) return null; throw e; }
 }
+// reading.json (reading comprehension) is optional: null when the course has none.
+export async function fetchReading(base, L) {
+  try { return await (await get(base + L.path + '/reading.json')).json(); }
+  catch (e) { if (/404/.test(e.message)) return null; throw e; }
+}
 // Pictures of the dialogues' people and scenes, shared by all languages: dictionary/dialogues/images.json.
 export async function fetchDialogueImages(base) {
   try { return await (await get(base + 'dialogues/images.json')).json(); }

@@ -31,8 +31,11 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
   `sheets.js`: written exercises (`worksheets.json`: tasks letters/translate/bank/verbs; `parseSheets` checks them against
   the course's words and verb tables; options, answer checking); pure, also used by `check-content.mjs`.
+  `reading.js`: reading comprehension (`reading.json`: texts, choice and Richtig/Falsch questions); pure.
+  `sentences.js`: sentence matching (`collectSentences` from dialogue lines, reading lines, worksheet sentences and word
+  notes; `notePairs`); pure. `slug.js`: recording file names (pure).
   `pairs.js`: matching exercise (boards of 10 without clashing words, article step per language, points); pure.
-  `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 104, deferred ones listed in a comment;
+  `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 111, deferred ones listed in a comment;
   visibility, progress, counters `onAnswer`/`onEvent`/`onRound`, `grants`, `retro`); pure, runs in Node.
 - `src/components/`: `Home`, `Quiz`, `Result`, `Words` (vocabulary), `Conj` (conjugation table), `ConjQuiz`
   (conjugation test / typed; not keyed by question, like `MathQuiz`), `MatchQuiz` (matching exercise: whole boards
@@ -42,7 +45,9 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `DialogQuiz` (dialogues, formats test/open: gaps; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`;
   CSS `dl-*`), `DialogOrder` (dialogues, format order: lines dragged into order; keyed by question; CSS `do-*`),
   `SheetQuiz` (written exercises, formats test/open; not keyed by question, like `ConjQuiz`; items from `S.items`,
-  sheets from `S.sheets`; CSS `ws-*`), `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
+  sheets from `S.sheets`; CSS `ws-*`), `ReadQuiz` (reading comprehension; texts from `S.texts`; not keyed by question;
+  CSS `rd-*`); `MatchQuiz` also runs the sentence matching (`S.kind === 'sent'`, boards of 5, CSS `mq-sent`); `DialogOrder`
+  with `blanks` is the first step of the dialogue format `mixed`, `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
   `Awards` (the Награди tab: summary, categories, detail sheet, Retro panel; `NewAwards` for the result screen).
 - `scripts/make_audio.py`: used by the recordings workflow; runs locally with piper-tts and ffmpeg.
 - `worker/`: Cloudflare Worker + D1 (EU) for usage events; deployed by `.github/workflows/worker.yml`.
@@ -70,12 +75,13 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   local time `d`/`st`/`stB`/`dt`, week `wk`/`wb` (Monday-based bits), `art`/`der`/`die`/`das`, `xbg`/`bgx`, `typed`,
   `tnh`/`tnhB` (typed without hint, wrong try or shown answer), `acc` (French accents typed exactly), `fix` (weak ->
   learned in `settle`), `listen` (explicit taps only), `ex {course: tiles}`, `crs`, `tl {d, l}`, `table`, `words`, `wsl`/`wsv` (letters /
-  verb forms right in written exercises), `wss` (ids of sheets finished with every task in one round).
+  verb forms right in written exercises), `wss` (ids of sheets finished with every task in one round), `rds` (ids of reading
+  texts with every question answered), `sm` (sentence pairs right).
   Grants are computed at round end (`endRound`) and for events outside rounds (`achEvent`: speaker/word taps, Думи
   tab, conjugation table; queued in `q`), never during a question, so the answer input is never re-mounted.
 - Achievement visibility: computed at runtime from the instance's active courses and their live word lists, verb
   tables and maths (`achContext`), by `scope` (all, vocab, de, fr, verbs, math, articles, dated, multi2, langs2,
-  lang3, sheets), `need` ([words | sets | verbs | letters | sheets, n]) and `EXTRA` (pillar or irregular verbs present, a set of 20+,
+  lang3, sheets, reading, dlgmix, sents), `need` ([words | sets | verbs | letters | sheets | texts, n]) and `EXTRA` (pillar or irregular verbs present, a set of 20+,
   Katze and Tatze). Hidden ones never show, not even locked; "N от M" counts visible ones. Ids must not change once
   published (earned dates are keyed by them).
 - Word id = `<courseKey>:<setId>|<article word>`; progress (`stats`) is keyed by it. Changing a set id or a word
@@ -88,15 +94,19 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
 - Instance ids (folder names) and course keys must not be renamed once published.
 - `navigateFallback: null` in `vite.config.js`: otherwise one folder's service worker answers navigations to another
   folder. `landing/sw.js` must stay: it retires the former root app's service worker on installed phones.
-- Must match between JS and Python: `slug` (audio.js ↔ make_audio.py), article lists (langs.js `articles` ↔
+- Must match between JS and Python: `slug` (slug.js ↔ make_audio.py), article lists (langs.js `articles` ↔
   `ARTICLES`), pronouns (langs.js `pronouns` ↔ `PRONOUNS`), French elision (langs.js `elide` + verbs.js `VOWEL` ↔
   `ELIDE` + `VOWEL`), dialogue lines (dialogs.js `lineText` ↔ `line_text`): recordings of verb forms are found by their text (`j'ai`, `er, sie, es ist`).
 - Dialogue progress id = `<courseKey>:dlg:<dialogue id>:<gap number>` (gaps) or `<courseKey>:dlg:<dialogue id>`
-  (ordering); kind `dialog`, exercise `dialog`, formats `test` | `open` | `order` (`settings.dlgMode`); gap dialogues are
+  (ordering); kind `dialog`, exercise `dialog`, formats `test` | `open` | `order` | `mixed` (`settings.dlgMode`; mixed: per
+  dialogue the ordering item, then its gaps typed); gap dialogues are
   whole in a round (no repeats inside it). Word-list choice `setByLang[key]`: `all` | `latest` | `last4` | set id
   (`setIds()` in dictionary.js); verb groups also take `last4` (last four groups of verbs.csv).
 - Written-exercise progress id = `<courseKey>:ws:<sheet id>:<task type>:<item number>`; kind and exercise `sheet`,
   formats `test` | `open` (`settings.sheetMode`), section `settings.sheetTask` (`all` or a task type).
+- Reading progress id = `<courseKey>:rd:<text id>:<question number>` (kind and exercise `read`, format `test`,
+  `settings.rdSize`); sentence id = `<courseKey>:sent:<slug>` (kind and exercise `sent`, format `test`,
+  `settings.sentRounds`). Note sentences must parse the same in `notePairs` (sentences.js) and `note_pairs` (make_audio.py).
 - Conjugation progress id = `<courseKey>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`); sessions carry `kind`
   (`words` | `conj`). The verb group is `setByLang['<courseKey>:conj']`; the format is `settings.conjMode`.
 - Learners must not be able to add or change words, answers or verbs in the app (owner's decision).

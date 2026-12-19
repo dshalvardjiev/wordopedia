@@ -108,8 +108,10 @@ export function parseDialogues(data, L, words = [], verbs = []) {
 export const gapText = g => `${g.answer}: ${g.text}`;
 // A dialogue in the result list of the ordering format.
 export const dialogueText = d => `${d.title}: ${d.lines[0].text} …`;
-// Formats a course's dialogues allow: Тест and Свободен отговор need gaps, Подреждане lines to put in order.
-export const dlgFormats = list => [...(list.some(d => d.gaps.length) ? ['test', 'open'] : []), ...(list.some(d => d.order) ? ['order'] : [])];
+// Formats a course's dialogues allow: Тест and Свободен отговор need gaps, Подреждане lines to put in order,
+// Подреждане и попълване (mixed) needs a dialogue with both.
+export const dlgFormats = list => [...(list.some(d => d.gaps.length) ? ['test', 'open'] : []), ...(list.some(d => d.order) ? ['order'] : []),
+  ...(list.some(d => d.order && d.gaps.length) ? ['mixed'] : [])];
 // The chosen format, or the first one the course allows (French dialogues, for example, are for ordering only).
 export const dlgFormat = (mode, list) => { const f = dlgFormats(list); return f.includes(mode || 'test') ? mode || 'test' : f[0] || 'test'; };
 // Questions of the ordering format: the dialogue itself, under its progress id.

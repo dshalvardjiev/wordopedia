@@ -204,12 +204,12 @@
 'use strict';
 // ----- names -----
 const COURSES = { de: 'German', fr: 'French', 'en-elementary': 'Elementary English', 'en-basic': 'Basic English', math: 'Maths' };
-const EXERCISES = { 'x-bg': 'Translation into Bulgarian', 'bg-x': 'Translation from Bulgarian', art: 'Articles', conj: 'Conjugation', 'conj-table': 'Conjugation table', match: 'Matching', dialog: 'Dialogues', sheet: 'Written exercises', math: 'Multiplication' };
-const FORMATS = { test: 'test', open: 'free answer', table: 'table', order: 'ordering' };
+const EXERCISES = { 'x-bg': 'Translation into Bulgarian', 'bg-x': 'Translation from Bulgarian', art: 'Articles', conj: 'Conjugation', 'conj-table': 'Conjugation table', match: 'Matching', dialog: 'Dialogues', sheet: 'Written exercises', read: 'Reading comprehension', sent: 'Sentence matching', math: 'Multiplication' };
+const FORMATS = { test: 'test', open: 'free answer', table: 'table', order: 'ordering', mixed: 'ordering and gaps' };
 const courseName = c => COURSES[c] || c || 'No course';
 const exName = e => EXERCISES[e] || e;
 // Short form beside a value, so the same word in two exercises can be told apart.
-const EX_SHORT = { 'x-bg': 'into BG', 'bg-x': 'from BG', art: 'articles', conj: 'conjugation', match: 'matching', dialog: 'dialogue', sheet: 'written', math: '' };
+const EX_SHORT = { 'x-bg': 'into BG', 'bg-x': 'from BG', art: 'articles', conj: 'conjugation', match: 'matching', dialog: 'dialogue', sheet: 'written', read: 'reading', sent: 'sentences', math: '' };
 const exShort = (e, fmt) => [EX_SHORT[e] ?? e, fmt === 'open' ? 'typed' : ''].filter(Boolean).join(', ');
 // Word ids: "<course>:<set>|<article word>", "<course>:conj:<verb>:<person>", "<course>:ws:<sheet>:<task>:<n>", "math:mul:<a>x<b>".
 function wordParts(id) {
@@ -219,6 +219,10 @@ function wordParts(id) {
   if (m) return { main: `${m[1]} · ${m[2]}`, sub: 'conjugation' };
   m = /^[^:]+:dlg:([^:]+)(?::(\d+))?$/.exec(id);
   if (m) return { main: m[2] ? `${m[1]} · ${+m[2] + 1}` : m[1], sub: m[2] ? 'dialogue gap' : 'dialogue' };
+  m = /^[^:]+:rd:([^:]+):(\d+)$/.exec(id);
+  if (m) return { main: `${m[1]} · ${+m[2] + 1}`, sub: 'reading question' };
+  m = /^[^:]+:sent:(.+)$/.exec(id);
+  if (m) return { main: m[1].replace(/-/g, ' '), sub: 'sentence' };
   m = /^[^:]+:ws:([^:]+):([a-z]+):(\d+)$/.exec(id);
   if (m) return { main: `${m[1]} · ${m[2]} ${+m[3] + 1}`, sub: 'written exercise' };
   const i = id.indexOf('|'), j = id.indexOf(':');
