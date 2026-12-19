@@ -53,6 +53,13 @@ export function checkConj(L, q, typed) {
   const other = q.forms.filter(f => flat(f.form) !== flat(q.form) && (flat(rest) === flat(f.form) || flat(t) === flat(f.form)));
   if (other.length) return { ok: false, msg: `Това е формата за ${other.map(f => `„${f.label}“`).join(' и ')}: ${formShown(other[0])}. Тук лицето е „${q.label}“.` };
   if (flat(rest) === flat(q.verb)) return { ok: false, msg: `Това е инфинитивът. Нужна е формата за „${q.label}“.` };
+  // Reflexive and separable verbs (freue mich, ziehe an): the first word is right and the second is missing or the
+  // second word of another person (freue dich); a typo in the second word is left to the spelling check below.
+  const parts = q.form.split(' '), typedParts = rest.split(' ');
+  const seconds = q.forms.map(f => f.form.split(' ')[1]).filter(Boolean).map(flat);
+  if (parts.length > 1 && flat(typedParts[0]) === flat(parts[0]) && flat(rest) !== flat(q.form)
+    && (typedParts.length < parts.length || seconds.includes(flat(typedParts.slice(1).join(' ')))))
+    return { ok: false, msg: `Почти. Глаголът е от две думи: ${q.shown}.` };
   if (flat(q.form).length >= 3 && (lev(flat(rest), flat(q.form)) === 1 || lev(flat(t), flat(q.form)) === 1)) return { ok: false, msg: 'Почти. Правописът не е точен.' };
   return { ok: false, msg: 'Неверен отговор.' };
 }

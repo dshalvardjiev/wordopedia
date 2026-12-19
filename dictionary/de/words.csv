@@ -66,7 +66,7 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-10 Октомври,der,Urlaub,отпуск; ваканция; почивка,n,,,
 2026-10 Октомври,die,Nadel,игла; иглица,n,die Nadeln,,
 2026-10 Октомври,der,Onkel,чичо; вуйчо; тетин,n,,,
-2026-10 Октомври,die,Dose,кутия; консерва; кутийка; консервна кутия,n,die Dosen,,
+2026-10 Октомври,die,Dose,консерва; кутия; кутийка; консервна кутия,n,die Dosen,,
 2026-10 Октомври,die,Insel,остров,n,die Inseln,,
 2026-10 Октомври,der,Uhu,бухал,n,die Uhus,,
 2026-10 Октомври,der,Bus,автобус,n,die Busse,,
@@ -240,7 +240,7 @@ set,article,german,bulgarian,type,plural,alt,note
 Цветове,,grau,сив,a,,,
 Цветове,,braun,кафяв,a,,,
 Цветове,,orange,оранжев,a,,,
-Цветове,,violett,виолетов; лилав,a,,,„lila“ и „violett“ означават един и същи цвят.
+Цветове,,violett,лилав; виолетов,a,,,„lila“ и „violett“ означават един и същи цвят.
 Цветове,,pink,яркорозов; розов,a,,,„rosa“ = розов; „pink“ = яркорозов.
 Цветове,,weinrot,бордо; тъмночервен,a,,,
 Цветове,,dunkel,тъмен,a,,,dunkelblau = тъмносин; hellblau = светлосин
@@ -265,11 +265,10 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-12-04 30 ноември – 4 декември,,fleißig,старателен; прилежен,a,,,
 2026-12-04 30 ноември – 4 декември,der,Fußball,футбол; футболна топка,n,die Fußbälle,,
 2026-12-04 30 ноември – 4 декември,,heiß,горещ,a,,,
-2026-12-04 30 ноември – 4 декември,,weiß,бял,a,,,
 2026-12-04 30 ноември – 4 декември,der,Gruß,поздрав,n,die Grüße,,
 2026-12-04 30 ноември – 4 декември,,dreißig,тридесет,o,,,
 2026-12-04 30 ноември – 4 декември,die,Box,кутия,n,die Boxen,,
-2026-12-04 30 ноември – 4 декември,,fix,бърз; бързо,a,,,
+2026-12-04 30 ноември – 4 декември,,fix,бързо; бърз,a,,,
 2026-12-04 30 ноември – 4 декември,die,Axt,брадва,n,die Äxte,,
 2026-12-04 30 ноември – 4 декември,,boxen,боксирам се,v,,,
 2026-12-04 30 ноември – 4 декември,das,Xylofon,ксилофон,n,die Xylofone,,
@@ -299,7 +298,7 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-12-18 14–18 декември,das,Rad,колело; велосипед,n,die Räder,,Ich fahre gern Rad. = Обичам да карам колело. Ich kann Rad fahren. = Мога да карам колело.
 2026-12-18 14–18 декември,die,Flöte,флейта,n,die Flöten,,Ich spiele gern Flöte. = Обичам да свиря на флейта.
 2026-12-18 14–18 декември,,backen,пека,v,,,Wir backen Brot. = Печем хляб.
-2026-12-18 14–18 декември,,laufen,тичам; бягам; вървя,v,,,Ich laufe schnell. = Тичам бързо.
+2026-12-18 14–18 декември,,laufen,тичам; бягам,v,,,Ich laufe schnell. = Тичам бързо.
 2026-12-18 14–18 декември,,springen,скачам,v,,,Der Hund springt. = Кучето скача.
 2026-12-18 14–18 декември,das,Seil,въже,n,die Seile,,Ich springe gern Seil. = Обичам да скачам на въже. Ich kann Seil springen. = Мога да скачам на въже.
 2026-12-18 14–18 декември,,singen,пея,v,,,Wir singen gern. = Обичаме да пеем.
@@ -410,7 +409,7 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-11-14 14 ноември,der,Berg,планина; връх,n,die Berge,,
 2026-11-14 14 ноември,der,Ski,ски,n,die Skier,,Ski fahren = карам ски
 2026-11-14 14 ноември,die,Feder,перо,n,die Federn,,
-2026-11 Ноември,,sollen,трябва (да),v,,,
+2026-11 Ноември,,sollen,би трябвало; следва да,v,,,
 2026-10 Октомври,,scheinen,грея; светя,v,,,
 2026-10 Октомври,das,Fieber,температура (висока),n,,,
 2026-10 Октомври,,bleiben,оставам,v,,,
@@ -418,7 +417,7 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-10 Октомври,der,Bauernhof,ферма,n,die Bauernhöfe,,
 2026-10 Октомври,,kaufen,купувам,v,,,
 2026-10 Октомври,der,Film,филм,n,die Filme,,
-2026-10 Октомври,,cool,як; супер,a,,,
+2026-10 Октомври,,cool,готин; супер,a,,,
 2026-10 Октомври,der,Helm,каска,n,die Helme,,
 Цветове,der,Stamm,ствол; дънер,n,die Stämme,,
 Цветове,der,Saft,сок,n,die Säfte,,
@@ -436,7 +435,7 @@ set,article,german,bulgarian,type,plural,alt,note
 2026-12-04 30 ноември – 4 декември,das,Ende,край,n,,,am Ende = накрая
 2026-12-04 30 ноември – 4 декември,die,Post,поща,n,,,
 2026-12-04 30 ноември – 4 декември,,bringen,нося; занасям,v,,,
-2026-12-11 7–11 декември,,tragen,нося (дреха); нося,v,,,
+2026-12-11 7–11 декември,,tragen,нося (дреха),v,,,
 2026-12-11 7–11 декември,das,Bein,крак,n,die Beine,,
 2026-12-11 7–11 декември,die,Geschichte,история; приказка,n,die Geschichten,,
 2026-12-11 7–11 декември,,erfinden,измислям,v,,,

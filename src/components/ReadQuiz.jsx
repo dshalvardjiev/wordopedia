@@ -21,6 +21,7 @@ export default function ReadQuiz({ L, S, hear, abase, onSettle, onNext, onQuit }
     setPicked({}); setLocked(false);
   }
   useEffect(() => { t.lines.forEach(l => prepare(abase, l.text)); }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { prepare(abase, q.q); }, [S.qid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function choose(v) {
     if (locked) return;
@@ -57,13 +58,13 @@ export default function ReadQuiz({ L, S, hear, abase, onSettle, onNext, onQuit }
         {showBg && <div className="rd-bg" lang="bg">{t.lines.map(l => l.bg).join(' ')}</div>}
         <div className="rd-tools">
           <button type="button" className="small-btn" aria-pressed={showBg} onClick={() => setShowBg(v => !v)}>{showBg ? 'Без превод' : 'Превод'}</button>
-          <span className="small">Докосване на изречение: слушане.</span>
+          <span className="small">Докосване на изречение или въпрос: слушане.</span>
         </div>
       </div>
 
       <div className="rd-q">
         <div className="rd-kind">{q.tf ? 'Вярно или невярно?' : `Въпрос ${q.n + 1}`}</div>
-        <div className="rd-qde" lang={L.code}>{q.q}</div>
+        <div className="rd-qde" lang={L.code}><button type="button" className="rd-line" onClick={() => hear(q.q)} aria-label={`${q.q} Слушане`}>{q.q}</button></div>
         {q.bg && <div className="rd-qbg">{q.bg}</div>}
       </div>
       <div className="answer">

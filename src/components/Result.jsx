@@ -62,7 +62,7 @@ export default function Result({ S, item, news = [], onAgain, onMissed, onHome, 
           <Ring pct={pct} label={pts ? `${pts.got} от ${pts.max} точки` : null} />
           <h1>{pct === 100 ? 'Всичко вярно' : pct >= 80 ? 'Много добре' : pct >= 50 ? 'Добре' : 'Има какво да се упражнява'}</h1>
           {pts && <p className="points center">Точки: {pts.got} от {pts.max}</p>}
-          <p className="muted center">{S.firstOk} от {answered} {pts ? 'думи без грешка' : 'верни от първия опит'}{S.early && answered < S.total ? `; спряно при ${answered} от ${S.total}` : ''}</p>
+          <p className="muted center">{S.firstOk} от {answered} {pts ? (S.kind === 'sent' ? 'изречения без грешка' : 'думи без грешка') : 'верни от първия опит'}{S.early && answered < S.total ? `; спряно при ${answered} от ${S.total}` : ''}</p>
         </>}
         {S.startedAt > 0 && S.finishedAt > 0 && <p className="small center">Време: {fmtTime(S.finishedAt - S.startedAt)}</p>}
       </div>

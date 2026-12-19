@@ -41,9 +41,11 @@ def texts_for(csv_path, code):
     return list(dict.fromkeys(out))
 
 def verb_texts(csv_path, code):
-    # "ich fliege", "du fliegst", "er, sie, es fliegt", "j'ai", … for each verb in verbs.csv
+    # The infinitive (played in the conjugation table), then "ich fliege", "du fliegst", "er, sie, es fliegt", "j'ai", …
     out = []
     for r in csv.DictReader(open(csv_path, encoding='utf-8-sig')):
+        inf = ' '.join((r.get('verb') or '').translate(APOS).split())
+        if inf: out.append(inf)
         for col, say in PRONOUNS.get(code, []):
             form = ' '.join((r.get(col) or '').translate(APOS).split())
             if not form: continue

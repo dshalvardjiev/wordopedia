@@ -5,6 +5,7 @@ import Pic from './Pic.jsx';
 import { prepare } from '../lib/audio.js';
 import { shuffle } from '../lib/match.js';
 import { artStep, tileText, doneText, bgText, maxPoints } from '../lib/pairs.js';
+import { full } from '../lib/dictionary.js';
 
 const artCls = a => 'a-' + a.replace("'", '');
 const order = list => shuffle(list.map(w => w.id));
@@ -35,7 +36,7 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
   const miss = useRef({ pair: new Map(), art: new Map() }); // word id -> first wrong translation / article
   const flashT = useRef(0), artT = useRef(0);
 
-  useEffect(() => { board.forEach(w => prepare(abase, doneText(L, w))); }, [r]); // eslint-disable-line
+  useEffect(() => { board.forEach(w => prepare(abase, full(w))); }, [r]); // eslint-disable-line
   useEffect(() => () => { clearTimeout(flashT.current); clearTimeout(artT.current); }, []);
 
   // The sum can go below 0 (a mistake before the first right move still counts); it is shown as 0 at least.
@@ -50,7 +51,7 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
     setDone(nd); setArtFor(null); setArtBad('');
     if (!clean) setRed(s => new Set(s).add(w.id));
     onSettle(w, clean, { result, pick });
-    if (settings.autoSpeak) say(doneText(L, w));
+    if (settings.autoSpeak) say(full(w)); // the recording: "apple", not the tile's "an apple"
     if (nd.size === board.length) {
       if (r + 1 < S.rounds.length) setBetween(true);
       else setTimeout(onFinish, 600);
@@ -58,7 +59,7 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
   }
   function tap(side, id) {
     if (artFor || between) return;
-    if (paired.has(id)) { if (side === 'l' && done.has(id)) hear(doneText(L, byId.get(id))); return; }
+    if (paired.has(id)) { if (side === 'l' && done.has(id)) hear(full(byId.get(id))); return; }
     if (!sel || sel.side === side) { setSel(sel && sel.id === id && sel.side === side ? null : { side, id }); return; }
     const l = side === 'l' ? id : sel.id, rt = side === 'r' ? id : sel.id;
     setSel(null);

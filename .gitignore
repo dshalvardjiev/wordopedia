@@ -1,4 +1,5 @@
 node_modules/
 dist/
+dist-*/
 voice/
 __pycache__/

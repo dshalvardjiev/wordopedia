@@ -19,7 +19,7 @@
 import { full } from './dictionary.js';
 import { joinArt, norm, normApos, splitArticle } from './langs.js';
 import { lev, nbg, options, shuffle } from './match.js';
-import { GAP, resolve, lineText } from './dialogs.js';
+import { GAP, gapSyn, resolve, lineText } from './dialogs.js';
 
 const TASKS = ['letters', 'translate', 'bank', 'verbs'];
 // Names of the sections (the "Задача" choice and the result list).
@@ -60,7 +60,7 @@ function sentence(L, raw, words, verbs) {
     if (m.index > pos) parts.push({ t: text.slice(pos, m.index) });
     const answer = tidy(m[1]), r = resolve(L, answer, m[2], words, verbs);
     const start = !text.slice(0, m.index).trim() || /[.!?…:]\s*$/.test(text.slice(0, m.index));
-    gaps.push({ ...(r || { kind: 'text' }), resolved: !!r, answer, de: answer, start });
+    gaps.push({ ...(r || { kind: 'text' }), syn: r ? gapSyn(L, r, words, verbs) : [], resolved: !!r, answer, de: answer, start });
     parts.push({ gap: gaps.length - 1 });
     pos = m.index + m[0].length;
   }
@@ -113,6 +113,8 @@ export function parseSheets(data, L, words = [], verbs = []) {
           if (s.gaps.length !== 1) { problems.push(`${iat}: a sentence needs exactly one gap in brackets`); return; }
           if (!s.bg) problems.push(`${iat}: no Bulgarian translation`);
           const g = s.gaps[0];
+          // Verbs task: the infinitive in brackets names the verb, so a same-meaning verb does not count.
+          if (tk.type === 'verbs') g.syn = [];
           if (tk.type === 'verbs' && g.kind !== 'form') { problems.push(`${iat}: "${g.answer}" is not a form in the verb tables`); return; }
           items.push({ ...q, parts: s.parts, g, answer: g.answer, de: g.answer, text: s.text, bg: s.bg, inf: g.kind === 'form' ? g.verb.verb : '' });
         }

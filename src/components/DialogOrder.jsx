@@ -113,7 +113,7 @@ export default function DialogQuiz({ S, retry, blanks = false, hear, abase, picB
                 {solved && !blanks && <span className="do-bg"><Bg text={x.bg} /></span>}
               </button>
               {!solved && (
-                <button type="button" className="do-handle" aria-label={`Преместване: ${x.text}. Стрелки нагоре и надолу`}
+                <button type="button" className="do-handle" aria-label={`Преместване: ${blanks ? lineShown(x) : x.text}. Стрелки нагоре и надолу`}
                   onPointerDown={e => down(e, pos)} onPointerMove={moveDrag} onPointerUp={up} onPointerCancel={up} onKeyDown={e => key(e, pos)}>
                   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor">
                     <circle cx="7" cy="4" r="1.7" /><circle cx="13" cy="4" r="1.7" /><circle cx="7" cy="10" r="1.7" />

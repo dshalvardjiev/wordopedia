@@ -117,7 +117,7 @@ label.label { display: block; }
 .tile.on { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); background: #FAFBFF; }
 
 .seg { display: flex; background: #E3E8F2; border-radius: 12px; padding: 3px; gap: 3px; }
-.seg button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 10px 6px; border-radius: 9px; font-weight: 700; color: var(--ink-2); white-space: nowrap; font-size: 15px; }
+.seg button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 10px 6px; border-radius: 9px; font-weight: 700; color: var(--ink-2); font-size: 15px; line-height: 1.2; text-wrap: balance; }
 .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(27,42,74,.12); }
 .hint { font-size: 14px; color: var(--ink-2); margin: 8px 2px 0; }
 
