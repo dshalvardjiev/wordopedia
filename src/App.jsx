@@ -6,7 +6,7 @@ import { coursesFrom, courseL, instanceCourses } from './lib/courses.js';
 import { BUNDLED_INSTANCE, INSTANCE, ENV } from './lib/content.js';
 import { loadStore, saveStore, sortSets, DEFAULT_DICT_BASE } from './lib/store.js';
 import { audioBase, speak as speakAudio, prefetchAll, resetPrepared } from './lib/audio.js';
-import { fetchLangConf, fetchInstance, fetchDictionary, fetchVerbs, fetchImages, fetchDialogs, fetchDialogueImages } from './lib/sync.js';
+import { fetchLangConf, fetchInstance, fetchDictionary, fetchVerbs, fetchImages, fetchDialogs, fetchDialogueImages, fetchSheets } from './lib/sync.js';
 import { imgBase, parseImages, prefetchImages } from './lib/images.js';
 import { shuffle } from './lib/match.js';
 import LangPick from './components/LangPick.jsx';
@@ -24,6 +24,8 @@ import ConjQuiz from './components/ConjQuiz.jsx';
 import MatchQuiz from './components/MatchQuiz.jsx';
 import DialogQuiz from './components/DialogQuiz.jsx';
 import DialogOrder from './components/DialogOrder.jsx';
+import SheetQuiz from './components/SheetQuiz.jsx';
+import { parseSheets, sheetText, sheetTasks } from './lib/sheets.js';
 import { parseDialogues, gapText, dialogueText, orderItem, dlgFormat } from './lib/dialogs.js';
 import { buildRounds, maxPoints } from './lib/pairs.js';
 import { conjFacts, conjText } from './lib/conj.js';
@@ -46,6 +48,9 @@ const BUNDLED_DIALOGS = import.meta.glob('../dictionary/**/dialogues.json', { im
 // Pictures of the dialogues' people and scenes, shared by all languages.
 const BUNDLED_DLG_IMG = import.meta.glob('../dictionary/dialogues/images.json', { import: 'default', eager: true })['../dictionary/dialogues/images.json'] || null;
 const dialogsOf = (st, CL, d, vb) => parseDialogues((st.dialogs[CL.key] && st.dialogs[CL.key].json) || BUNDLED_DIALOGS[`../dictionary/${CL.path}/dialogues.json`] || null, CL, d.words, vb).list;
+// Written exercises (optional): dictionary/<path>/worksheets.json.
+const BUNDLED_SHEETS = import.meta.glob('../dictionary/**/worksheets.json', { import: 'default', eager: true });
+const sheetsOf = (st, CL, d, vb) => parseSheets((st.sheets[CL.key] && st.sheets[CL.key].json) || BUNDLED_SHEETS[`../dictionary/${CL.path}/worksheets.json`] || null, CL, d.words, vb).list;
 const NO_ACH = { earned: {}, seen: [], c: {}, q: [], retro: null };
 
 export default function App() {
@@ -99,6 +104,8 @@ export default function App() {
   const words = useMemo(() => dict.words.map(w => ({ ...w, on: true, img: images.byWord.get(full(w)) || '' })), [dict, images]);
   // Dialogues of this course, their gaps checked against its words and verb tables.
   const dialogs = useMemo(() => dialogsOf(store, L, dict, verbs), [store.dialogs, L, dict, verbs]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Written exercises of this course (worksheets.json), checked against its words and verb tables.
+  const sheets = useMemo(() => sheetsOf(store, L, dict, verbs), [store.sheets, L, dict, verbs]); // eslint-disable-line react-hooks/exhaustive-deps
   const dlgPics = useMemo(() => parseImages((store.dlgImages && store.dlgImages.json) || BUNDLED_DLG_IMG), [store.dlgImages]);
   const dlgBase = base + 'dialogues/img/';
   const dlgPicFor = useCallback(name => dlgPics.byWord.get(name) || '', [dlgPics]);
@@ -107,7 +114,7 @@ export default function App() {
 
   const s = store.settings;
   // No article exercise for English; conjugation only where the course has verb tables.
-  const dir = (s.dir === 'art' && !L.quizArticles.length) || (s.dir === 'conj' && !verbs.length) || (s.dir === 'dialog' && !dialogs.length) ? 'x-bg' : s.dir;
+  const dir = (s.dir === 'art' && !L.quizArticles.length) || (s.dir === 'conj' && !verbs.length) || (s.dir === 'dialog' && !dialogs.length) || (s.dir === 'sheet' && !sheets.length) ? 'x-bg' : s.dir;
   const setSel = store.setByLang[L.key] || 'all';
   // Sets of the chosen word list: one set, the newest, the last four, or all (null).
   const activeSets = setIds(setSel, sets);
@@ -133,6 +140,12 @@ export default function App() {
   // can use: gaps for Тест / Свободен отговор, lines to put in order for Подреждане.
   const dlgMode = dlgFormat(s.dlgMode, dialogs), dlgOrder = dlgMode === 'order';
   const dlgEligible = dialogs.filter(d => (!activeSets || activeSets.includes(d.set)) && (dlgOrder ? d.order : d.gaps.length));
+  // Written exercises: the sheets of the chosen word list (newest first; one without a set only with all words), all
+  // their tasks or one section (settings.sheetTask).
+  const sheetMode = s.sheetMode === 'test' ? 'test' : 'open';
+  const sheetSel = sheets.slice().reverse().filter(x => !activeSets || activeSets.includes(x.set));
+  const sheetTask = s.sheetTask && s.sheetTask !== 'all' && sheetTasks(sheetSel).includes(s.sheetTask) ? s.sheetTask : 'all';
+  const sheetItems = sheetSel.flatMap(x => x.items.filter(q => sheetTask === 'all' || q.task === sheetTask));
 
   // ----- achievements (lib/ach.js) -----
   // What this device's courses offer, from the live word lists and verb tables: decides which achievements it shows.
@@ -141,9 +154,9 @@ export default function App() {
     const CL = courseL(c), d = dictFor(c.key);
     const vb = parseVerbs((store.verbs[c.key] && store.verbs[c.key].csv) || BUNDLED_VERBS[`../dictionary/${CL.path}/verbs.csv`] || '', CL);
     const facts = conjFacts(CL, vb);
-    return { dialogs: dialogsOf(store, CL, d, vb).length, key: c.key, kind: 'vocab', lang: c.lang, arts: CL.quizArticles.length > 0, words: d.words, sets: sortSets(d.sets),
+    return { dialogs: dialogsOf(store, CL, d, vb).length, sheets: sheetsOf(store, CL, d, vb).length, key: c.key, kind: 'vocab', lang: c.lang, arts: CL.quizArticles.length > 0, words: d.words, sets: sortSets(d.sets),
       verbs: vb.map(v => ({ verb: v.verb, ids: facts.filter(f => f.verb === v.verb).map(f => f.id) })) };
-  })), [offered, dictFor, store.verbs, store.dialogs]); // eslint-disable-line react-hooks/exhaustive-deps
+  })), [offered, dictFor, store.verbs, store.dialogs, store.sheets]); // eslint-disable-line react-hooks/exhaustive-deps
   const A = store.ach || NO_ACH;
   // First start with achievements: grant what earlier progress proves (shown on the first visit to the tab).
   useEffect(() => {
@@ -173,6 +186,7 @@ export default function App() {
     const math = S.kind === 'math';
     const R = { kind: S.kind, ex: S.info.ex, course: S.info.course, lang: math ? null : L.code, weak: S.weak, total: S.total, answered: S.seen.size,
       firstOk: S.firstOk, done: !S.early, perfect: isPerfect(S), start: new Date(S.startedAt), end, log: S.log, okWords: S.okWords, ids: [...S.seen],
+      sheet: S.kind === 'sheet' ? { full: S.full, sheets: S.sheets.map(x => x.id), bank: S.sheets.some(x => { const b = x.items.filter(q => q.task === 'bank'); return b.length > 0 && b.every(q => S.seen.has(q.id) && !S.missed.has(q.id)); }) } : null,
       tables: math ? new Set([...S.seen].map(id => id.split(':')[2].split('x')[0])).size : 0 };
     const { c, hits } = onRound(achC.current, R, achX);
     achC.current = c;
@@ -221,7 +235,11 @@ export default function App() {
       const pj = dl.length ? await fetchDialogueImages(base) : null;
       if (pj) { update(n => { n.dlgImages = { json: pj, updatedAt: Date.now() }; }); await prefetchImages(base + 'dialogues/img/', [...new Set(parseImages(pj).byWord.values())]); }
     } catch (e) { /* keep the previous list */ }
-    const texts = [...parsed.words.map(full), ...vb.flatMap(v => v.forms.map(formText)), ...dl.flatMap(d => d.lines.map(l => l.text))];
+    // Written exercises are optional too; their sentences are recorded like dialogue lines.
+    let ws = [];
+    try { const sj = await fetchSheets(base, CL); if (sj !== null) { update(n => { n.sheets = { ...n.sheets, [code]: { json: sj, updatedAt: Date.now() } }; }); ws = parseSheets(sj, CL, parsed.words, vb).list; } } catch (e) { /* keep the previous sheets */ }
+    const texts = [...parsed.words.map(full), ...vb.flatMap(v => v.forms.map(formText)), ...dl.flatMap(d => d.lines.map(l => l.text)),
+      ...ws.flatMap(x => x.items.filter(q => q.text).map(q => q.text))];
     const audio = await prefetchAll(audioBase(base, CL.code), texts, onAudio);
     // Pictures are optional: without images.json (or offline) the words simply show none.
     try {
@@ -328,6 +346,13 @@ export default function App() {
     if (dlgOrder) run(list.map(orderItem), s.retry, 'dialog', { course: L.key, ex: 'dialog', fmt: 'order' }, { weak: !!ids });
     else run(list.flatMap(d => d.gaps), false, 'dialog', { course: L.key, ex: 'dialog', fmt: dlgMode }, { weak: !!ids, dialogs: list });
   }
+  // Written exercises: the tasks in sheet order; the given questions (missed or often confused ones) of any sheet.
+  function startSheet(ids) {
+    const list = ids ? sheets.filter(x => x.items.some(q => ids.includes(q.id))) : sheetSel;
+    const items = ids ? list.flatMap(x => x.items.filter(q => ids.includes(q.id))) : sheetItems;
+    if (!items.length) { toast('Няма упражнения за тези настройки'); return; }
+    run(items, s.retry, 'sheet', { course: L.key, ex: 'sheet', fmt: sheetMode }, { weak: !!ids, sheets: list, items, full: !ids && sheetTask === 'all' });
+  }
   // Maths: a given list of facts (e.g. the often-confused ones), or the chosen tables in the chosen order.
   function startMath(list) {
     const m = store.math;
@@ -370,7 +395,7 @@ export default function App() {
     clean ? after.c++ : after.w++;
     S.log.push(clean);
     if (clean && S.kind === 'words') S.okWords.push(w.de);
-    const c = onAnswer(achC.current, { clean, result: (info && info.result) || (clean ? 'ok' : 'wrong'), kind: S.kind, ex: S.info.ex, fmt: S.info.fmt,
+    const c = onAnswer(achC.current, { clean, task: w.task, result: (info && info.result) || (clean ? 'ok' : 'wrong'), kind: S.kind, ex: S.info.ex, fmt: S.info.fmt,
       lang: S.kind === 'math' ? null : L.code, art: w.art, word: w.de, fixed: isWeak(before) && isLearned(after), now: new Date() });
     achC.current = c;
     update(n => { n.ach = { ...(n.ach || NO_ACH), c }; });
@@ -415,9 +440,9 @@ export default function App() {
       {isMath && shown === 'result' && S && <Result S={S} item={f => `${factText(f)} = ${f.answer}`} news={S.news} onAwards={toAwards} onAgain={() => startMath()} onMissed={ids => startMath([...S.missed.values()].filter(f => ids.includes(f.id)))} onHome={() => { session.current = null; setView('home'); }} />}
       {!isMath && shown === 'home' && <Home L={L} dir={dir} store={store} update={update} sets={sets} words={words} eligibleCount={eligible.length} setSel={setSel}
         verbs={verbs} conjAll={conjAll} conjGroups={conjGroups} conjSel={conjSel} conjSets={conjSets} conjCount={conjEligible.length}
-        dialogs={dlgEligible} dlgAll={dialogs} hasPics={images.byWord.size > 0}
-        onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
-        onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : start(ids))} />}
+        dialogs={dlgEligible} dlgAll={dialogs} hasPics={images.byWord.size > 0} sheetsAll={sheets} sheetTask={sheetTask} sheetMode={sheetMode} sheetSel={sheetSel} sheetCount={sheetItems.length}
+        onStart={() => (dir === 'match' ? startMatch() : dir === 'dialog' ? startDialog() : dir === 'sheet' ? startSheet() : dir !== 'conj' ? start() : conjMode === 'table' ? openTable() : startConj())}
+        onPractise={ids => (dir === 'conj' ? startConj(ids) : dir === 'sheet' ? startSheet(ids) : dir === 'match' ? startMatch(ids) : dir === 'dialog' ? startDialog(ids) : start(ids))} />}
       {!isMath && shown === 'conj' && verbs.length > 0 && <Conj verbs={verbs} abase={abase} say={say} hear={hear} ibase={ibase} picFor={picFor} onClose={() => { track.sessionEnd('done'); setView('home'); }} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'conj' && <ConjQuiz L={L} S={S} facts={conjAll} mode={conjMode} retry={s.retry} autoSpeak={s.autoSpeak} pics={s.pics}
         say={say} hear={hear} abase={abase} ibase={ibase} picFor={picFor} onSettle={settle} onNext={next} onQuit={quit} />}
@@ -427,11 +452,13 @@ export default function App() {
         say={say} hear={hear} abase={abase} onSettle={settle} onNext={next} onQuit={quit} />}
       {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'dialog' && S.info.fmt === 'order' && <DialogOrder key={S.qid} S={S} retry={S.retry} hear={hear} abase={abase}
         picBase={dlgBase} picFor={dlgPicFor} onSettle={settle} onNext={next} onQuit={quit} />}
-      {!isMath && shown === 'quiz' && S && S.cur && S.kind !== 'conj' && S.kind !== 'dialog' && !S.rounds && <Quiz key={S.qid} L={L} dir={dir} S={S} settings={s} words={words} say={say} hear={hear} abase={abase} ibase={ibase}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind === 'sheet' && <SheetQuiz key={S.startedAt} L={L} S={S} mode={S.info.fmt} autoSpeak={s.autoSpeak} words={dict.words} verbs={verbs}
+        say={say} hear={hear} abase={abase} onSettle={settle} onNext={next} onQuit={quit} />}
+      {!isMath && shown === 'quiz' && S && S.cur && S.kind !== 'conj' && S.kind !== 'dialog' && S.kind !== 'sheet' && !S.rounds && <Quiz key={S.qid} L={L} dir={dir} S={S} settings={s} words={words} say={say} hear={hear} abase={abase} ibase={ibase}
         onSettle={settle} onNext={next} onQuit={quit} />}
-      {!isMath && shown === 'result' && S && <Result S={S} item={S.kind === 'conj' ? conjText : S.kind === 'dialog' ? (S.info.fmt === 'order' ? dialogueText : gapText) : null} news={S.news} onAwards={toAwards}
-        onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'dialog' ? startDialog() : S.rounds ? startMatch() : start())}
-        onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'dialog' ? startDialog(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
+      {!isMath && shown === 'result' && S && <Result S={S} item={S.kind === 'conj' ? conjText : S.kind === 'sheet' ? sheetText : S.kind === 'dialog' ? (S.info.fmt === 'order' ? dialogueText : gapText) : null} news={S.news} onAwards={toAwards}
+        onAgain={() => (S.kind === 'conj' ? startConj() : S.kind === 'sheet' ? startSheet() : S.kind === 'dialog' ? startDialog() : S.rounds ? startMatch() : start())}
+        onMissed={ids => (S.kind === 'conj' ? startConj(ids) : S.kind === 'sheet' ? startSheet(ids) : S.kind === 'dialog' ? startDialog(ids) : S.rounds ? startMatch(ids) : start(ids))} onHome={() => { session.current = null; setView('home'); }} />}
       {shown === 'words' && <Words L={L} store={store} sets={sets} words={words} say={hear} abase={abase} ibase={ibase} images={images} />}
       {shown === 'awards' && <Awards x={achX} D={{ stats: store.stats, ok: store.okTotal, c: A.c, now: new Date() }} A={A} onDetail={id => track.awardOpened(id, lang)}
         onSeen={ids => update(n => { const a = n.ach || NO_ACH; n.ach = { ...a, seen: [...new Set([...a.seen, ...ids])] }; })}
