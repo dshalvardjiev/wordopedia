@@ -29,8 +29,10 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `dialogs.js`: dialogue exercise (`parseDialogues` checks each gap against the course's words and verb tables; options,
   answer checking; line order helpers); pure, also used by `check-content.mjs`.
   Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
+  `sheets.js`: written exercises (`worksheets.json`: tasks letters/translate/bank/verbs; `parseSheets` checks them against
+  the course's words and verb tables; options, answer checking); pure, also used by `check-content.mjs`.
   `pairs.js`: matching exercise (boards of 10 without clashing words, article step per language, points); pure.
-  `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 98, deferred ones listed in a comment;
+  `progress.js`: `isLearned`/`isWeak`. `ach.js`: achievements (catalogue of 104, deferred ones listed in a comment;
   visibility, progress, counters `onAnswer`/`onEvent`/`onRound`, `grants`, `retro`); pure, runs in Node.
 - `src/components/`: `Home`, `Quiz`, `Result`, `Words` (vocabulary), `Conj` (conjugation table), `ConjQuiz`
   (conjugation test / typed; not keyed by question, like `MathQuiz`), `MatchQuiz` (matching exercise: whole boards
@@ -39,7 +41,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `ui` (flags, icons, segmented control), `math/`, `Pic` (a word's picture),
   `DialogQuiz` (dialogues, formats test/open: gaps; not keyed by question, like `ConjQuiz`; lines from `S.dialogs`;
   CSS `dl-*`), `DialogOrder` (dialogues, format order: lines dragged into order; keyed by question; CSS `do-*`),
-  `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
+  `SheetQuiz` (written exercises, formats test/open; not keyed by question, like `ConjQuiz`; items from `S.items`,
+  sheets from `S.sheets`; CSS `ws-*`), `Confetti` (reward burst; canvas with `pointer-events: none`, never takes focus). `Result` exports `isPerfect(S)`.
   `Awards` (the Награди tab: summary, categories, detail sheet, Retro panel; `NewAwards` for the result screen).
 - `scripts/make_audio.py`: used by the recordings workflow; runs locally with piper-tts and ffmpeg.
 - `worker/`: Cloudflare Worker + D1 (EU) for usage events; deployed by `.github/workflows/worker.yml`.
@@ -66,12 +69,13 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `ok0`, `run`/`runB` (correct in a row, best), `pf` (perfect rounds of 10+), `pfd {d, n}`, `fin`, `weak`, days in
   local time `d`/`st`/`stB`/`dt`, week `wk`/`wb` (Monday-based bits), `art`/`der`/`die`/`das`, `xbg`/`bgx`, `typed`,
   `tnh`/`tnhB` (typed without hint, wrong try or shown answer), `acc` (French accents typed exactly), `fix` (weak ->
-  learned in `settle`), `listen` (explicit taps only), `ex {course: tiles}`, `crs`, `tl {d, l}`, `table`, `words`.
+  learned in `settle`), `listen` (explicit taps only), `ex {course: tiles}`, `crs`, `tl {d, l}`, `table`, `words`, `wsl`/`wsv` (letters /
+  verb forms right in written exercises), `wss` (ids of sheets finished with every task in one round).
   Grants are computed at round end (`endRound`) and for events outside rounds (`achEvent`: speaker/word taps, Думи
   tab, conjugation table; queued in `q`), never during a question, so the answer input is never re-mounted.
 - Achievement visibility: computed at runtime from the instance's active courses and their live word lists, verb
   tables and maths (`achContext`), by `scope` (all, vocab, de, fr, verbs, math, articles, dated, multi2, langs2,
-  lang3), `need` ([words | sets | verbs | letters, n]) and `EXTRA` (pillar or irregular verbs present, a set of 20+,
+  lang3, sheets), `need` ([words | sets | verbs | letters | sheets, n]) and `EXTRA` (pillar or irregular verbs present, a set of 20+,
   Katze and Tatze). Hidden ones never show, not even locked; "N от M" counts visible ones. Ids must not change once
   published (earned dates are keyed by them).
 - Word id = `<courseKey>:<setId>|<article word>`; progress (`stats`) is keyed by it. Changing a set id or a word
@@ -91,6 +95,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   (ordering); kind `dialog`, exercise `dialog`, formats `test` | `open` | `order` (`settings.dlgMode`); gap dialogues are
   whole in a round (no repeats inside it). Word-list choice `setByLang[key]`: `all` | `latest` | `last4` | set id
   (`setIds()` in dictionary.js); verb groups also take `last4` (last four groups of verbs.csv).
+- Written-exercise progress id = `<courseKey>:ws:<sheet id>:<task type>:<item number>`; kind and exercise `sheet`,
+  formats `test` | `open` (`settings.sheetMode`), section `settings.sheetTask` (`all` or a task type).
 - Conjugation progress id = `<courseKey>:conj:<verb>:<column>` (e.g. `fr:conj:être:nous`); sessions carry `kind`
   (`words` | `conj`). The verb group is `setByLang['<courseKey>:conj']`; the format is `settings.conjMode`.
 - Learners must not be able to add or change words, answers or verbs in the app (owner's decision).

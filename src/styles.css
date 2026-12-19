@@ -509,3 +509,31 @@ details.more[open] > summary .icon { transform: rotate(180deg); }
 .do-line.drag .do-handle { cursor: grabbing; }
 .do .fb { margin-top: 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Written exercises (SheetQuiz): the tasks of a homework sheet, on the ruled page. Class names start with "ws-". */
+.wsicon { display: inline-flex; align-items: baseline; gap: 1px; color: var(--pen); font-size: 20px; font-weight: 800; }
+.wsicon i { display: inline-block; width: 14px; border-bottom: 3px solid var(--margin); height: 1em; margin: 0 1px; }
+.ws-task { font-weight: 800; font-size: 18px; line-height: 36px; }
+.ws-n { color: var(--margin); }
+.ws-what { font-size: 14px; color: var(--ink-2); line-height: 18px; margin: 0 0 14px; }
+.ws-of { font-weight: 700; white-space: nowrap; }
+.ws-bank { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border: 2px solid var(--ink-2); border-radius: 8px; margin: 0 0 14px; background: #fff; }
+.ws-chip { font-weight: 800; font-size: 16px; padding: 2px 8px; border-radius: 6px; background: var(--pen-soft); color: var(--pen); }
+.ws-chip.used { background: none; color: var(--ink-2); text-decoration: line-through; }
+.ws-example { font-size: 15px; color: var(--ink-2); line-height: 22px; margin: -4px 0 12px; }
+.ws-example b { color: var(--ink); }
+.ws-ex-l { font-weight: 800; }
+.ws-item { font-size: 24px; font-weight: 800; line-height: 1.5; word-break: break-word; min-height: 36px; }
+.ws-t-letters { font-size: 34px; letter-spacing: .5px; }
+.ws-t-translate { font-size: 28px; }
+.ws-inf { color: var(--ink-2); font-weight: 700; }
+.ws-gap { display: inline-block; min-width: 2.2em; padding: 0 3px; border-bottom: 3px solid var(--pen); color: var(--pen); text-align: center; line-height: 1.15; }
+.ws-t-letters .ws-gap { min-width: 1.4em; }
+.ws-gap.filled { min-width: 0; border-bottom-width: 2px; }
+.ws-gap.filled.ok { color: var(--ok); border-color: var(--ok); }
+.ws-gap.filled.bad { color: var(--bad); border-color: var(--bad); }
+.ws-after { margin-top: 10px; }
+.ws-bg { font-size: 15px; color: var(--ink-2); line-height: 1.4; }
+.ws-bg b { color: var(--ink); }
+.ws-de { font-size: 22px; font-weight: 800; }
+.opt.used span:last-child { text-decoration: line-through; color: var(--ink-2); }

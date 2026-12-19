@@ -9,6 +9,7 @@ import { coursesFrom, courseL, instanceCourses, ID_RE, PRODUCTION, STAGING } fro
 import { parseImages } from '../src/lib/images.js';
 import { full } from '../src/lib/dictionary.js';
 import { parseDialogues } from '../src/lib/dialogs.js';
+import { parseSheets } from '../src/lib/sheets.js';
 
 const D = 'dictionary/';
 const errors = [], warnings = [];
@@ -67,6 +68,24 @@ for (const c of courses) {
 }
 for (const name of dlgUsed) if (!dlgIm || !dlgIm.byWord.has(name)) err(`${DLG_IMG}: picture "${name}" is used by a dialogue but not listed`);
 if (dlgIm) for (const name of dlgIm.byWord.keys()) if (!dlgUsed.has(name)) warn(`${DLG_IMG}: picture "${name}" is not used by any dialogue`);
+
+// Written exercises (optional): letters and translations are words of the course's list, sentences have one gap (a
+// form of the verb tables for "verbs", a word of the bank for "bank"), and a sheet's set is a set of the word list.
+for (const c of courses) {
+  const f = `${c.path}/worksheets.json`;
+  if (!fs.existsSync(D + f)) continue;
+  const data = readJson(f);
+  if (!data) continue;
+  const L = courseL(c);
+  let words = [], verbs = [];
+  try { words = parseDictionary(fs.readFileSync(D + c.path + '/words.csv', 'utf8'), L).words; } catch (e) { continue; }
+  try { if (fs.existsSync(D + c.path + '/verbs.csv') && L.pronouns) verbs = parseVerbs(fs.readFileSync(D + c.path + '/verbs.csv', 'utf8'), L); } catch (e) { /* reported above */ }
+  const { list, problems } = parseSheets(data, L, words, verbs);
+  problems.forEach(x => err(`${f}: ${x}`));
+  const sets = new Set(words.map(w => w.set));
+  list.filter(x => x.set && !sets.has(x.set)).forEach(x => err(`${f}: ${x.id}: unknown set "${x.set}" (use a set id of words.csv)`));
+  list.filter(x => !x.title).forEach(x => warn(`${f}: ${x.id}: no title`));
+}
 
 // Usage tracking settings (docs/tracking.md): {"url": "https://…/e", "enabled": false to switch it off everywhere}.
 if (conf && 'tracking' in conf) {

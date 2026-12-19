@@ -51,6 +51,11 @@ Each instance installs as a separate app with its own progress.
   put in order by dragging the handle (or with the arrow keys), then checked; the translation shows once they are in
   order. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3 or all per round.
   Every line can be heard.
+- **Written exercises** (Писмени упражнения, German): the tasks of a homework sheet, in sheet order or one section at
+  a time (**Задача**): **Букви** (missing letters in a word), **Превод** (from Bulgarian, with the article),
+  **Изречения** (a word from the word bank, each word once), **Глаголи** (the verb in brackets in the right form; the
+  sheet's example shown above). Formats **Тест** (four options: spellings, the noun with each article, the bank words,
+  forms of the verb) and **Свободен отговор** (typed, with hints). The word-list menu chooses the sheets.
 - **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
   exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional
@@ -84,6 +89,7 @@ dictionary/
   de/audio/                 German recordings (all courses of a language share one folder)
   de/images.json, de/img/   German word pictures and where each comes from (shared like the recordings)
   de/dialogues.json         German dialogues (gaps are words of de/words.csv or forms of de/verbs.csv)
+  de/worksheets.json        German written exercises (homework sheets)
   fr/dialogues.json, en/elementary/dialogues.json   dialogues for ordering
   dialogues/images.json, dialogues/img/   pictures of the dialogues' people and scenes (all languages)
   fr/words.csv              French words (topics)  fr/verbs.csv   French conjugation tables
@@ -153,6 +159,31 @@ Optional, per course, next to `words.csv`. The «Диалози» tile appears w
   dialogue resets both.
 - Lines are recorded like words (`scripts/make_audio.py`, gaps filled in). `npm run check` reports a gap that is not
   a word or a form, an unknown set and a missing translation.
+
+### worksheets.json (written exercises)
+Optional, per course, next to `words.csv`. The «Писмени упражнения» tile appears when the course has at least one sheet.
+
+```json
+{"sheets": [{"id": "hobbys-talente", "set": "2026-12-18", "title": "Hobbys und Talente", "tasks": [
+  {"type": "letters", "title": "Ergänze die Wörter.", "items": ["tan[z]en", {"text": "l[au]fen", "wrong": ["ao", "eu", "äu"]}]},
+  {"type": "translate", "title": "Übersetze ins Deutsche.", "items": ["Klavier", "das Seil"]},
+  {"type": "bank", "title": "Ergänze die Sätze.", "bank": ["leider", "singen"],
+   "items": [{"text": "Wir [singen] ein Lied.", "bg": "Ние [пеем] песен."}]},
+  {"type": "verbs", "title": "Ergänze die Verben.", "example": {"text": "Ich [male] gern.", "bg": "Обичам да [рисувам]."},
+   "items": [{"text": "Ich [singe] gern.", "bg": "Обичам да [пея]."}]}]}]}
+```
+
+- Task types, each at most once per sheet, shown in file order: `letters` (a word of the list, missing letters in
+  brackets; `wrong` optionally gives the three wrong spellings of the test format, otherwise they come from look-alike
+  spellings in `src/lib/sheets.js`), `translate` (words of the list), `bank` (sentences with one gap; `bank` defaults
+  to the answers in item order), `verbs` (sentences with one gap that is a form in `verbs.csv`; the infinitive is
+  shown in brackets).
+- `set` (optional) is a set id of `words.csv`, as for dialogues. `title` is the task's heading on the sheet.
+- Progress per item under `<course key>:ws:<sheet id>:<type>:<item number>`; renaming a sheet or reordering its items
+  moves or resets it.
+- Sentences are recorded like dialogue lines (`scripts/make_audio.py`); letters and translations use the words'
+  recordings. `npm run check` reports a word that is not in the list, a sentence without exactly one gap, a verb gap
+  that is not a form of `verbs.csv`, an answer missing from the bank and an unknown set.
 
 ### images.json and img/ (word pictures)
 Optional, per language: `dictionary/<code>/images.json` lists the pictures in `dictionary/<code>/img/`. A picture

@@ -18,7 +18,7 @@
 import { joinArt, norm, normApos, splitArticle } from './langs.js';
 import { lev, nbg, shuffle } from './match.js';
 
-const GAP = /\[([^\]|]+)(?:\|([^\]]+))?\]/g;
+export const GAP = /\[([^\]|]+)(?:\|([^\]]+))?\]/g;
 const tidy = s => normApos(s).replace(/\s+/g, ' ').trim();
 // A line as spoken and recorded, gaps filled in. Must match line_text() in scripts/make_audio.py.
 export const lineText = t => tidy(String(t).replace(GAP, '$1'));
@@ -27,7 +27,7 @@ const plural = (L, w) => (w.pl ? splitArticle(L, w.pl.replace(/\s*\(.*?\)/g, '')
 const bare = s => s.replace(/[?!.]+$/, '');
 
 // The word or verb form a gap stands for: {kind: form | inf | noun | word, word, verb, col, num}, or null.
-function resolve(L, answer, link, words, verbs) {
+export function resolve(L, answer, link, words, verbs) {
   const key = tidy(link || answer);
   const tries = [s => s, s => norm(L, s)];
   for (const f of tries) {

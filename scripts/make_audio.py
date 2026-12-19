@@ -62,6 +62,18 @@ def dialogue_texts(json_path):
     items = data if isinstance(data, list) else data.get('dialogues', [])
     return [line_text(ln['text']) for d in items for ln in d.get('lines', []) if isinstance(ln, dict) and ln.get('text', '').strip()]
 
+def sheet_texts(json_path):
+    # Sentences of the written exercises (worksheets.json, tasks "bank" and "verbs"), gaps filled in like dialogue lines.
+    data = json.load(open(json_path, encoding='utf-8'))
+    out = []
+    for s in (data if isinstance(data, list) else data.get('sheets', [])):
+        for t in s.get('tasks', []):
+            if t.get('type') not in ('bank', 'verbs'): continue
+            for it in t.get('items', []):
+                text = it if isinstance(it, str) else (it or {}).get('text', '')
+                if text.strip(): out.append(line_text(text))
+    return out
+
 def voice_file(voice, cache):
     os.makedirs(cache, exist_ok=True)
     name = os.path.basename(voice)
@@ -87,6 +99,8 @@ def main(root, cache='voice'):
             if os.path.exists(vp): texts += verb_texts(vp, code)
             dp = os.path.join(d, 'dialogues.json')
             if os.path.exists(dp): texts += dialogue_texts(dp)
+            sp = os.path.join(d, 'worksheets.json')
+            if os.path.exists(sp): texts += sheet_texts(sp)
         texts = list(dict.fromkeys(texts))
         todo = [t for t in texts if not os.path.exists(os.path.join(out_dir, slug(t) + '.mp3'))]
         print(f'{code}: {len(todo)} new recording(s)')

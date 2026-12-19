@@ -1687,6 +1687,263 @@
      "bg": "Жаба! Жабата може да [квака]."
     }
    ]
+  },
+  {
+   "id": "park-fussball",
+   "set": "2026-12-18",
+   "title": "Ден в парка",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Am Samstag [fahren] Papa und ich mit unseren Fahrrädern in den [Park].",
+     "bg": "В събота татко и аз [караме] колелата си до [парка]."
+    },
+    {
+     "who": "ben",
+     "text": "Dort treffen wir meine [Freundin] Mia.",
+     "bg": "Там срещаме моята [приятелка] Миа."
+    },
+    {
+     "who": "ben",
+     "text": "Sie hat einen [Fußball] dabei.",
+     "bg": "Тя носи [футболна топка]."
+    },
+    {
+     "who": "ben",
+     "text": "„Spielst du mit?“, fragt sie. „Na klar!“",
+     "bg": "„Ще играеш ли с нас?“, пита тя. „Разбира се!“"
+    },
+    {
+     "who": "ben",
+     "text": "Papa setzt sich auf eine Bank und schaut uns zu.",
+     "bg": "Татко сяда на една пейка и ни гледа."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Was machen Mia und das Kind im Park?",
+     "bg": "Какво правят Миа и детето в парка?"
+    },
+    {
+     "who": "ben",
+     "text": "Sie spielen Fußball.",
+     "bg": "Играят футбол."
+    }
+   ]
+  },
+  {
+   "id": "oma-klavier",
+   "set": "2026-12-18",
+   "title": "При баба",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Am Sonntag bin ich bei Oma.",
+     "bg": "В неделя съм при баба."
+    },
+    {
+     "who": "anna",
+     "text": "In ihrem Wohnzimmer steht ein altes [Klavier].",
+     "bg": "Във всекидневната ѝ има старо [пиано]."
+    },
+    {
+     "who": "anna",
+     "text": "Ich [spiele] ein Lied für sie.",
+     "bg": "[Свиря] една песен за нея."
+    },
+    {
+     "who": "anna",
+     "text": "Oma kennt das Lied und [singt] mit.",
+     "bg": "Баба знае песента и [пее] заедно с мен."
+    },
+    {
+     "who": "anna",
+     "text": "„Spiel es bitte noch einmal!“, sagt sie.",
+     "bg": "„Изсвири я, моля, още веднъж!“, казва тя."
+    },
+    {
+     "who": "anna",
+     "text": "Danach trinken wir [Tee] und essen Apfelkuchen.",
+     "bg": "След това пием [чай] и ядем ябълков сладкиш."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Was möchte Oma noch einmal hören?",
+     "bg": "Какво иска баба да чуе още веднъж?"
+    },
+    {
+     "who": "anna",
+     "text": "Das Lied.",
+     "bg": "Песента."
+    }
+   ]
+  },
+  {
+   "id": "papa-geburtstag",
+   "set": "2026-12-18",
+   "title": "Рожденият ден на татко",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Heute hat Papa Geburtstag.",
+     "bg": "Днес татко има рожден ден."
+    },
+    {
+     "who": "ben",
+     "text": "Oma und ich [backen] einen Kuchen.",
+     "bg": "Баба и аз [печем] сладкиш."
+    },
+    {
+     "who": "ben",
+     "text": "Mein [Bruder] [malt] ein Bild für Papa.",
+     "bg": "Моят [брат] [рисува] картина за татко."
+    },
+    {
+     "who": "ben",
+     "text": "Als Papa nach Hause kommt, [rufen] wir alle: „Alles Gute zum Geburtstag!“",
+     "bg": "Когато татко се прибира, всички [викаме]: „Честит рожден ден!“"
+    },
+    {
+     "who": "ben",
+     "text": "Papa lacht und freut sich über den Kuchen und das Bild.",
+     "bg": "Татко се смее и се радва на сладкиша и на картината."
+    },
+    {
+     "who": "lehrerin",
+     "text": "Was bekommt Papa zum Geburtstag?",
+     "bg": "Какво получава татко за рождения си ден?"
+    },
+    {
+     "who": "ben",
+     "text": "Einen Kuchen und ein Bild.",
+     "bg": "Сладкиш и картина."
+    }
+   ]
+  },
+  {
+   "id": "kuli-ohr",
+   "set": "2026-12-18",
+   "title": "Къде е химикалката ми?",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "In der [Schule] möchte ich etwas [schreiben].",
+     "bg": "В [училище] искам да [напиша] нещо."
+    },
+    {
+     "who": "anna",
+     "text": "Aber wo ist mein [Kuli]?",
+     "bg": "Но къде е [химикалката] ми?"
+    },
+    {
+     "who": "anna",
+     "text": "Ich suche in meiner Tasche und unter dem [Tisch].",
+     "bg": "Търся в чантата си и под [масата]."
+    },
+    {
+     "who": "anna",
+     "text": "Nichts!",
+     "bg": "Нищо!"
+    },
+    {
+     "who": "anna",
+     "text": "Da lacht Mia und sagt: „Fühl mal hinter deinem [Ohr]!“",
+     "bg": "Тогава Миа се смее и казва: „Опипай зад [ухото] си!“"
+    },
+    {
+     "who": "anna",
+     "text": "Tatsächlich! Da ist ja mein Kuli!",
+     "bg": "Наистина! Ето я химикалката ми!"
+    },
+    {
+     "who": "lehrerin",
+     "text": "Wo findet das Kind seinen Kuli?",
+     "bg": "Къде намира детето химикалката си?"
+    },
+    {
+     "who": "anna",
+     "text": "Hinter dem Ohr.",
+     "bg": "Зад ухото."
+    }
+   ]
+  },
+  {
+   "id": "talente",
+   "set": "2026-12-18",
+   "title": "Таланти",
+   "lines": [
+    {
+     "who": "ben",
+     "text": "Was kannst du gut, Anna?",
+     "bg": "Какво можеш да правиш добре, Анна?"
+    },
+    {
+     "who": "anna",
+     "text": "Ich kann gut [tanzen] und [singen].",
+     "bg": "Мога да [танцувам] и да [пея] добре."
+    },
+    {
+     "who": "anna",
+     "text": "Ich spiele gern [Flöte] und [Klavier].",
+     "bg": "Обичам да свиря на [флейта] и на [пиано]."
+    },
+    {
+     "who": "ben",
+     "text": "Ich kann [leider] nicht singen.",
+     "bg": "[За съжаление] не мога да пея."
+    },
+    {
+     "who": "ben",
+     "text": "Aber ich kann mit drei Bällen [jonglieren].",
+     "bg": "Но мога да [жонглирам] с три топки."
+    },
+    {
+     "who": "anna",
+     "text": "Und ich kann [Seil] [springen].",
+     "bg": "А аз мога да [скачам] на [въже]."
+    },
+    {
+     "who": "ben",
+     "text": "Du hast viele [Talente]!",
+     "bg": "Имаш много [таланти]!"
+    }
+   ]
+  },
+  {
+   "id": "sommer-meer",
+   "set": "2026-12-18",
+   "title": "Лято на морето",
+   "lines": [
+    {
+     "who": "anna",
+     "text": "Im Sommer [schwimmen] wir gern im Meer.",
+     "bg": "През лятото обичаме да [плуваме] в морето."
+    },
+    {
+     "who": "ben",
+     "text": "Ich [fahre] gern [Rad].",
+     "bg": "Обичам да [карам] [колело]."
+    },
+    {
+     "who": "anna",
+     "text": "Mein Bruder [läuft] schnell.",
+     "bg": "Брат ми [тича] бързо."
+    },
+    {
+     "who": "ben",
+     "text": "Ich [zeichne] ein Haus am Meer.",
+     "bg": "[Рисувам] къща край морето."
+    },
+    {
+     "who": "anna",
+     "text": "Und ich [fotografiere] die Fische.",
+     "bg": "А аз [снимам] рибите."
+    },
+    {
+     "who": "ben",
+     "text": "Der Hund [springt] ins Wasser.",
+     "bg": "Кучето [скача] във водата."
+    }
+   ]
   }
  ]
 }

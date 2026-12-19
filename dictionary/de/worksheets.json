@@ -1,0 +1,44 @@
+{
+ "sheets": [
+  {
+   "id": "hobbys-talente",
+   "set": "2026-12-18",
+   "title": "Hobbys und Talente",
+   "tasks": [
+    {
+     "type": "letters",
+     "title": "Ergänze die Wörter.",
+     "items": ["tan[z]en", "schwi[mm]en", "l[au]fen", "spri[ng]en", "jongl[ie]ren", "foto[gr]afieren"]
+    },
+    {
+     "type": "translate",
+     "title": "Übersetze ins Deutsche.",
+     "items": ["Klavier", "Seil", "Rad", "Talent", "Flöte"]
+    },
+    {
+     "type": "bank",
+     "title": "Ergänze die Sätze.",
+     "bank": ["leider", "zeichnen", "backen", "singen"],
+     "items": [
+      {"text": "Wir [singen] ein Lied.", "bg": "Ние [пеем] песен."},
+      {"text": "Ich kann ein Auto [zeichnen].", "bg": "Мога да [нарисувам] кола."},
+      {"text": "Oma und ich [backen] einen Kuchen.", "bg": "Баба и аз [печем] сладкиш."},
+      {"text": "Ich kann [leider] nicht gut schwimmen.", "bg": "[За съжаление] не мога да плувам добре."}
+     ]
+    },
+    {
+     "type": "verbs",
+     "title": "Ergänze die Verben.",
+     "example": {"text": "Ich [male] gern.", "bg": "Обичам да [рисувам]."},
+     "items": [
+      {"text": "Ich [singe] gern.", "bg": "Обичам да [пея]."},
+      {"text": "Wir [schwimmen] im Meer.", "bg": "Ние [плуваме] в морето."},
+      {"text": "Du [spielst] gern.", "bg": "Ти обичаш да [играеш]."},
+      {"text": "Meine Schwester [fotografiert] gern Tiere.", "bg": "Сестра ми обича да [снима] животни."},
+      {"text": "Die Kinder [springen] Seil.", "bg": "Децата [скачат] на въже."}
+     ]
+    }
+   ]
+  }
+ ]
+}
