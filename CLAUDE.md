@@ -27,7 +27,8 @@ UI text is Bulgarian; code, comments, commits and docs are English. See README.m
   `math.js`: maths tests. `track.js`: usage events (queue, batches to the Worker; see docs/tracking.md).
   `images.js`: word pictures (`parseImages` is pure, also used by `check-content.mjs`).
   `dialogs.js`: dialogue exercise (`parseDialogues` checks each gap against the course's words and verb tables; options,
-  answer checking; line order helpers); pure, also used by `check-content.mjs`.
+  answer checking; line order helpers; `gapSyn`: same-meaning words a gap also accepts, by `sameMeaning` in
+  match.js, i.e. equal first Bulgarian meanings with brackets kept); pure, also used by `check-content.mjs`.
   Pictures of dialogue people and scenes: `dictionary/dialogues/images.json` + `img/` (all languages).
   `sheets.js`: written exercises (`worksheets.json`: tasks letters/translate/bank/verbs; `parseSheets` checks them against
   the course's words and verb tables; options, answer checking); pure, also used by `check-content.mjs`.

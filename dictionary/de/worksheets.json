@@ -1,6 +1,105 @@
 {
  "sheets": [
   {
+   "id": "yy-qq",
+   "set": "2026-12-11",
+   "title": "Yy und Qq",
+   "tasks": [
+    {
+     "type": "letters",
+     "title": "Ergänze die Wörter.",
+     "items": [
+      {
+       "text": "die P[y]ramide",
+       "wrong": [
+        "i",
+        "j",
+        "ü"
+       ]
+      },
+      "die [Qu]elle",
+      {
+       "text": "das Pon[y]",
+       "wrong": [
+        "i",
+        "j",
+        "ie"
+       ]
+      },
+      "das A[qu]arium",
+      "be[qu]em",
+      {
+       "text": "das Hand[y]",
+       "wrong": [
+        "i",
+        "ie",
+        "j"
+       ]
+      },
+      "die [Qu]alle",
+      {
+       "text": "der [Y]ak",
+       "wrong": [
+        "J",
+        "I",
+        "Ü"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "translate",
+     "title": "Übersetze ins Deutsche.",
+     "items": [
+      "Zylinder",
+      "Hobby",
+      "Baby",
+      "Quartett",
+      "Quark",
+      "Yeti"
+     ]
+    },
+    {
+     "type": "bank",
+     "title": "Ergänze die Sätze.",
+     "bank": [
+      "Yoga",
+      "quer",
+      "Ägypten",
+      "quaken",
+      "Quatsch",
+      "Quadrat"
+     ],
+     "items": [
+      {
+       "text": "[Ägypten] liegt in Afrika.",
+       "bg": "[Египет] се намира в Африка."
+      },
+      {
+       "text": "Ich male ein [Quadrat].",
+       "bg": "Рисувам [квадрат]."
+      },
+      {
+       "text": "So ein [Quatsch]!",
+       "bg": "Какви [глупости]!"
+      },
+      {
+       "text": "Ein Baum liegt [quer] auf der Straße.",
+       "bg": "Едно дърво лежи [напряко] на улицата."
+      },
+      {
+       "text": "Wir machen [Yoga].",
+       "bg": "Правим [йога]."
+      },
+      {
+       "text": "Ein Frosch kann [quaken].",
+       "bg": "Жабата може да [квака]."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "hobbys-talente",
    "set": "2026-12-18",
    "title": "Hobbys und Talente",
@@ -8,34 +107,82 @@
     {
      "type": "letters",
      "title": "Ergänze die Wörter.",
-     "items": ["tan[z]en", "schwi[mm]en", "l[au]fen", "spri[ng]en", "jongl[ie]ren", "foto[gr]afieren"]
+     "items": [
+      "tan[z]en",
+      "schwi[mm]en",
+      "l[au]fen",
+      "spri[ng]en",
+      "jongl[ie]ren",
+      "foto[gr]afieren"
+     ]
     },
     {
      "type": "translate",
      "title": "Übersetze ins Deutsche.",
-     "items": ["Klavier", "Seil", "Rad", "Talent", "Flöte"]
+     "items": [
+      "Klavier",
+      "Seil",
+      "Rad",
+      "Talent",
+      "Flöte"
+     ]
     },
     {
      "type": "bank",
      "title": "Ergänze die Sätze.",
-     "bank": ["leider", "zeichnen", "backen", "singen"],
+     "bank": [
+      "leider",
+      "zeichnen",
+      "backen",
+      "singen"
+     ],
      "items": [
-      {"text": "Wir [singen] ein Lied.", "bg": "Ние [пеем] песен."},
-      {"text": "Ich kann ein Auto [zeichnen].", "bg": "Мога да [нарисувам] кола."},
-      {"text": "Oma und ich [backen] einen Kuchen.", "bg": "Баба и аз [печем] сладкиш."},
-      {"text": "Ich kann [leider] nicht gut schwimmen.", "bg": "[За съжаление] не мога да плувам добре."}
+      {
+       "text": "Wir [singen] ein Lied.",
+       "bg": "Ние [пеем] песен."
+      },
+      {
+       "text": "Ich kann ein Auto [zeichnen].",
+       "bg": "Мога да [нарисувам] кола."
+      },
+      {
+       "text": "Oma und ich [backen] einen Kuchen.",
+       "bg": "Баба и аз [печем] сладкиш."
+      },
+      {
+       "text": "Ich kann [leider] nicht gut schwimmen.",
+       "bg": "[За съжаление] не мога да плувам добре."
+      }
      ]
     },
     {
      "type": "verbs",
      "title": "Ergänze die Verben.",
-     "example": {"text": "Ich [male] gern.", "bg": "Обичам да [рисувам]."},
+     "example": {
+      "text": "Ich [male] gern.",
+      "bg": "Обичам да [рисувам]."
+     },
      "items": [
-      {"text": "Ich [singe] gern.", "bg": "Обичам да [пея]."},
-      {"text": "Wir [schwimmen] im Meer.", "bg": "Ние [плуваме] в морето."},
-      {"text": "Du [spielst] gern.", "bg": "Ти обичаш да [играеш]."},
-      {"text": "Meine Schwester [fotografiert] gern Tiere.", "bg": "Сестра ми обича да [снима] животни."},
-      {"text": "Die Kinder [springen] Seil.", "bg": "Децата [скачат] на въже."}
+      {
+       "text": "Ich [singe] gern.",
+       "bg": "Обичам да [пея]."
+      },
+      {
+       "text": "Wir [schwimmen] im Meer.",
+       "bg": "Ние [плуваме] в морето."
+      },
+      {
+       "text": "Du [spielst] gern.",
+       "bg": "Ти обичаш да [играеш]."
+      },
+      {
+       "text": "Meine Schwester [fotografiert] gern Tiere.",
+       "bg": "Сестра ми обича да [снима] животни."
+      },
+      {
+       "text": "Die Kinder [springen] Seil.",
+       "bg": "Децата [скачат] на въже."
+      }
      ]
     }
    ]

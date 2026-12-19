@@ -13,7 +13,7 @@
    ],
    "questions": [
     {"q": "Was machen Mia und das Kind im Park?", "bg": "Какво правят Миа и детето в парка?", "options": ["Sie spielen Fußball.", "Sie singen ein Lied.", "Sie springen Seil."]},
-    {"q": "Wann fahren Papa und das Kind in den Park?", "bg": "Кога татко и детето отиват в парка?", "options": ["Am Samstag.", "Am Sonntag.", "Heute."]},
+    {"q": "Wann fahren Papa und das Kind in den Park?", "bg": "Кога татко и детето отиват в парка?", "options": ["Am Samstag.", "Am Sonntag.", "Am Montag."]},
     {"tf": "Papa spielt auch Fußball.", "bg": "Татко също играе футбол.", "answer": false},
     {"tf": "Papa und das Kind fahren mit dem Rad in den Park.", "bg": "Татко и детето отиват в парка с колело.", "answer": true}
    ]
@@ -93,7 +93,7 @@
   {
    "id": "samstag-zu-hause",
    "set": "2026-12-11",
-   "title": "Samstag zu Hause",
+   "title": "Ein Samstag zu Hause",
    "lines": [
     {"text": "Am Samstag bin ich zu Hause.", "bg": "В събота съм вкъщи."},
     {"text": "Zum Frühstück essen Oma und ich Quark mit Obst.", "bg": "На закуска баба и аз ядем извара с плодове."},
@@ -110,7 +110,7 @@
   {
    "id": "im-wald",
    "set": "2026-12-11",
-   "title": "Im Wald",
+   "title": "Ein Spaziergang im Wald",
    "lines": [
     {"text": "Ich gehe mit Opa in den Wald.", "bg": "Отивам с дядо в гората."},
     {"text": "Ein Baum liegt quer auf dem Weg.", "bg": "Едно дърво лежи напряко на пътя."},
@@ -127,7 +127,7 @@
   {
    "id": "pyramide-aus-papier",
    "set": "2026-12-11",
-   "title": "Eine Pyramide aus Papier",
+   "title": "In der Schule",
    "lines": [
     {"text": "Heute zeigt uns die Lehrerin ein Foto von einer Pyramide in Ägypten.", "bg": "Днес учителката ни показва снимка на пирамида в Египет."},
     {"text": "Wir wollen auch eine Pyramide basteln.", "bg": "И ние искаме да изработим пирамида."},
@@ -136,7 +136,7 @@
     {"text": "Meine Pyramide ist fertig!", "bg": "Пирамидата ми е готова!"}
    ],
    "questions": [
-    {"q": "Was malt das Kind auf Papier?", "bg": "Какво рисува детето на хартия?", "options": ["Ein Quadrat und vier Dreiecke.", "Eine Pyramide.", "Vier Quadrate."]},
+    {"q": "Was malt das Kind auf Papier?", "bg": "Какво рисува детето на хартия?", "options": ["Ein Quadrat und vier Dreiecke.", "Einen Kreis und vier Dreiecke.", "Vier Quadrate."]},
     {"q": "Was zeigt die Lehrerin?", "bg": "Какво показва учителката?", "options": ["Ein Foto von einer Pyramide.", "Ein Foto von einem Yak.", "Ein Bild von Papa."]},
     {"tf": "Die Pyramide ist aus Papier.", "bg": "Пирамидата е от хартия.", "answer": true}
    ]

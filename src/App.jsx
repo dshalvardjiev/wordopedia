@@ -259,7 +259,7 @@ export default function App() {
     try { const sj = await fetchSheets(base, CL); if (sj !== null) { update(n => { n.sheets = { ...n.sheets, [code]: { json: sj, updatedAt: Date.now() } }; }); ws = parseSheets(sj, CL, parsed.words, vb).list; } } catch (e) { /* keep the previous sheets */ }
     let rt = [];
     try { const rj = await fetchReading(base, CL); if (rj !== null) { update(n => { n.reading = { ...n.reading, [code]: { json: rj, updatedAt: Date.now() } }; }); rt = parseReading(rj, CL).list; } } catch (e) { /* keep the previous texts */ }
-    const audioTexts = [...parsed.words.map(full), ...vb.flatMap(v => v.forms.map(formText)), ...dl.flatMap(d => d.lines.map(l => l.text)),
+    const audioTexts = [...parsed.words.map(full), ...vb.map(v => v.verb), ...vb.flatMap(v => v.forms.map(formText)), ...dl.flatMap(d => d.lines.map(l => l.text)),
       ...ws.flatMap(x => x.items.filter(q => q.text).map(q => q.text)), ...rt.flatMap(t => [...t.lines.map(l => l.text), ...t.questions.map(q => q.q)]),
       ...collectSentences(CL, parsed.words, dl, ws, rt).map(x => x.de)];
     const audio = await prefetchAll(audioBase(base, CL.code), audioTexts, onAudio);
@@ -379,7 +379,10 @@ export default function App() {
   }
   // Reading: the questions of the chosen texts in order; the given questions (missed or often confused) of any text.
   function startRead(ids) {
-    const list = ids ? texts.filter(t => t.questions.some(q => ids.includes(q.id))) : readSel.slice(0, readN);
+    // Texts at random, those with questions not yet learned first, so every text of the list comes up.
+    const open = t => t.questions.filter(q => !isLearned(store.stats[q.id])).length;
+    const list = ids ? texts.filter(t => t.questions.some(q => ids.includes(q.id)))
+      : shuffle(readSel.slice()).sort((a, b) => (open(b) > 0) - (open(a) > 0)).slice(0, readN);
     const items = list.flatMap(t => t.questions.filter(q => !ids || ids.includes(q.id)));
     if (!items.length) { toast('Няма текстове за тези настройки'); return; }
     run(items, false, 'read', { course: L.key, ex: 'read', fmt: 'test' }, { weak: !!ids, texts: list });

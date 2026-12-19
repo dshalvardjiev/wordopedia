@@ -42,6 +42,15 @@ function dropPrefix(L, typed, f) {
 }
 
 // Returns {ok, warn?, msg?}.
+// Prompts compared with the words in brackets kept: «време (навън)» and «време» are different words.
+const nbgKeep = s => nbg(String(s).replace(/[()]/g, ' '));
+// Two words mean the same when their first Bulgarian meanings are the same (malen / zeichnen «рисувам»,
+// Rad / Fahrrad «колело»), brackets included; a shared later meaning is not enough (gut «добър» / schön «хубав»).
+export function sameMeaning(a, b) {
+  const x = nbgKeep(a[0] || ''), y = nbgKeep(b[0] || '');
+  return !!x && x === y;
+}
+
 export function evaluate(L, w, v, dir, reqArt, allWords) {
   const WRONG = 'Неверен отговор.';
   if (dir === 'x-bg') {   // answer typed in Bulgarian
@@ -52,8 +61,8 @@ export function evaluate(L, w, v, dir, reqArt, allWords) {
     return { ok: false, msg: WRONG };
   }
   const { art, word } = hasArticles(L) ? splitArticle(L, v) : { art: '', word: normApos(v).trim().replace(/\s+/g, ' ') };
-  const p = nbg(w.bg[0]);
-  const targets = [w, ...allWords.filter(x => x.id !== w.id && x.bg.map(nbg).includes(p))];
+  const p = nbgKeep(w.bg[0]);
+  const targets = [w, ...allWords.filter(x => x.id !== w.id && x.bg.map(nbgKeep).includes(p))];
   const fs = targets.flatMap(x => forms(L, x));
   const t = fs.find(f => norm(L, f.de) === norm(L, word) || norm(L, f.de) === norm(L, dropPrefix(L, word, f)));
   if (!t) {

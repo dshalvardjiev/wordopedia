@@ -16,7 +16,7 @@
 // Progress: filling in under "<course key>:dlg:<dialogue id>:<gap number>" (e.g. "de:dlg:apfelbaum:0"; changing the
 // gaps of a published dialogue moves the progress of its later gaps), ordering under "<course key>:dlg:<dialogue id>".
 import { joinArt, norm, normApos, splitArticle } from './langs.js';
-import { lev, nbg, shuffle } from './match.js';
+import { lev, nbg, sameMeaning, shuffle } from './match.js';
 
 export const GAP = /\[([^\]|]+)(?:\|([^\]]+))?\]/g;
 const tidy = s => normApos(s).replace(/\s+/g, ' ').trim();
@@ -87,7 +87,7 @@ export function parseDialogues(data, L, words = [], verbs = []) {
           const n = gaps.length;
           // At the start of a sentence: the options are capitalised like the answer.
           const start = !text.slice(0, m.index).trim() || /[.!?…:]\s*$/.test(text.slice(0, m.index));
-          gaps.push({ ...r, start, id: `${L.key}:dlg:${d.id}:${n}`, n, dlg: d.id, set: d.set, line: j, answer, de: answer, text: said });
+          gaps.push({ ...r, syn: gapSyn(L, r, words, verbs), start, id: `${L.key}:dlg:${d.id}:${n}`, n, dlg: d.id, set: d.set, line: j, answer, de: answer, text: said });
           parts.push({ gap: n });
         }
         pos = m.index + m[0].length;
@@ -129,6 +129,23 @@ export const placed = order => order.map((v, i) => v === i);
 // Four options: other forms of the same verb (then the same person of other verbs), or words of the same kind: nouns
 // of the same gender and number, other infinitives, other words of the same type, preferring the dialogue's own set.
 // A word that means the same as the answer is never offered.
+// Other words that fit a gap equally well: a noun, verb or adjective of the same kind and first meaning (Rad / Fahrrad),
+// never a multi-word entry or a small word such as für / über, or the same
+// person's form of a verb with the same meaning (male / zeichne). Accepted when typed, never offered as a wrong option.
+export function gapSyn(L, g, words, verbs) {
+  const vm = v => { const w = words.find(x => x.de === v.verb && x.type === 'v'); return w ? w.bg : String(v.bg).split(/\s*[,;]\s*/); };
+  if (g.kind === 'form') {
+    const m = vm(g.verb);
+    return verbs.filter(v => v !== g.verb && !/\s/.test(v.verb) && sameMeaning(m, vm(v))).map(v => (v.forms.find(f => f.col === g.col) || {}).form).filter(Boolean);
+  }
+  const w = g.word;
+  if (!w) return [];
+  const as = g.kind === 'noun' ? (g.num === 'pl' ? x => plural(L, x) : x => x.de) : g.kind === 'inf' ? x => x.de : x => bare(x.de);
+  if (!['n', 'v', 'a'].includes(w.type)) return [];
+  return words.filter(x => x !== w && x.de !== w.de && x.type === w.type && !/\s/.test(x.de) && (g.kind !== 'noun' || x.art === w.art || g.num === 'pl') && sameMeaning(w.bg, x.bg))
+    .map(as).filter(Boolean);
+}
+
 export function gapOptions(L, g, words, verbs) {
   const flat = s => norm(L, s), right = g.answer;
   let pool;
@@ -147,7 +164,7 @@ export function gapOptions(L, g, words, verbs) {
   }
   // Options look like the answer: capitalised at the start of a sentence, otherwise in lower case (nouns as they are).
   const cap = g.kind === 'noun' ? s => s : g.start ? s => s[0].toUpperCase() + s.slice(1) : s => s[0].toLowerCase() + s.slice(1);
-  const seen = new Set([flat(right)]), pick = [];
+  const seen = new Set([flat(right), ...(g.syn || []).map(flat)]), pick = [];
   for (const x of pool.map(cap)) { if (seen.has(flat(x))) continue; seen.add(flat(x)); pick.push(x); if (pick.length === 3) break; }
   return { right, list: shuffle([right, ...pick]) };
 }
@@ -164,6 +181,8 @@ export function checkGap(L, g, typed) {
     return { ok: true };
   }
   if (flat(t) === flat(a)) return { ok: true, warn: `Правилно изписване: ${a}.` };
+  const syn = (g.syn || []).find(s => flat(s) === flat(t));
+  if (syn) return { ok: true, warn: `Също вярно. В текста е „${a}“.` };
   if (g.kind === 'form' && g.verb.forms.some(f => flat(f.form) === flat(t))) return { ok: false, msg: `Това е друга форма на „${g.verb.verb}“. Нужна е формата за лицето в изречението.` };
   if (g.kind === 'form' && flat(t) === flat(g.verb.verb)) return { ok: false, msg: `Това е инфинитивът. Нужна е формата за лицето в изречението.` };
   if (g.kind === 'noun' && g.num === 'pl' && flat(t) === flat(g.word.de)) return { ok: false, msg: 'Тук е нужно множествено число.' };
