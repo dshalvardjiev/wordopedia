@@ -15,7 +15,9 @@ const order = list => shuffle(list.map(w => w.id));
 // turns red, the right article is shown). A word paired wrongly first also ends red. A word counts as right (onSettle) when it was paired and given its article
 // without a mistake; a wrong pair is held against the foreign word of that pair.
 // say: automatic playback; hear: a tap on a finished word (counted for the listening achievements).
+// Sentences (S.kind 'sent'): the same board with whole sentences and their translations, one column under the other.
 export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onSettle, onFinish, onQuit }) {
+  const sent = S.kind === 'sent';
   const [r, setR] = useState(0);
   const board = S.rounds[r];
   const byId = new Map(board.map(w => [w.id, w]));
@@ -95,7 +97,7 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
     sel && sel.side === side && sel.id === id ? 'sel' : '', flash && flash[side] === id ? 'bad shake' : ''].join(' ');
   const maxSoFar = S.rounds.slice(0, r + 1).reduce((n, list) => n + maxPoints(L, list), 0);
   return (
-    <section className={'mq' + (artFor ? ' withart' : '')}>
+    <section className={'mq' + (artFor ? ' withart' : '') + (sent ? ' mq-sent' : '')}>
       <div className="qtop">
         <button className="iconbtn" onClick={onQuit} aria-label="Край на упражнението"><Icon name="close" /></button>
         <div className="qprog">
@@ -111,9 +113,9 @@ export default function MatchQuiz({ L, S, settings, say, hear, abase, ibase, onS
           <button className="primary" onClick={nextRound}>Следващ кръг</button>
         </div>
       ) : <>
-        <p className="hint mq-hint">Дума и превод: докосване на двете. Съществителните получават и член.</p>
+        <p className="hint mq-hint">{sent ? 'Изречение и превод: докосване на двете.' : 'Дума и превод: докосване на двете. Съществителните получават и член.'}</p>
         <div className="mq-board" aria-disabled={!!artFor}>
-          <div className="mq-col" role="group" aria-label={L.name}>
+          <div className="mq-col" role="group" aria-label={L.name} lang={L.code}>
             {left.map(id => { const w = byId.get(id); return (
               <button key={id} type="button" className={cls('l', id)} aria-pressed={!!(sel && sel.side === 'l' && sel.id === id)} onClick={() => tap('l', id)}>
                 {done.has(id) && artStep(L, w) && L.quizArticles.length ? <><Art w={w} />{w.de}</> : done.has(id) ? doneText(L, w) : tileText(L, w)}

@@ -5,6 +5,8 @@ import { prepare } from '../lib/audio.js';
 import { shuffledOrder, placed } from '../lib/dialogs.js';
 
 const GAP = 8; // px between lines, as in .do-list
+// A line with its gaps as "…" (accessible name in the Подреждане и попълване format).
+const lineShown = x => x.parts.map(p => (p.gap !== undefined ? '…' : p.t)).join('');
 // Translation of a line; "[дървото]" (the translation of a gap in the filling-in format) is highlighted.
 const Bg = ({ text }) => text.split(/\[([^\]]+)\]/).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x));
 
@@ -13,7 +15,9 @@ const Bg = ({ text }) => text.split(/\[([^\]]+)\]/).map((x, i) => (i % 2 ? <b ke
 // checked again. A dialogue counts as right (onSettle) when the first check is right. Once in order, each line shows
 // its Bulgarian translation. A tap on a line plays it (hear).
 // Keyed by question in App: every dialogue starts with a fresh order. There is no text input on this screen.
-export default function DialogQuiz({ S, retry, hear, abase, picBase, picFor, onSettle, onNext, onQuit }) {
+// blanks (format Подреждане и попълване): the gaps show as blanks and the lines cannot be heard until the gaps are
+// filled in (DialogQuiz follows); the translation is not shown here.
+export default function DialogQuiz({ S, retry, blanks = false, hear, abase, picBase, picFor, onSettle, onNext, onQuit }) {
   const d = S.cur;
   const [order, setOrder] = useState(() => shuffledOrder(d.lines.length));
   const [marks, setMarks] = useState(null);       // after a check: per position, right or not
@@ -103,10 +107,10 @@ export default function DialogQuiz({ S, retry, hear, abase, picBase, picFor, onS
           return (
             <li key={li} className={['do-line', st, dragging === pos ? 'drag' : ''].join(' ')}>
               <Pic base={picBase} file={picFor(x.img)} className="do-who-pic" />
-              <button type="button" className="do-text" onClick={() => hear(x.text)} aria-label={`${x.name}: ${x.text}. Слушане`}>
+              <button type="button" className="do-text" onClick={() => { if (!blanks) hear(x.text); }} aria-label={blanks ? `${x.name}: ${lineShown(x)}` : `${x.name}: ${x.text}. Слушане`}>
                 <span className="do-who">{x.name}</span>
-                <span className="do-say">{x.text}</span>
-                {solved && <span className="do-bg"><Bg text={x.bg} /></span>}
+                <span className="do-say">{blanks ? x.parts.map((p, k) => (p.gap !== undefined ? <span key={k} className="do-blank" aria-hidden="true" /> : <span key={k}>{p.t}</span>)) : x.text}</span>
+                {solved && !blanks && <span className="do-bg"><Bg text={x.bg} /></span>}
               </button>
               {!solved && (
                 <button type="button" className="do-handle" aria-label={`Преместване: ${x.text}. Стрелки нагоре и надолу`}
@@ -123,7 +127,7 @@ export default function DialogQuiz({ S, retry, hear, abase, picBase, picFor, onS
       <div className="sr" aria-live="polite">{say}</div>
 
       {marks && !solved && <div className="fb bad"><b>Вярно подредени: {right} от {marks.length}.</b> Червените реплики не са на мястото си.</div>}
-      {solved && <div className="fb ok"><b>{tries === 1 ? 'Вярно.' : retry ? 'Вярно, след грешка. Диалогът ще се появи пак.' : 'Вярно, след грешка.'}</b> Докосване на реплика: слушане.</div>}
+      {solved && <div className="fb ok"><b>{tries === 1 ? 'Вярно.' : retry ? 'Вярно, след грешка. Диалогът ще се появи пак.' : 'Вярно, след грешка.'}</b> {blanks ? 'Следва попълването на липсващите думи.' : 'Докосване на реплика: слушане.'}</div>}
       {!solved && <button className="primary nextbtn" onClick={check}>Проверка</button>}
       {solved && <button ref={nextBtn} className="primary nextbtn" onClick={onNext}>Напред</button>}
     </section>

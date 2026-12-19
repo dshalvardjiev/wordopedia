@@ -49,13 +49,21 @@ Each instance installs as a separate app with its own progress.
   list or a form from its verb tables, chosen from four (other forms of the same verb; nouns of the same gender and
   number; words of the same kind) or typed. **Подреждане** (German, French, English): the lines come shuffled and are
   put in order by dragging the handle (or with the arrow keys), then checked; the translation shows once they are in
-  order. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3 or all per round.
+  order. **Подреждане и попълване** (German): the lines come shuffled with their gaps blank, are put in order, then the
+  gaps are typed one by one. The word-list menu chooses the dialogues (one without a list only with all words); 1, 2, 3
+  or all per round.
   Every line can be heard.
 - **Written exercises** (Писмени упражнения, German): the tasks of a homework sheet, in sheet order or one section at
   a time (**Задача**): **Букви** (missing letters in a word), **Превод** (from Bulgarian, with the article),
   **Изречения** (a word from the word bank, each word once), **Глаголи** (the verb in brackets in the right form; the
   sheet's example shown above). Formats **Тест** (four options: spellings, the noun with each article, the bank words,
   forms of the verb) and **Свободен отговор** (typed, with hints). The word-list menu chooses the sheets.
+- **Reading comprehension** (Четене с разбиране, German): a short text on the ruled page (a tap on a sentence plays it,
+  **Превод** shows the translation), then its questions: a choice of answers or a statement marked Richtig / Falsch.
+  1, 2, 3 or all texts of the chosen list per round.
+- **Sentence matching** (Свързване на изречения): boards of 5 whole sentences and their shuffled translations, paired by
+  tapping; +1 per right pair, −1 per wrong one. The sentences come from the dialogues, reading texts, written
+  exercises and the example sentences in the word notes ("Ich laufe schnell. = Тичам бързо.") of the chosen list.
 - **Word lists**: every exercise offers all words, the newest list, the last 4 lists or one list; the conjugation
   exercise offers the last 4 verb groups when a course has more than four.
 - **Maths**: multiplication table up to 12, typed answers only, with specific hints and the time taken. An optional
@@ -90,6 +98,7 @@ dictionary/
   de/images.json, de/img/   German word pictures and where each comes from (shared like the recordings)
   de/dialogues.json         German dialogues (gaps are words of de/words.csv or forms of de/verbs.csv)
   de/worksheets.json        German written exercises (homework sheets)
+  de/reading.json           German reading comprehension texts and questions
   fr/dialogues.json, en/elementary/dialogues.json   dialogues for ordering
   dialogues/images.json, dialogues/img/   pictures of the dialogues' people and scenes (all languages)
   fr/words.csv              French words (topics)  fr/verbs.csv   French conjugation tables
@@ -159,6 +168,32 @@ Optional, per course, next to `words.csv`. The «Диалози» tile appears w
   dialogue resets both.
 - Lines are recorded like words (`scripts/make_audio.py`, gaps filled in). `npm run check` reports a gap that is not
   a word or a form, an unknown set and a missing translation.
+
+### reading.json (reading comprehension)
+Optional, per course, next to `words.csv`. The «Четене с разбиране» tile appears when the course has at least one text.
+
+```json
+{"texts": [{"id": "bei-oma", "set": "2026-12-18", "title": "Bei Oma",
+  "lines": [{"text": "Am Sonntag bin ich bei Oma.", "bg": "В неделя съм при баба."}],
+  "questions": [{"q": "Was möchte Oma noch einmal hören?", "bg": "Какво иска баба да чуе още веднъж?",
+                 "options": ["Das Lied.", "Die Flöte.", "Einen Kuchen."]},
+                {"tf": "Oma singt mit.", "bg": "Баба пее заедно с детето.", "answer": true}]}]}
+```
+
+- `lines` are the text's sentences (each can be heard); `bg` is shown under the text with **Превод**.
+- A question with `options` lists the right answer first (the app shuffles them); `tf` is a statement answered with
+  Richtig / Falsch (`answer`: true or false). Every question needs `bg`.
+- `set` (optional) is a set id of `words.csv`, as for dialogues. Progress per question under
+  `<course key>:rd:<text id>:<question number>`.
+- Lines and questions are recorded (`scripts/make_audio.py`). `npm run check` reports missing translations, a choice
+  question with fewer than two different options and an unknown set.
+
+### Sentence matching (no file of its own)
+Sentences come from the course's dialogue lines (with `bg`), reading lines, written-exercise sentences and the word
+notes' example sentences, written `Ich laufe schnell. = Тичам бързо.` (several in a row; a leading remark in brackets
+is skipped). Only sentences of 3 or more words and up to 80 characters are used; each sentence once. Progress per
+sentence under `<course key>:sent:<slug of the sentence>`, so editing a sentence resets it. Note sentences are recorded
+(`note_pairs()` in `scripts/make_audio.py` must match `notePairs()` in `src/lib/sentences.js`).
 
 ### worksheets.json (written exercises)
 Optional, per course, next to `words.csv`. The «Писмени упражнения» tile appears when the course has at least one sheet.

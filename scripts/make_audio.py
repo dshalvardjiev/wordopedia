@@ -74,6 +74,37 @@ def sheet_texts(json_path):
                 if text.strip(): out.append(line_text(text))
     return out
 
+CYR = re.compile(r'[а-яА-Я]')
+END = re.compile(r'[.!?…]["“”»]?$')
+
+def note_pairs(note):
+    # Same as notePairs() in src/lib/sentences.js: example sentences of a word note, "Ich laufe schnell. = Тичам бързо."
+    segs = re.split(r'\s=\s', ' '.join((note or '').translate(APOS).split()))
+    out, de = [], segs[0]
+    for i in range(1, len(segs)):
+        bg, nxt = segs[i], ''
+        if i < len(segs) - 1:
+            m = re.match(r'^(.*?[.!?…])\s+([A-Za-zÄÖÜäöüßÀ-ÿ„"(].*)$', bg)
+            if not m: break
+            bg, nxt = m.group(1), m.group(2)
+        g = re.sub(r'^(\([^)]*\)\s*)+', '', de).strip()
+        if g and not CYR.search(g) and CYR.search(bg) and END.search(g) and END.search(bg.strip()): out.append(g)
+        de = nxt
+    return out
+
+def note_texts(csv_path):
+    # Example sentences of the word notes, used by the sentence matching exercise.
+    return [t for r in csv.DictReader(open(csv_path, encoding='utf-8-sig')) for t in note_pairs(r.get('note'))]
+
+def reading_texts(json_path):
+    # Lines and questions of the reading texts (reading.json).
+    data = json.load(open(json_path, encoding='utf-8'))
+    out = []
+    for t in (data if isinstance(data, list) else data.get('texts', [])):
+        out += [' '.join(l['text'].translate(APOS).split()) for l in t.get('lines', []) if isinstance(l, dict) and l.get('text', '').strip()]
+        out += [' '.join((q.get('q') or q.get('tf') or '').translate(APOS).split()) for q in t.get('questions', []) if isinstance(q, dict) and (q.get('q') or q.get('tf'))]
+    return out
+
 def voice_file(voice, cache):
     os.makedirs(cache, exist_ok=True)
     name = os.path.basename(voice)
@@ -99,6 +130,9 @@ def main(root, cache='voice'):
             if os.path.exists(vp): texts += verb_texts(vp, code)
             dp = os.path.join(d, 'dialogues.json')
             if os.path.exists(dp): texts += dialogue_texts(dp)
+            rp = os.path.join(d, 'reading.json')
+            if os.path.exists(rp): texts += reading_texts(rp)
+            texts += note_texts(os.path.join(d, 'words.csv'))
             sp = os.path.join(d, 'worksheets.json')
             if os.path.exists(sp): texts += sheet_texts(sp)
         texts = list(dict.fromkeys(texts))

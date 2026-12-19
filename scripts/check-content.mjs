@@ -10,6 +10,7 @@ import { parseImages } from '../src/lib/images.js';
 import { full } from '../src/lib/dictionary.js';
 import { parseDialogues } from '../src/lib/dialogs.js';
 import { parseSheets } from '../src/lib/sheets.js';
+import { parseReading } from '../src/lib/reading.js';
 
 const D = 'dictionary/';
 const errors = [], warnings = [];
@@ -81,6 +82,23 @@ for (const c of courses) {
   try { words = parseDictionary(fs.readFileSync(D + c.path + '/words.csv', 'utf8'), L).words; } catch (e) { continue; }
   try { if (fs.existsSync(D + c.path + '/verbs.csv') && L.pronouns) verbs = parseVerbs(fs.readFileSync(D + c.path + '/verbs.csv', 'utf8'), L); } catch (e) { /* reported above */ }
   const { list, problems } = parseSheets(data, L, words, verbs);
+  problems.forEach(x => err(`${f}: ${x}`));
+  const sets = new Set(words.map(w => w.set));
+  list.filter(x => x.set && !sets.has(x.set)).forEach(x => err(`${f}: ${x.id}: unknown set "${x.set}" (use a set id of words.csv)`));
+  list.filter(x => !x.title).forEach(x => warn(`${f}: ${x.id}: no title`));
+}
+
+// Reading comprehension (optional): every line and question needs a translation, a choice question at least two
+// different options (the right one first), and a text's set must be a set of the word list.
+for (const c of courses) {
+  const f = `${c.path}/reading.json`;
+  if (!fs.existsSync(D + f)) continue;
+  const data = readJson(f);
+  if (!data) continue;
+  const L = courseL(c);
+  let words = [];
+  try { words = parseDictionary(fs.readFileSync(D + c.path + '/words.csv', 'utf8'), L).words; } catch (e) { continue; }
+  const { list, problems } = parseReading(data, L);
   problems.forEach(x => err(`${f}: ${x}`));
   const sets = new Set(words.map(w => w.set));
   list.filter(x => x.set && !sets.has(x.set)).forEach(x => err(`${f}: ${x.id}: unknown set "${x.set}" (use a set id of words.csv)`));

@@ -13,8 +13,10 @@ export const DEFAULT_DICT_BASE = import.meta.env.VITE_DICT_BASE ||
 // verb table always show them).
 // sheetMode: format of the written exercises ('test' or 'open'); sheetTask: their section ('all' or a task type of
 // sheets.js: letters, translate, bank, verbs).
+// rdSize: texts per round in reading comprehension ('1', '2', '3' or 'all'); sentRounds: boards of 5 sentences in the
+// sentence matching ('1', '2', '3' or '5'). dlgMode also takes 'mixed' (lines put in order, then the gaps typed).
 // conjMode: 'table' (forms revealed by tapping), 'test' (choice of four) or 'open' (typed) for the conjugation exercise.
-const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', dlgSpeak: true, pics: false, sheetMode: 'open', sheetTask: 'all' };
+const DEFAULT_SETTINGS = { dir: 'x-bg', mode: 'test', conjMode: 'table', filter: 'all', size: 'all', reqArt: true, retry: true, autoSpeak: false, track: true, rounds: '1', dlgSize: '2', dlgMode: 'test', dlgSpeak: true, pics: false, sheetMode: 'open', sheetTask: 'all', rdSize: '1', sentRounds: '1' };
 
 // Version 1 ids never carry a language prefix, so every key gets one.
 const prefixKeys = (o, l) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [l + ':' + k, v]));
@@ -63,6 +65,7 @@ export function loadStore() {
     verbs: s.verbs || {},              // course key -> {csv, updatedAt}: downloaded verbs.csv
     images: s.images || {},            // language code -> {json, updatedAt}: downloaded images.json
     dialogs: s.dialogs || {},          // course key -> {json, updatedAt}: downloaded dialogues.json
+    reading: s.reading || {},          // course key -> {json, updatedAt}: downloaded reading.json
     sheets: s.sheets || {},            // course key -> {json, updatedAt}: downloaded worksheets.json
     dlgImages: s.dlgImages || null,    // {json, updatedAt}: downloaded dialogues/images.json (people and scenes)
     ach: loadAch(s.ach),               // achievements (lib/ach.js); null until the first start with achievements

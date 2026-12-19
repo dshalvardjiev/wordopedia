@@ -537,3 +537,27 @@ details.more[open] > summary .icon { transform: rotate(180deg); }
 .ws-bg b { color: var(--ink); }
 .ws-de { font-size: 22px; font-weight: 800; }
 .opt.used span:last-child { text-decoration: line-through; color: var(--ink-2); }
+
+/* Sentence matching: the same board, sentences above their shuffled translations. */
+.mq-sent .mq-board { grid-template-columns: 1fr; gap: 14px; }
+.mq-sent .mq-col + .mq-col { padding-top: 14px; border-top: 2px dashed var(--rule); }
+.mq-sent .mq-t { text-align: left; font-size: 16px; line-height: 1.35; min-height: 44px; }
+
+/* Reading comprehension (ReadQuiz). Class names start with "rd-". */
+.rdicon { display: inline-flex; flex-direction: column; gap: 3px; color: var(--pen); padding-top: 4px; }
+.rdicon i { display: block; width: 26px; height: 3px; border-radius: 2px; background: currentColor; }
+.rdicon i:last-child { width: 16px; background: var(--margin); }
+.sentqicon { display: inline-flex; align-items: center; gap: 5px; color: var(--pen); }
+.sentqicon i { display: inline-block; width: 22px; height: 8px; border: 2px solid currentColor; border-radius: 3px; }
+.sentqicon b { font-size: 16px; line-height: 1; }
+.rd-title { font-weight: 800; font-size: 19px; line-height: 36px; }
+.rd-text { font-size: 18px; line-height: 36px; }
+.rd-line { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
+.rd-line:active { background: var(--pen-soft); }
+.rd-bg { font-size: 15px; color: var(--ink-2); line-height: 36px; margin-top: 4px; border-top: 1px dashed var(--rule); }
+.rd-tools { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.rd-q { margin-top: 16px; }
+.rd-qde { font-size: 20px; font-weight: 800; line-height: 1.35; }
+.rd-qbg { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.rd-kind { font-size: 13px; font-weight: 800; color: var(--margin); margin-bottom: 2px; }
+.do-blank { display: inline-block; min-width: 2.4em; border-bottom: 2px solid var(--ink-2); margin: 0 2px; }
